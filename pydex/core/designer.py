@@ -3611,6 +3611,14 @@ class Designer:
                 f"(covariance needs at least 2 selected candidates); got "
                 f"{n_exp!r}."
             )
+        if n_exp % 2:
+            raise ValueError(
+                f"n_exp must be even for b_opt_criterion; got {n_exp}.\n"
+                "A bracketing design tests every input factor at both its "
+                "high and its low, and an odd number of runs cannot split "
+                "a factor's two levels equally -- five runs gives three and "
+                "two at best. Use the nearest even budget."
+            )
         if self.response is None:
             raise RuntimeError(
                 "b_opt_criterion needs predicted responses at every "
@@ -3672,13 +3680,18 @@ class Designer:
         # minutes of bonmin CPU without terminating, while n_exp=6 solved in
         # seconds. Without this guard a mistyped n_exp costs an unbounded
         # hang and prints no diagnosis at all.
-        n_exp_min = max(phi, n_resp + 2)
+        # The input matrix is now a CENTRED covariance too, so it loses one
+        # rank to the mean exactly as the output side does: n points span at
+        # most n - 1 directions about their own average. Algebraically that
+        # needs n_exp >= phi + 1.
+        n_exp_min = max(phi + 1, n_resp + 2)
         if n_exp < n_exp_min:
             reasons = []
-            if n_exp < phi:
+            if n_exp < phi + 1:
                 reasons.append(
-                    f"the input-space matrix is {phi}x{phi}, so it needs "
-                    f"n_exp >= {phi}"
+                    f"the centered input covariance is {phi}x{phi}, and n "
+                    f"points span at most n - 1 directions about their own "
+                    f"mean, so it needs n_exp >= {phi + 1}"
                 )
             if n_exp < n_resp + 2:
                 reasons.append(
@@ -3723,10 +3736,39 @@ class Designer:
             if not m.b[i].fixed:
                 m.b[i].set_value(1.0 if e0_flat[i] > 1e-9 else 0.0)
 
-        # ---- input-space bracketing: M_in[p,q] = sum_i b[i]*U[i,p]*U[i,q] ----
+        # ---- input-space bracketing: CENTRED covariance of the scaled inputs
+        #
+        # Built exactly as the output side below. It used to be the uncentred
+        # second moment sum_i b_i u_i u_i^T, inherited from Chen et al.
+        # (2018), who call it classical D-optimality applied to the inputs.
+        # It is not: for a first-order model WITH an intercept, y = b0 +
+        # sum_p b_p u_p, the information matrix [1,U]^T [1,U] has determinant
+        # n * det(centred scatter), by the Schur complement. The uncentred
+        # form is D-optimality for a model forced through the centre of the
+        # scaled box, which no factorial analysis assumes.
+        #
+        # It also mattered in practice. The uncentred moment scores a factor
+        # held at one extreme exactly as highly as one tested at both, so it
+        # did not enforce two-sided testing; and anchored at the box centre,
+        # on a feasibility-truncated region it bought balance at the cost of
+        # extent, returning small designs. Measured on the film coater at
+        # n_exp = 4, w = 0: output hull coverage 18.6% uncentred against
+        # 63.2% centred, with lower max VIF (1.36 against 1.60).
         m.PHI = pyo.RangeSet(0, phi - 1)
-        M_in = {(p, q): sum(m.b[i] * float(U[i, p] * U[i, q]) for i in m.E)
-                for p in range(phi) for q in range(phi)}
+        uc_vars = {}
+        for p_ in range(phi):
+            v = pyo.Var(initialize=0.0, bounds=(-1.0, 1.0))  # inputs live in [-1, 1]
+            m.add_component(f"b_opt_uc_{p_}", v)
+            con = pyo.Constraint(
+                expr=n_exp * v == sum(m.b[i] * float(U[i, p_]) for i in m.E))
+            m.add_component(f"b_opt_uc_con_{p_}", con)
+            uc_vars[p_] = v
+        M_in = {}
+        for p_ in range(phi):
+            for q_ in range(phi):
+                lin = sum(m.b[i] * float(U[i, p_] * U[i, q_]) for i in m.E)
+                M_in[p_, q_] = ((lin - n_exp * uc_vars[p_] * uc_vars[q_])
+                                / max(n_exp - 1, 1))
 
         m.L = pyo.Var(m.PHI, m.PHI, initialize=0.0)
         for p in range(phi):
@@ -10713,6 +10755,98 @@ class Designer:
             jac = -np.array([np.sum(fim_inv.T * m) for m in self.atomic_fims])
             return (-d_opt, jac) if sign == 1 else (np.inf, jac)
 
+    def bracketing_coverage(self, selected):
+        """How well a set of experiments brackets the candidate pool.
+
+        The quantities a bracketing study is actually judged on, as opposed to
+        the ellipsoid proxies ``b_opt_criterion`` optimises. Use it to compare
+        designs -- including across different numbers of experiments, which
+        the criterion values themselves cannot do -- and to draw a Pareto
+        frontier.
+
+        Coverage is measured as a fraction of the convex hull of the WHOLE
+        candidate pool, in the scaled input space and the z-scored response
+        space. The hull of a finite pool is an inner approximation of the true
+        feasible region, so these fractions are biased upward relative to an
+        outer approximation; compare designs against each other, not against
+        an external benchmark.
+
+        Args:
+            selected (array-like): indices of the selected candidates, or a
+                boolean mask over them, or an effort vector (any entry above
+                1e-6 counts as selected).
+
+        Returns:
+            dict: with these keys
+
+            * ``input_hull`` -- % of the pool's input hull volume enclosed
+            * ``output_hull`` -- % of the pool's response hull volume enclosed
+            * ``max_abs_corr`` -- largest pairwise correlation between input
+              factors in the design, the usual confounding diagnostic
+            * ``max_vif`` -- largest variance inflation factor, likewise
+            * ``n_selected`` -- how many experiments were scored
+
+            A hull is reported as 0.0 when the selected points are too few, or
+            too nearly collinear, to enclose a volume in that dimension.
+
+        Raises:
+            RuntimeError: if simulate_candidates() has not been called, since
+                the output hull needs the predicted responses.
+        """
+        from scipy.spatial import ConvexHull, QhullError
+
+        if self.response is None:
+            raise RuntimeError(
+                "bracketing_coverage() needs predicted responses at every "
+                "candidate. Call designer.simulate_candidates() first.")
+
+        sel = np.asarray(selected)
+        if sel.dtype == bool:
+            idx = np.flatnonzero(sel)
+        elif sel.ndim > 1 or (sel.size == self.n_c and np.issubdtype(
+                sel.dtype, np.floating)):
+            idx = np.flatnonzero(sel.ravel() > 1e-6)
+        else:
+            idx = np.asarray(sel, dtype=int).ravel()
+
+        U_raw = np.asarray(self.ti_controls_candidates, dtype=float)
+        lb, ub = U_raw.min(axis=0), U_raw.max(axis=0)
+        span = np.where(ub > lb, ub - lb, 1.0)
+        U = 2.0 * (U_raw - lb) / span - 1.0
+        Y_raw = np.asarray(self.response, dtype=float).reshape(self.n_c, -1)
+        Y = (Y_raw - Y_raw.mean(axis=0)) / np.where(
+            Y_raw.std(axis=0) > 0, Y_raw.std(axis=0), 1.0)
+
+        def _vol(points):
+            try:
+                return ConvexHull(points).volume
+            except (QhullError, ValueError):
+                return 0.0
+
+        in_pool, out_pool = _vol(U), _vol(Y)
+        in_hull = 100.0 * _vol(U[idx]) / in_pool if in_pool > 0 else 0.0
+        out_hull = 100.0 * _vol(Y[idx]) / out_pool if out_pool > 0 else 0.0
+
+        if idx.size > U.shape[1]:
+            R = np.corrcoef(U_raw[idx], rowvar=False)
+            R = np.atleast_2d(R)
+            off = np.abs(R[np.triu_indices(R.shape[0], 1)])
+            max_corr = float(off.max()) if off.size else 0.0
+            try:
+                max_vif = float(np.diag(np.linalg.inv(R)).max())
+            except np.linalg.LinAlgError:
+                max_vif = float("inf")
+        else:
+            max_corr, max_vif = float("nan"), float("nan")
+
+        return {
+            "input_hull": float(in_hull),
+            "output_hull": float(out_hull),
+            "max_abs_corr": max_corr,
+            "max_vif": max_vif,
+            "n_selected": int(idx.size),
+        }
+
     def _b_opt_criterion(self, efforts):
         """
         Numpy evaluator for a GIVEN discrete design -- post-hoc reporting
@@ -10735,7 +10869,11 @@ class Designer:
         lb, ub = U_raw.min(axis=0), U_raw.max(axis=0)
         span = np.where(ub > lb, ub - lb, 1.0)
         U = 2.0 * (U_raw - lb) / span - 1.0
-        M_in = U[selected].T @ U[selected]
+        # Centred, in lockstep with _solve_pyomo_b_opt: a reported value that
+        # recomputed the old uncentred moment would not describe what was
+        # optimised.
+        U_sel = U[selected] - U[selected].mean(axis=0)
+        M_in = U_sel.T @ U_sel / max(selected.size - 1, 1)
         sign_in, logdet_in = np.linalg.slogdet(M_in)
         if sign_in <= 0:
             return np.inf

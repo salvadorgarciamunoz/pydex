@@ -134,6 +134,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_pim"><code class="docutils literal notranslate"><span class="pre">Designer.eval_pim()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_atom_fims"><code class="docutils literal notranslate"><span class="pre">Designer.eval_atom_fims()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.get_optimal_candidates"><code class="docutils literal notranslate"><span class="pre">Designer.get_optimal_candidates()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.bracketing_coverage"><code class="docutils literal notranslate"><span class="pre">Designer.bracketing_coverage()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.reset_pvar_logdet_mode"><code class="docutils literal notranslate"><span class="pre">Designer.reset_pvar_logdet_mode()</span></code></a></li>
 </ul>
 </li>
@@ -2933,6 +2934,51 @@ on <code class="xref py py-attr docutils literal notranslate"><span class="pre">
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.bracketing_coverage">
+<span class="sig-name descname"><span class="pre">bracketing_coverage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">selected</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.bracketing_coverage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.bracketing_coverage" title="Link to this definition"></a></dt>
+<dd><p>How well a set of experiments brackets the candidate pool.</p>
+<p>The quantities a bracketing study is actually judged on, as opposed to
+the ellipsoid proxies <code class="docutils literal notranslate"><span class="pre">b_opt_criterion</span></code> optimises. Use it to compare
+designs – including across different numbers of experiments, which
+the criterion values themselves cannot do – and to draw a Pareto
+frontier.</p>
+<p>Coverage is measured as a fraction of the convex hull of the WHOLE
+candidate pool, in the scaled input space and the z-scored response
+space. The hull of a finite pool is an inner approximation of the true
+feasible region, so these fractions are biased upward relative to an
+outer approximation; compare designs against each other, not against
+an external benchmark.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>selected</strong> (<em>array-like</em>) – indices of the selected candidates, or a
+boolean mask over them, or an effort vector (any entry above
+1e-6 counts as selected).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>with these keys</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">input_hull</span></code> – % of the pool’s input hull volume enclosed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output_hull</span></code> – % of the pool’s response hull volume enclosed</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_abs_corr</span></code> – largest pairwise correlation between input
+factors in the design, the usual confounding diagnostic</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_vif</span></code> – largest variance inflation factor, likewise</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">n_selected</span></code> – how many experiments were scored</p></li>
+</ul>
+<p>A hull is reported as 0.0 when the selected points are too few, or
+too nearly collinear, to enclose a volume in that dimension.</p>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – if simulate_candidates() has not been called, since
+    the output hull needs the predicted responses.</p>
 </dd>
 </dl>
 </dd></dl>

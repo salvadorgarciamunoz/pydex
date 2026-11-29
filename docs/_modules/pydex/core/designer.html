@@ -3717,6 +3717,14 @@
                 <span class="sa">f</span><span class="s2">&quot;(covariance needs at least 2 selected candidates); got &quot;</span>
                 <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n_exp</span><span class="si">!r}</span><span class="s2">.&quot;</span>
             <span class="p">)</span>
+        <span class="k">if</span> <span class="n">n_exp</span> <span class="o">%</span> <span class="mi">2</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;n_exp must be even for b_opt_criterion; got </span><span class="si">{</span><span class="n">n_exp</span><span class="si">}</span><span class="s2">.</span><span class="se">\n</span><span class="s2">&quot;</span>
+                <span class="s2">&quot;A bracketing design tests every input factor at both its &quot;</span>
+                <span class="s2">&quot;high and its low, and an odd number of runs cannot split &quot;</span>
+                <span class="s2">&quot;a factor&#39;s two levels equally -- five runs gives three and &quot;</span>
+                <span class="s2">&quot;two at best. Use the nearest even budget.&quot;</span>
+            <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">response</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                 <span class="s2">&quot;b_opt_criterion needs predicted responses at every &quot;</span>
@@ -3778,13 +3786,18 @@
         <span class="c1"># minutes of bonmin CPU without terminating, while n_exp=6 solved in</span>
         <span class="c1"># seconds. Without this guard a mistyped n_exp costs an unbounded</span>
         <span class="c1"># hang and prints no diagnosis at all.</span>
-        <span class="n">n_exp_min</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">phi</span><span class="p">,</span> <span class="n">n_resp</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span>
+        <span class="c1"># The input matrix is now a CENTRED covariance too, so it loses one</span>
+        <span class="c1"># rank to the mean exactly as the output side does: n points span at</span>
+        <span class="c1"># most n - 1 directions about their own average. Algebraically that</span>
+        <span class="c1"># needs n_exp &gt;= phi + 1.</span>
+        <span class="n">n_exp_min</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="n">phi</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span> <span class="n">n_resp</span> <span class="o">+</span> <span class="mi">2</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">n_exp</span> <span class="o">&lt;</span> <span class="n">n_exp_min</span><span class="p">:</span>
             <span class="n">reasons</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">if</span> <span class="n">n_exp</span> <span class="o">&lt;</span> <span class="n">phi</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">n_exp</span> <span class="o">&lt;</span> <span class="n">phi</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">&quot;the input-space matrix is </span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">, so it needs &quot;</span>
-                    <span class="sa">f</span><span class="s2">&quot;n_exp &gt;= </span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">&quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;the centered input covariance is </span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">x</span><span class="si">{</span><span class="n">phi</span><span class="si">}</span><span class="s2">, and n &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;points span at most n - 1 directions about their own &quot;</span>
+                    <span class="sa">f</span><span class="s2">&quot;mean, so it needs n_exp &gt;= </span><span class="si">{</span><span class="n">phi</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">&quot;</span>
                 <span class="p">)</span>
             <span class="k">if</span> <span class="n">n_exp</span> <span class="o">&lt;</span> <span class="n">n_resp</span> <span class="o">+</span> <span class="mi">2</span><span class="p">:</span>
                 <span class="n">reasons</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -3829,10 +3842,39 @@
             <span class="k">if</span> <span class="ow">not</span> <span class="n">m</span><span class="o">.</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">fixed</span><span class="p">:</span>
                 <span class="n">m</span><span class="o">.</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">set_value</span><span class="p">(</span><span class="mf">1.0</span> <span class="k">if</span> <span class="n">e0_flat</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mf">1e-9</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
 
-        <span class="c1"># ---- input-space bracketing: M_in[p,q] = sum_i b[i]*U[i,p]*U[i,q] ----</span>
+        <span class="c1"># ---- input-space bracketing: CENTRED covariance of the scaled inputs</span>
+        <span class="c1">#</span>
+        <span class="c1"># Built exactly as the output side below. It used to be the uncentred</span>
+        <span class="c1"># second moment sum_i b_i u_i u_i^T, inherited from Chen et al.</span>
+        <span class="c1"># (2018), who call it classical D-optimality applied to the inputs.</span>
+        <span class="c1"># It is not: for a first-order model WITH an intercept, y = b0 +</span>
+        <span class="c1"># sum_p b_p u_p, the information matrix [1,U]^T [1,U] has determinant</span>
+        <span class="c1"># n * det(centred scatter), by the Schur complement. The uncentred</span>
+        <span class="c1"># form is D-optimality for a model forced through the centre of the</span>
+        <span class="c1"># scaled box, which no factorial analysis assumes.</span>
+        <span class="c1">#</span>
+        <span class="c1"># It also mattered in practice. The uncentred moment scores a factor</span>
+        <span class="c1"># held at one extreme exactly as highly as one tested at both, so it</span>
+        <span class="c1"># did not enforce two-sided testing; and anchored at the box centre,</span>
+        <span class="c1"># on a feasibility-truncated region it bought balance at the cost of</span>
+        <span class="c1"># extent, returning small designs. Measured on the film coater at</span>
+        <span class="c1"># n_exp = 4, w = 0: output hull coverage 18.6% uncentred against</span>
+        <span class="c1"># 63.2% centred, with lower max VIF (1.36 against 1.60).</span>
         <span class="n">m</span><span class="o">.</span><span class="n">PHI</span> <span class="o">=</span> <span class="n">pyo</span><span class="o">.</span><span class="n">RangeSet</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">phi</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
-        <span class="n">M_in</span> <span class="o">=</span> <span class="p">{(</span><span class="n">p</span><span class="p">,</span> <span class="n">q</span><span class="p">):</span> <span class="nb">sum</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">U</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">p</span><span class="p">]</span> <span class="o">*</span> <span class="n">U</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">q</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">E</span><span class="p">)</span>
-                <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">phi</span><span class="p">)</span> <span class="k">for</span> <span class="n">q</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">phi</span><span class="p">)}</span>
+        <span class="n">uc_vars</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">p_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">phi</span><span class="p">):</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="n">pyo</span><span class="o">.</span><span class="n">Var</span><span class="p">(</span><span class="n">initialize</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">1.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">))</span>  <span class="c1"># inputs live in [-1, 1]</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;b_opt_uc_</span><span class="si">{</span><span class="n">p_</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">v</span><span class="p">)</span>
+            <span class="n">con</span> <span class="o">=</span> <span class="n">pyo</span><span class="o">.</span><span class="n">Constraint</span><span class="p">(</span>
+                <span class="n">expr</span><span class="o">=</span><span class="n">n_exp</span> <span class="o">*</span> <span class="n">v</span> <span class="o">==</span> <span class="nb">sum</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">U</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">p_</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">E</span><span class="p">))</span>
+            <span class="n">m</span><span class="o">.</span><span class="n">add_component</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;b_opt_uc_con_</span><span class="si">{</span><span class="n">p_</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">con</span><span class="p">)</span>
+            <span class="n">uc_vars</span><span class="p">[</span><span class="n">p_</span><span class="p">]</span> <span class="o">=</span> <span class="n">v</span>
+        <span class="n">M_in</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">for</span> <span class="n">p_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">phi</span><span class="p">):</span>
+            <span class="k">for</span> <span class="n">q_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">phi</span><span class="p">):</span>
+                <span class="n">lin</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">b</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">U</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">p_</span><span class="p">]</span> <span class="o">*</span> <span class="n">U</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">q_</span><span class="p">])</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">E</span><span class="p">)</span>
+                <span class="n">M_in</span><span class="p">[</span><span class="n">p_</span><span class="p">,</span> <span class="n">q_</span><span class="p">]</span> <span class="o">=</span> <span class="p">((</span><span class="n">lin</span> <span class="o">-</span> <span class="n">n_exp</span> <span class="o">*</span> <span class="n">uc_vars</span><span class="p">[</span><span class="n">p_</span><span class="p">]</span> <span class="o">*</span> <span class="n">uc_vars</span><span class="p">[</span><span class="n">q_</span><span class="p">])</span>
+                                <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">n_exp</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
 
         <span class="n">m</span><span class="o">.</span><span class="n">L</span> <span class="o">=</span> <span class="n">pyo</span><span class="o">.</span><span class="n">Var</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">PHI</span><span class="p">,</span> <span class="n">m</span><span class="o">.</span><span class="n">PHI</span><span class="p">,</span> <span class="n">initialize</span><span class="o">=</span><span class="mf">0.0</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">phi</span><span class="p">):</span>
@@ -10996,6 +11038,101 @@
             <span class="n">jac</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">fim_inv</span><span class="o">.</span><span class="n">T</span> <span class="o">*</span> <span class="n">m</span><span class="p">)</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span><span class="p">])</span>
             <span class="k">return</span> <span class="p">(</span><span class="o">-</span><span class="n">d_opt</span><span class="p">,</span> <span class="n">jac</span><span class="p">)</span> <span class="k">if</span> <span class="n">sign</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="n">jac</span><span class="p">)</span>
 
+<div class="viewcode-block" id="Designer.bracketing_coverage">
+<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.bracketing_coverage">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">bracketing_coverage</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">selected</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;How well a set of experiments brackets the candidate pool.</span>
+
+<span class="sd">        The quantities a bracketing study is actually judged on, as opposed to</span>
+<span class="sd">        the ellipsoid proxies ``b_opt_criterion`` optimises. Use it to compare</span>
+<span class="sd">        designs -- including across different numbers of experiments, which</span>
+<span class="sd">        the criterion values themselves cannot do -- and to draw a Pareto</span>
+<span class="sd">        frontier.</span>
+
+<span class="sd">        Coverage is measured as a fraction of the convex hull of the WHOLE</span>
+<span class="sd">        candidate pool, in the scaled input space and the z-scored response</span>
+<span class="sd">        space. The hull of a finite pool is an inner approximation of the true</span>
+<span class="sd">        feasible region, so these fractions are biased upward relative to an</span>
+<span class="sd">        outer approximation; compare designs against each other, not against</span>
+<span class="sd">        an external benchmark.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            selected (array-like): indices of the selected candidates, or a</span>
+<span class="sd">                boolean mask over them, or an effort vector (any entry above</span>
+<span class="sd">                1e-6 counts as selected).</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            dict: with these keys</span>
+
+<span class="sd">            * ``input_hull`` -- % of the pool&#39;s input hull volume enclosed</span>
+<span class="sd">            * ``output_hull`` -- % of the pool&#39;s response hull volume enclosed</span>
+<span class="sd">            * ``max_abs_corr`` -- largest pairwise correlation between input</span>
+<span class="sd">              factors in the design, the usual confounding diagnostic</span>
+<span class="sd">            * ``max_vif`` -- largest variance inflation factor, likewise</span>
+<span class="sd">            * ``n_selected`` -- how many experiments were scored</span>
+
+<span class="sd">            A hull is reported as 0.0 when the selected points are too few, or</span>
+<span class="sd">            too nearly collinear, to enclose a volume in that dimension.</span>
+
+<span class="sd">        Raises:</span>
+<span class="sd">            RuntimeError: if simulate_candidates() has not been called, since</span>
+<span class="sd">                the output hull needs the predicted responses.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.spatial</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConvexHull</span><span class="p">,</span> <span class="n">QhullError</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">response</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">&quot;bracketing_coverage() needs predicted responses at every &quot;</span>
+                <span class="s2">&quot;candidate. Call designer.simulate_candidates() first.&quot;</span><span class="p">)</span>
+
+        <span class="n">sel</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">selected</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">sel</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="nb">bool</span><span class="p">:</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">sel</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="n">sel</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="ow">or</span> <span class="p">(</span><span class="n">sel</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_c</span> <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">issubdtype</span><span class="p">(</span>
+                <span class="n">sel</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">floating</span><span class="p">)):</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">sel</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mf">1e-6</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">idx</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">sel</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+
+        <span class="n">U_raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ti_controls_candidates</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">lb</span><span class="p">,</span> <span class="n">ub</span> <span class="o">=</span> <span class="n">U_raw</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">U_raw</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ub</span> <span class="o">&gt;</span> <span class="n">lb</span><span class="p">,</span> <span class="n">ub</span> <span class="o">-</span> <span class="n">lb</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">U</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">U_raw</span> <span class="o">-</span> <span class="n">lb</span><span class="p">)</span> <span class="o">/</span> <span class="n">span</span> <span class="o">-</span> <span class="mf">1.0</span>
+        <span class="n">Y_raw</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">response</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_c</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">Y</span> <span class="o">=</span> <span class="p">(</span><span class="n">Y_raw</span> <span class="o">-</span> <span class="n">Y_raw</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span>
+            <span class="n">Y_raw</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">,</span> <span class="n">Y_raw</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="mf">1.0</span><span class="p">)</span>
+
+        <span class="k">def</span><span class="w"> </span><span class="nf">_vol</span><span class="p">(</span><span class="n">points</span><span class="p">):</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">ConvexHull</span><span class="p">(</span><span class="n">points</span><span class="p">)</span><span class="o">.</span><span class="n">volume</span>
+            <span class="k">except</span> <span class="p">(</span><span class="n">QhullError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>
+                <span class="k">return</span> <span class="mf">0.0</span>
+
+        <span class="n">in_pool</span><span class="p">,</span> <span class="n">out_pool</span> <span class="o">=</span> <span class="n">_vol</span><span class="p">(</span><span class="n">U</span><span class="p">),</span> <span class="n">_vol</span><span class="p">(</span><span class="n">Y</span><span class="p">)</span>
+        <span class="n">in_hull</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">_vol</span><span class="p">(</span><span class="n">U</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">/</span> <span class="n">in_pool</span> <span class="k">if</span> <span class="n">in_pool</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+        <span class="n">out_hull</span> <span class="o">=</span> <span class="mf">100.0</span> <span class="o">*</span> <span class="n">_vol</span><span class="p">(</span><span class="n">Y</span><span class="p">[</span><span class="n">idx</span><span class="p">])</span> <span class="o">/</span> <span class="n">out_pool</span> <span class="k">if</span> <span class="n">out_pool</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+        <span class="k">if</span> <span class="n">idx</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="n">U</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
+            <span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">corrcoef</span><span class="p">(</span><span class="n">U_raw</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">rowvar</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+            <span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">R</span><span class="p">)</span>
+            <span class="n">off</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">abs</span><span class="p">(</span><span class="n">R</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">triu_indices</span><span class="p">(</span><span class="n">R</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">1</span><span class="p">)])</span>
+            <span class="n">max_corr</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">off</span><span class="o">.</span><span class="n">max</span><span class="p">())</span> <span class="k">if</span> <span class="n">off</span><span class="o">.</span><span class="n">size</span> <span class="k">else</span> <span class="mf">0.0</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">max_vif</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">inv</span><span class="p">(</span><span class="n">R</span><span class="p">))</span><span class="o">.</span><span class="n">max</span><span class="p">())</span>
+            <span class="k">except</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">LinAlgError</span><span class="p">:</span>
+                <span class="n">max_vif</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;inf&quot;</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">max_corr</span><span class="p">,</span> <span class="n">max_vif</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">),</span> <span class="nb">float</span><span class="p">(</span><span class="s2">&quot;nan&quot;</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="p">{</span>
+            <span class="s2">&quot;input_hull&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">in_hull</span><span class="p">),</span>
+            <span class="s2">&quot;output_hull&quot;</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">out_hull</span><span class="p">),</span>
+            <span class="s2">&quot;max_abs_corr&quot;</span><span class="p">:</span> <span class="n">max_corr</span><span class="p">,</span>
+            <span class="s2">&quot;max_vif&quot;</span><span class="p">:</span> <span class="n">max_vif</span><span class="p">,</span>
+            <span class="s2">&quot;n_selected&quot;</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">idx</span><span class="o">.</span><span class="n">size</span><span class="p">),</span>
+        <span class="p">}</span></div>
+
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_b_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
 <span class="sd">        Numpy evaluator for a GIVEN discrete design -- post-hoc reporting</span>
@@ -11018,7 +11155,11 @@
         <span class="n">lb</span><span class="p">,</span> <span class="n">ub</span> <span class="o">=</span> <span class="n">U_raw</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">U_raw</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
         <span class="n">span</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">ub</span> <span class="o">&gt;</span> <span class="n">lb</span><span class="p">,</span> <span class="n">ub</span> <span class="o">-</span> <span class="n">lb</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
         <span class="n">U</span> <span class="o">=</span> <span class="mf">2.0</span> <span class="o">*</span> <span class="p">(</span><span class="n">U_raw</span> <span class="o">-</span> <span class="n">lb</span><span class="p">)</span> <span class="o">/</span> <span class="n">span</span> <span class="o">-</span> <span class="mf">1.0</span>
-        <span class="n">M_in</span> <span class="o">=</span> <span class="n">U</span><span class="p">[</span><span class="n">selected</span><span class="p">]</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">U</span><span class="p">[</span><span class="n">selected</span><span class="p">]</span>
+        <span class="c1"># Centred, in lockstep with _solve_pyomo_b_opt: a reported value that</span>
+        <span class="c1"># recomputed the old uncentred moment would not describe what was</span>
+        <span class="c1"># optimised.</span>
+        <span class="n">U_sel</span> <span class="o">=</span> <span class="n">U</span><span class="p">[</span><span class="n">selected</span><span class="p">]</span> <span class="o">-</span> <span class="n">U</span><span class="p">[</span><span class="n">selected</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">M_in</span> <span class="o">=</span> <span class="n">U_sel</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">U_sel</span> <span class="o">/</span> <span class="nb">max</span><span class="p">(</span><span class="n">selected</span><span class="o">.</span><span class="n">size</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
         <span class="n">sign_in</span><span class="p">,</span> <span class="n">logdet_in</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">slogdet</span><span class="p">(</span><span class="n">M_in</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">sign_in</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>

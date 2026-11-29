@@ -18,8 +18,9 @@ conditions and getting it wrong does not produce an error -- it produces a
 hang. Both Cholesky lifts in _solve_pyomo_b_opt are built unconditionally,
 whatever output_weight is, and both floor their diagonal at 1e-8:
 
-    input  M_in  is phi x phi,          rank <= n_exp      -> n_exp >= phi
-    output M_out is n_resp x n_resp and CENTERED, so
+    input  M_in  is phi x phi and CENTERED,
+                                        rank <= n_exp - 1  -> n_exp >= phi + 1
+    output M_out is n_resp x n_resp and CENTERED,
                                         rank <= n_exp - 1
 
 Since M == L L^T with every L[j,j] >= 1e-8 forces det(M) >= 1e-8**(2*dim), a
@@ -37,8 +38,19 @@ the algebra. Proving infeasibility of a nonconvex MINLP is the expensive
 direction: measured on a 70-candidate phi=6 pool, n_exp=5 ran for over 17
 minutes of bonmin CPU without terminating, while n_exp=6 solved in seconds.
 Hence the up-front check, and hence these tests -- the boundary cases below
-(n_exp == phi and n_exp == n_resp + 1) are exactly what a future refactor of
-either lift could break silently.
+are exactly what a future refactor of either lift could break silently.
+
+The input matrix used to be the UNCENTRED second moment, with bound phi. It is
+now a centred covariance, like the output side, so it loses one rank to the
+mean and the bound is phi + 1. Unlike the output side, the algebraic bound was
+MEASURED to be sufficient: on the 36-candidate film coater (phi = 3), n_exp =
+4 solved at output_weight 0, 0.5 and 1, and matched the exhaustive global
+optimum each time.
+
+n_exp must also be EVEN: a bracketing design tests every factor at both its
+high and its low, and an odd number of runs cannot split a factor's two levels
+equally. That check runs first, so the boundary tests below choose phi so that
+phi + 1 is even and the boundary can be hit exactly.
 
 Run with:  python -m pytest test_b_opt_guards.py -v
 """
@@ -126,19 +138,20 @@ def test_n_exp_below_two_rejected():
 
 def test_n_exp_exceeding_candidate_count_rejected():
     with pytest.raises(ValueError, match="cannot exceed the number of candidates"):
-        _call(_designer(n_c=10), n_exp=11)
+        _call(_designer(n_c=10), n_exp=12)
 
 
 # --------------------------------------------------------------------------
-# the rank bound: n_exp >= max(phi, n_resp + 1)
+# the rank bound: n_exp >= max(phi + 1, n_resp + 2), and n_exp even
 # --------------------------------------------------------------------------
 
 def test_n_exp_below_phi_rejected():
-    # phi=6 dominates: n_resp+1 = 4, so 5 clears the output bound but not
-    # the input one. This is the case measured at 17+ minutes of bonmin CPU
+    # phi=6 dominates: the input bound is phi + 1 = 7 and the output bound
+    # n_resp + 2 = 5, so n_exp = 6 clears the output bound but not the input
+    # one. The phi=6 pool is the case measured at 17+ minutes of bonmin CPU
     # before the guard existed.
     with pytest.raises(ValueError, match="too small"):
-        _call(_designer(n_c=40, phi=6, n_resp=3), n_exp=5)
+        _call(_designer(n_c=40, phi=6, n_resp=3), n_exp=6)
 
 
 def test_n_exp_below_output_bound_rejected():
@@ -162,11 +175,11 @@ def test_error_message_names_the_binding_condition():
     # The message must say WHICH bound bit, otherwise the user cannot tell
     # whether to raise n_exp or reduce the model.
     with pytest.raises(ValueError) as exc:
-        _call(_designer(n_c=40, phi=6, n_resp=3), n_exp=5)
+        _call(_designer(n_c=40, phi=6, n_resp=3), n_exp=6)
     msg = str(exc.value)
-    assert "input-space matrix is 6x6" in msg
-    assert "n_exp >= 6" in msg
-    # the output bound (n_resp+1 = 4) is satisfied at n_exp=5, so it must
+    assert "centered input covariance is 6x6" in msg
+    assert "n_exp >= 7" in msg
+    # the output bound (n_resp+2 = 5) is satisfied at n_exp=6, so it must
     # NOT be listed as a reason
     assert "output covariance" not in msg
 
@@ -175,7 +188,7 @@ def test_error_message_lists_both_conditions_when_both_bind():
     with pytest.raises(ValueError) as exc:
         _call(_designer(n_c=40, phi=6, n_resp=3), n_exp=2)
     msg = str(exc.value)
-    assert "input-space matrix is 6x6" in msg
+    assert "centered input covariance is 6x6" in msg
     assert "output covariance is 3x3" in msg
 
 
@@ -184,7 +197,7 @@ def test_error_message_warns_about_the_hang():
     # crash. Someone who hits the guard while raising n_exp needs to know
     # that, or they will assume the solver is merely slow.
     with pytest.raises(ValueError, match="hang"):
-        _call(_designer(n_c=40, phi=6, n_resp=3), n_exp=5)
+        _call(_designer(n_c=40, phi=6, n_resp=3), n_exp=6)
 
 
 # --------------------------------------------------------------------------
@@ -209,8 +222,12 @@ def _passes_guard(d, n_exp, output_weight=0.5):
 
 
 def test_n_exp_equal_to_phi_accepted():
-    # phi=6 binding, n_resp+1 = 4: n_exp=6 sits exactly on the input bound
-    assert _passes_guard(_designer(n_c=40, phi=6, n_resp=3), n_exp=6)
+    # phi=5 binding: the input bound is phi + 1 = 6 (even, so reachable
+    # exactly), the output bound n_resp + 2 = 5. n_exp=6 sits exactly on the
+    # input bound and must pass; n_exp=4, one even step below, must not.
+    assert _passes_guard(_designer(n_c=40, phi=5, n_resp=3), n_exp=6)
+    with pytest.raises(ValueError, match="too small"):
+        _call(_designer(n_c=40, phi=5, n_resp=3), n_exp=4)
 
 
 def test_n_exp_equal_to_output_bound_accepted():
@@ -227,17 +244,20 @@ def test_n_exp_one_below_output_bound_rejected():
 
 
 def test_both_bounds_simultaneously_tight_accepted():
-    # phi=4, n_resp=2 -> max(4, 4) = 4: both bounds bind at once.
-    assert _passes_guard(_designer(n_c=30, phi=4, n_resp=2), n_exp=4)
+    # phi=5, n_resp=4 -> max(phi + 1, n_resp + 2) = max(6, 6) = 6: both
+    # bounds bind at once, at an even value.
+    assert _passes_guard(_designer(n_c=30, phi=5, n_resp=4), n_exp=6)
 
 
 def test_film_coating_smallest_design_now_rejected():
-    # phi=3, n_resp=2 is the film-coating scenario. Its Figure 4 sweep starts
-    # at n_exp=3, which satisfies the old bound max(3, n_resp+1)=3 and FAILS
-    # the corrected one, max(3, n_resp+2)=4. Recorded deliberately: that
-    # scenario's smallest design size was relying on a bound that does not
-    # hold, and the sweep should start at 4.
-    with pytest.raises(ValueError, match="too small"):
+    # phi=3, n_resp=2 is the film-coating scenario. Four runs is the
+    # smallest design that tests three factors at both ends -- the
+    # half-fraction 2^(3-1) -- and it is exactly max(phi + 1, n_resp + 2) = 4.
+    # Measured to solve at output_weight 0, 0.5 and 1 on the 36-candidate
+    # coater, matching the exhaustive global optimum, so the centred input
+    # bound did not need the + 2 margin the output side needed. Three runs is
+    # refused by the even rule before the rank bound is reached.
+    with pytest.raises(ValueError, match="even"):
         _call(_designer(n_c=30, phi=3, n_resp=2), n_exp=3)
     assert _passes_guard(_designer(n_c=30, phi=3, n_resp=2), n_exp=4)
 

@@ -4775,10 +4775,9 @@ def test_54_estimability_fd_vs_ift_vs_analytic():
 # linear map the two objectives would tend to agree and the section would
 # pass while testing almost nothing.
 #
-# Note n_exp = 4, not 3: with n_resp = 2 the implemented bound is
-# max(phi, n_resp + 2) = 4. At n_exp = 3 the centered output covariance has
-# no rank margin above the Cholesky floor and the solver reports the problem
-# infeasible — see the guard in _solve_pyomo_b_opt.
+# Note n_exp = 4: with phi = 2 and n_resp = 2 the implemented bound is
+# max(phi + 1, n_resp + 2) = 4, and n_exp must also be even. Both covariances
+# are now CENTRED -- see the guard in _solve_pyomo_b_opt.
 # ==========================================================================
 
 _S55_TIC = np.array([
@@ -4809,16 +4808,25 @@ def _s55_designer():
 
 
 def _s55_reference(Y):
-    """Independent reimplementation of the two objective terms, from the
-    paper's definitions — NOT by calling back into pydex. Returns closures
-    over the scaled inputs and z-scored responses."""
+    """Independent reimplementation of the two objective terms -- NOT by
+    calling back into pydex. Returns closures over the scaled inputs and
+    z-scored responses.
+
+    The input term is the CENTRED covariance, which is classical D-optimality
+    for a first-order model with an intercept (det([1,U]^T[1,U]) = n *
+    det(centred scatter), by the Schur complement). Chen et al. (2018) define
+    it as the uncentred second moment, which is D-optimality for a model
+    forced through the centre of the scaled box; pydex no longer follows
+    them on this point, so neither does this reference.
+    """
     lb, ub = _S55_TIC.min(axis=0), _S55_TIC.max(axis=0)
     U = 2.0 * (_S55_TIC - lb) / (ub - lb) - 1.0        # inputs scaled to [-1, 1]
     Yz = (Y - Y.mean(axis=0)) / Y.std(axis=0)          # responses z-scored
 
     def fin_fout(idx):
         idx = np.asarray(idx)
-        f_in = np.linalg.det(U[idx].T @ U[idx])
+        Uc = U[idx] - U[idx].mean(axis=0)
+        f_in = np.linalg.det(Uc.T @ Uc / (len(idx) - 1))
         S = Yz[idx]
         C = (S - S.mean(axis=0)).T @ (S - S.mean(axis=0)) / (len(idx) - 1)
         return f_in, np.linalg.det(C)
@@ -4957,23 +4965,28 @@ def test_55_b_opt_vs_exhaustive_enumeration():
                 f"sweep point {i} is dominated by point {j}"
     ok("no sweep point is dominated by another")
 
-    # ---- the n_exp rank bound is enforced ---------------------------------
-    # n_exp=3 satisfies the algebraic bound (n_resp+1) but not the implemented
-    # one; below it the program is strictly infeasible and the solver does not
-    # say so quickly. Guarding it here as well as in tests/ ties the two
-    # together: the capability suite is where the solver actually runs, so
-    # this is the only place the *reason* for the bound is exercised.
+    # ---- the n_exp guards are enforced on the real solver path -----------
+    # Two guards, both exercised where the solver actually runs, which ties
+    # them to tests/: below the rank bound the program is strictly infeasible
+    # and the solver does not say so quickly; an odd budget cannot balance a
+    # factor's two levels.
+    bound = max(phi + 1, n_resp + 2)
     try:
-        d.design_experiment(d.b_opt_criterion, n_exp=n_resp + 1,
+        d.design_experiment(d.b_opt_criterion, n_exp=2,
                             solver="bonmin", output_weight=0.5,
                             e0=np.ones((N, 1)) / N)
-        raise AssertionError(
-            f"n_exp={n_resp + 1} should have been rejected (bound is "
-            f"{max(phi, n_resp + 2)})")
+        raise AssertionError(f"n_exp=2 should have been rejected (bound is {bound})")
     except ValueError as exc:
         assert "too small" in str(exc), f"unexpected ValueError: {exc}"
-        ok(f"n_exp={n_resp + 1} rejected up front "
-           f"(bound is max(phi, n_resp+2) = {max(phi, n_resp + 2)})")
+        ok(f"n_exp=2 rejected up front (bound is max(phi+1, n_resp+2) = {bound})")
+    try:
+        d.design_experiment(d.b_opt_criterion, n_exp=3,
+                            solver="bonmin", output_weight=0.5,
+                            e0=np.ones((N, 1)) / N)
+        raise AssertionError("n_exp=3 should have been rejected as odd")
+    except ValueError as exc:
+        assert "must be even" in str(exc), f"unexpected ValueError: {exc}"
+        ok("n_exp=3 rejected up front (an odd budget cannot balance two levels)")
 
 
 # =============================================================================
