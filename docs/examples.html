@@ -438,8 +438,14 @@ involve the Fisher information matrix at all. Two objectives are combined by
 weighted sum, selected with <code class="docutils literal notranslate"><span class="pre">output_weight</span></code>:</p>
 <ul class="simple">
 <li><p><strong>input-space bracketing</strong> (<code class="docutils literal notranslate"><span class="pre">output_weight=0</span></code>) — D-optimality applied to
-the scaled input-factor values themselves, giving an orthogonal,
-corner-seeking design in the process inputs;</p></li>
+the scaled input-factor values themselves, giving a balanced design that
+tests every factor at both its high and its low. pydex uses the <em>centred</em>
+covariance of the inputs, which is classical D-optimality for a
+first-order model with an intercept; the paper uses the uncentred second
+moment, which is D-optimality for a model forced through the centre of the
+scaled box. On a feasibility-truncated region the difference is large:
+measured on the film coater at four runs, the uncentred form covered 18.6%
+of the output space and the centred form 63.2%, with less confounding;</p></li>
 <li><p><strong>output-space coverage</strong> (<code class="docutils literal notranslate"><span class="pre">output_weight=1</span></code>) — maximise the volume
 spanned by the candidates’ predicted responses, so the design maps the
 output space rather than a sliver of it.</p></li>
@@ -449,11 +455,12 @@ candidate pool, so it needs an MINLP solver (<code class="docutils literal notra
 exact design size (<code class="docutils literal notranslate"><span class="pre">n_exp</span></code>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">designer</span><span class="o">.</span><span class="n">simulate_candidates</span><span class="p">()</span>          <span class="c1"># REQUIRED: b_opt reads responses</span>
 <span class="n">designer</span><span class="o">.</span><span class="n">design_experiment</span><span class="p">(</span>
-    <span class="n">designer</span><span class="o">.</span><span class="n">b_opt_criterion</span><span class="p">,</span>
-    <span class="n">n_exp</span>         <span class="o">=</span> <span class="mi">5</span><span class="p">,</span>
+    <span class="s2">&quot;B-optimal&quot;</span><span class="p">,</span>
+    <span class="n">n_exp</span>         <span class="o">=</span> <span class="mi">6</span><span class="p">,</span>                  <span class="c1"># even, &gt;= max(phi + 1, n_resp + 2)</span>
     <span class="n">output_weight</span> <span class="o">=</span> <span class="mf">0.5</span><span class="p">,</span>
     <span class="n">solver</span>        <span class="o">=</span> <span class="s2">&quot;bonmin&quot;</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="n">designer</span><span class="o">.</span><span class="n">bracketing_coverage</span><span class="p">(</span><span class="n">designer</span><span class="o">.</span><span class="n">efforts</span><span class="p">)</span>   <span class="c1"># how well it brackets</span>
 </pre></div>
 </div>
 <p>Two usage requirements are enforced up front, both raising rather than
@@ -463,19 +470,21 @@ failing quietly:</p>
 first. b_opt is the only criterion that reads
 <code class="xref py py-attr docutils literal notranslate"><span class="pre">response</span></code>, so omitting it raises
 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">n_exp</span> <span class="pre">&gt;=</span> <span class="pre">max(phi,</span> <span class="pre">n_resp</span> <span class="pre">+</span> <span class="pre">2)</span></code>, where <code class="docutils literal notranslate"><span class="pre">phi</span></code> is the number of input
+<li><p><code class="docutils literal notranslate"><span class="pre">n_exp</span></code> must be <strong>even</strong>. A bracketing design tests every factor at both
+its high and its low, and an odd number of runs cannot balance two levels.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">n_exp</span> <span class="pre">&gt;=</span> <span class="pre">max(phi</span> <span class="pre">+</span> <span class="pre">1,</span> <span class="pre">n_resp</span> <span class="pre">+</span> <span class="pre">2)</span></code>, where <code class="docutils literal notranslate"><span class="pre">phi</span></code> is the number of input
 factors. Both Cholesky lifts floor their diagonal at <code class="docutils literal notranslate"><span class="pre">1e-8</span></code>, so a
 rank-deficient matrix cannot be represented and the program becomes
 strictly infeasible. An MINLP solver does not report infeasibility
 quickly; it appears to hang. Hence the explicit <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
-<p>The output term is the subtle one. Its covariance is <em>centered</em>, so its
-rank is at most <code class="docutils literal notranslate"><span class="pre">n_exp</span> <span class="pre">-</span> <span class="pre">1</span></code> and the algebraic bound is
-<code class="docutils literal notranslate"><span class="pre">n_exp</span> <span class="pre">&gt;=</span> <span class="pre">n_resp</span> <span class="pre">+</span> <span class="pre">1</span></code>. That proves insufficient in practice: at exactly
-that value the covariance is full rank with no margin above the Cholesky
-floor, and the solver reports the problem infeasible whenever the output
-term carries weight. The implemented bound is therefore <code class="docutils literal notranslate"><span class="pre">n_resp</span> <span class="pre">+</span> <span class="pre">2</span></code>,
-which is why <code class="docutils literal notranslate"><span class="pre">scenario_1</span></code>’s design-size sweep starts at four rather than
-three.</p>
+<p>Both covariances are <em>centred</em>, so each loses one rank to its mean: n runs
+span at most n − 1 directions. For the inputs the algebraic bound
+<code class="docutils literal notranslate"><span class="pre">phi</span> <span class="pre">+</span> <span class="pre">1</span></code> was measured to be sufficient. For the outputs it was not: at
+exactly <code class="docutils literal notranslate"><span class="pre">n_resp</span> <span class="pre">+</span> <span class="pre">1</span></code> the covariance has no margin above the Cholesky
+floor and the solver reports infeasible whenever the output term carries
+weight, so the output bound is <code class="docutils literal notranslate"><span class="pre">n_resp</span> <span class="pre">+</span> <span class="pre">2</span></code>. In practice that makes the
+smallest budget four for the coater, six for the Suzuki coupling and eight
+for the CSTR.</p>
 </li>
 </ul>
 <p>Failure handling is deliberately strict. If the MINLP terminates
@@ -484,33 +493,44 @@ three.</p>
 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> rather than returning a design, and the returned selection
 is validated against <code class="docutils literal notranslate"><span class="pre">n_exp</span></code> independently of the reported status. Solves
 that stop at a time or iteration limit do return their incumbent, but warn
-that it is not a proven optimum and record it in
-<code class="docutils literal notranslate"><span class="pre">designer._b_opt_termination</span></code> and <code class="docutils literal notranslate"><span class="pre">designer._b_opt_proven_optimal</span></code>, so a
-caller can distinguish a proven optimum from a best-so-far.</p>
+that they stopped early and record it in <code class="docutils literal notranslate"><span class="pre">designer._b_opt_termination</span></code> and
+<code class="docutils literal notranslate"><span class="pre">designer._b_opt_proven_optimal</span></code>, so a caller can tell a solve that ran to
+completion from one stopped at a limit. For this nonconvex problem, running
+to completion is still not a proof of the <em>global</em> optimum.</p>
+<p><a class="reference internal" href="api.html#pydex.core.designer.Designer.bracketing_coverage" title="pydex.core.designer.Designer.bracketing_coverage"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bracketing_coverage()</span></code></a> scores any
+selection the way a bracketing study is judged: the share of the whole
+candidate pool’s convex hull it encloses in the input and in the output
+space, with the largest pairwise correlation and variance inflation factor
+among the inputs. Unlike the criterion values, these are comparable across
+budgets.</p>
 <p>The scenarios:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">scenario_1_film_coating.py</span></code> with <code class="docutils literal notranslate"><span class="pre">film_coating_model.py</span></code> — the
 paper’s motivating example, a tablet film coater: three inputs (inlet air
 temperature, coating-solution flow, air flow) to two outputs (exhaust
-temperature and exhaust %RH). Reproduces the paper’s Table 1 and Figures
-2 to 5, including the Pareto front swept over <code class="docutils literal notranslate"><span class="pre">output_weight</span></code> and the
-Pareto-front family as the design size grows. The coater model is a
-physically grounded thermodynamic model rather than the paper’s own
-Supporting-Information equations, so the trends and figure structure
-correspond while the absolute numbers do not.</p></li>
+temperature and exhaust %RH). The model reproduces the paper’s Table 3 to
+about 1 °C. Because pydex centres the input term, the figures are not a
+reproduction of the paper’s: Figure 2 sets pure input bracketing against
+pure output coverage at four runs; Figure 3 is the four-run frontier;
+Figure 4 is the frontier as the budget grows from four to twelve runs,
+scored against the whole pool so the curves are comparable; Figure 5 shows
+a compromise design at four runs and at six — at four the compromise is
+the input-only design, at six it is not.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">scenario_2_cstr.py</span></code> with <code class="docutils literal notranslate"><span class="pre">cstr_model.py</span></code> — the paper’s second case
-study, two CSTRs in series: six inputs to three outputs, reproducing
-Figures 8 and 9. The kinetic and energy model is transcribed from the
-authors’ own GAMS source, so this scenario does carry the paper’s actual
-numbers.</p></li>
+study, two CSTRs in series: six inputs to three outputs, with the kinetic
+and energy model transcribed from the authors’ own GAMS source. Figure 8
+is the output hull of an eight-run design; Figure 9 is the frontier at 8,
+10 and 12 runs. Eight is the smallest budget this reactor allows. The
+feasible region itself is strongly confounded — max VIF 50.5 across the
+whole pool, with flow rate and the second reactor volume moving together
+because jointly they set the residence time the quality limits constrain —
+so no design drawn from it can be unconfounded, whatever the criterion.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">scenario_3_suzuki.py</span></code> with <code class="docutils literal notranslate"><span class="pre">suzuki_model.py</span></code> — a Suzuki-Miyaura
 coupling, <strong>not</strong> from the paper: five inputs to three critical quality
 attributes under real process constraints. This is the practitioner-facing
-walkthrough and the one that verifies the machinery. Part A cross-checks
-the returned design against <strong>exhaustive enumeration</strong> of all 658,008
-five-point subsets and prints the gap; Part B covers choosing a design
-size; Part C exercises the anti-clustering control; Part D exercises the
-guards. The kinetics are representative of a realistic system rather than
+walkthrough. Part A is a six-run study solved uncapped; Part B covers
+choosing a design size across 6, 8 and 10 runs; Part C exercises the
+anti-clustering control; Part D exercises the guards. The kinetics are representative of a realistic system rather than
 fitted to a particular substrate.</p></li>
 </ul>
 <section id="running-them">
@@ -525,20 +545,21 @@ imported relative to the script’s own location rather than the cwd, matching
 destination is the caller’s choice. That is deliberate rather than an
 oversight — pinning output to the script directory would drop generated PNGs
 inside the repository. The figures should not be committed.</p>
-<p><code class="docutils literal notranslate"><span class="pre">scenario_1</span></code> takes a couple of minutes and <code class="docutils literal notranslate"><span class="pre">scenario_2</span></code> about three.
-<code class="docutils literal notranslate"><span class="pre">scenario_3</span></code> is slower: Part A’s exhaustive enumeration alone runs for
-several minutes, and Parts B and C cap each solve with
+<p><code class="docutils literal notranslate"><span class="pre">scenario_1</span></code> takes a couple of minutes, <code class="docutils literal notranslate"><span class="pre">scenario_2</span></code> about four and
+<code class="docutils literal notranslate"><span class="pre">scenario_3</span></code> under five. Parts B and C of <code class="docutils literal notranslate"><span class="pre">scenario_3</span></code> cap each solve
+with
 <code class="docutils literal notranslate"><span class="pre">solver_options={&quot;bonmin.time_limit&quot;:</span> <span class="pre">90}</span></code>. <strong>A capped solve returns
 bonmin’s best incumbent rather than a proven optimum</strong>, so individual rows
 in those tables are indicative rather than exact — the pure-input instances
 (<code class="docutils literal notranslate"><span class="pre">output_weight=0</span></code>) are much the hardest and are the ones that reach the
-cap. Part A runs uncapped, which is why it is the single place global
-optimality is claimed, and it is checked by enumeration rather than
-asserted.</p>
-<p>Bonmin offers no global-optimality guarantee for nonconvex MINLP. Its record
-on these instances is perfect — four independent brute-force cross-checks
-agreeing exactly — but that is empirical evidence about these problems, not
-a proof.</p>
+cap. Part A runs uncapped, so bonmin reaches its own termination rather
+than a time limit.</p>
+<p>Bonmin offers no global-optimality guarantee for nonconvex MINLP, and b_opt
+is nonconvex: bonmin’s “optimal” means it closed its own search, not that no
+better design exists. Its record is perfect — capability suite section 55
+agrees with exhaustive enumeration on every run, and six film-coater cases
+matched enumeration exactly under the centred formulation — but that is
+empirical evidence about these problems, not a proof.</p>
 </section>
 </section>
 <section id="measurement-error">

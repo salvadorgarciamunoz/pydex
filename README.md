@@ -221,16 +221,23 @@ failure modes and when to prefer one criterion over another, are in the
 | V-optimal | `v_opt_criterion` | prediction variance at a specific operating condition `dw`, via a two-stage workflow — see [V-optimal MBDoE](#v-optimal-mbdoe) below |
 | vdi | `vdi_criterion` | prediction variance aggregated over the whole operating-point grid, rather than one `dw` — distinct from V-optimal only when there are fewer measured responses than parameters |
 | CVaR-D (risk-averse) | `cvar_d_opt_criterion` | average D-criterion over the worst `(1-beta)` fraction of parameter scenarios, via `solve_cvar_problem()` rather than `design_experiment()` |
-| **b-optimal (bracketing)** | `b_opt_criterion` | NOT parameter-precision at all: brackets the operating space. Weighted sum of input-space D-optimality on the scaled input factors and output-space coverage of the predicted responses, traded off by `output_weight`. Needs an MINLP solver, an exact `n_exp`, and `simulate_candidates()` first — see below |
+| **b-optimal (bracketing)** | `b_opt_criterion` | NOT parameter-precision at all: brackets the operating space. Weighted sum of input-space D-optimality on the scaled input factors (centred) and output-space coverage of the predicted responses, traded off by `output_weight`. Needs an MINLP solver, an exact and even `n_exp`, and `simulate_candidates()` first — see below |
 
 `b_opt_criterion` is the odd one out and worth reading the row twice: it does
 not involve the Fisher information matrix, does not use sensitivities, and does
 not try to determine parameters. It answers the regulator's question in a
 bracketing study — which experiments span the operating space — and is posed as
-binary subset selection over a pre-evaluated candidate pool. Implements Chen,
-Paulavičius, Adjiman & García-Muñoz (2018), *AIChE J.* 64(11):3944–3957. Worked
-examples in `examples/b_optimal/`; the reachability limitation of the
-weighted-sum formulation is recorded in `CHANGELOG.md` under 0.4.0.
+binary subset selection over a pre-evaluated candidate pool. Builds on Chen,
+Paulavičius, Adjiman & García-Muñoz (2018), *AIChE J.* 64(11):3944–3957, with
+one deliberate departure: the input term is the *centred* covariance of the
+inputs, which is classical D-optimality for a first-order model with an
+intercept, where the paper uses the uncentred second moment.
+`designer.bracketing_coverage()` scores any selection by how much of the
+candidate pool's convex hull it encloses in input and output space, plus the
+largest VIF — the measures a bracketing study is judged on, and comparable
+across budgets where the criterion values are not. Worked examples in
+`examples/b_optimal/`; the reachability limitation of the weighted-sum
+formulation is recorded in `CHANGELOG.md` under 0.4.0.
 
 **What this table deliberately omits.** `u_opt_criterion` is marked
 `# experimental` in the source, has zero coverage in the capability suite and is
@@ -672,11 +679,10 @@ output-space coverage of the predicted responses at 1.
 - `scenario_1_film_coating.py` — a tablet film coater, 3 inputs to 2 outputs
 - `scenario_2_cstr.py` — two CSTRs in series, 6 inputs to 3 outputs
 - `scenario_3_suzuki.py` — a Suzuki-Miyaura coupling, 5 inputs to 3 critical
-  quality attributes, with the design cross-checked against exhaustive
-  enumeration
+  quality attributes
 - `b_opt_pareto_sweep.py` — a sweep utility over the coater and CSTR models
 
-Needs an MINLP solver (`solver="bonmin"`), an exact `n_exp`, and
+Needs an MINLP solver (`solver="bonmin"`), an exact and even `n_exp`, and
 `simulate_candidates()` called first — b_opt is the only criterion that reads
 `designer.response`. Both requirements raise rather than failing quietly.
 Figures are written to the working directory, so choose where you run from.

@@ -5,6 +5,65 @@ All notable changes to this fork are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **BREAKING: `b_opt_criterion` scores input coverage with the CENTRED
+  covariance of the scaled inputs.** It used the uncentred second moment
+  `sum_i b_i u_i u_i^T`, as Chen et al. (2018) define it. For a first-order
+  model with an intercept the information matrix is `[1,U]^T [1,U]`, whose
+  determinant is `n * det(centred scatter)` by the Schur complement; the
+  uncentred form is D-optimality for a model forced through the centre of the
+  scaled box, with no intercept. Designs change wherever the feasible region
+  is truncated.
+
+  It mattered in practice. On the film coater at four runs and
+  `output_weight = 0`, measured against exhaustive enumeration, the uncentred
+  form covered 18.6% of the output space and the centred form 63.2%, with
+  less confounding (max VIF 1.36 against 1.60). The uncentred form also did
+  not enforce two-sided testing: a factor held at one extreme scored as
+  highly as one tested at both. Against the true hull-coverage Pareto
+  frontier at four runs, the centred form reaches 3 of the 4 Pareto-optimal
+  designs and the uncentred form 1. On an already balanced pool the two
+  agree — capability-suite section 55's designs are unchanged.
+
+  The reporting path `_b_opt_criterion()` is centred in lockstep.
+
+- **BREAKING: `b_opt_criterion` requires an even `n_exp`.** A bracketing
+  design tests every factor at both its high and its low, which an odd
+  number of runs cannot balance.
+
+- **The `b_opt` rank guard is `n_exp >= max(phi + 1, n_resp + 2)`**, since a
+  centred covariance loses one rank to its mean. Measured sufficient on the
+  input side: the coater solves at four runs at every weight. With the even
+  rule, the smallest budget is 4 for the coater, 6 for the Suzuki coupling and
+  8 for the CSTR.
+
+### Added
+
+- **`designer.bracketing_coverage(selected)`**: the share of the whole
+  candidate pool's convex hull a selection encloses, in input and in output
+  space, with the largest pairwise input correlation and VIF. These are the
+  measures a bracketing study is judged on and, unlike the criterion values,
+  are comparable across budgets. Accepts indices, a boolean mask or an
+  effort vector.
+
+### Fixed
+
+- **`examples/b_optimal/` no longer plots quantities that cannot be compared
+  across budgets.** The frontier-family figures plotted the criterion's own
+  two terms, one of which scales with the number of runs and one of which
+  does not, and appeared to show a larger budget buying less output
+  coverage. They now plot hull coverage against the whole pool. All three
+  scenarios and the sweep utility use `bracketing_coverage()` and carry no
+  hand-rolled scorer; four separate copies of the uncentred objective had
+  been recomputing it by hand.
+
+- **`scenario_3_suzuki.py` ran again.** With five input factors its
+  design-size sweep started below the old rank guard and failed on its first
+  budget, independently of this change.
+
 ## [0.9.0] - 2026-11-11
 
 ### Added

@@ -344,8 +344,14 @@ involve the Fisher information matrix at all. Two objectives are combined by
 weighted sum, selected with ``output_weight``:
 
 * **input-space bracketing** (``output_weight=0``) — D-optimality applied to
-  the scaled input-factor values themselves, giving an orthogonal,
-  corner-seeking design in the process inputs;
+  the scaled input-factor values themselves, giving a balanced design that
+  tests every factor at both its high and its low. pydex uses the *centred*
+  covariance of the inputs, which is classical D-optimality for a
+  first-order model with an intercept; the paper uses the uncentred second
+  moment, which is D-optimality for a model forced through the centre of the
+  scaled box. On a feasibility-truncated region the difference is large:
+  measured on the film coater at four runs, the uncentred form covered 18.6%
+  of the output space and the centred form 63.2%, with less confounding;
 * **output-space coverage** (``output_weight=1``) — maximise the volume
   spanned by the candidates' predicted responses, so the design maps the
   output space rather than a sliver of it.
@@ -356,11 +362,12 @@ exact design size (``n_exp``)::
 
     designer.simulate_candidates()          # REQUIRED: b_opt reads responses
     designer.design_experiment(
-        designer.b_opt_criterion,
-        n_exp         = 5,
+        "B-optimal",
+        n_exp         = 6,                  # even, >= max(phi + 1, n_resp + 2)
         output_weight = 0.5,
         solver        = "bonmin",
     )
+    designer.bracketing_coverage(designer.efforts)   # how well it brackets
 
 Two usage requirements are enforced up front, both raising rather than
 failing quietly:
@@ -369,20 +376,22 @@ failing quietly:
   first. b_opt is the only criterion that reads
   :attr:`~pydex.core.designer.Designer.response`, so omitting it raises
   ``RuntimeError``.
-* ``n_exp >= max(phi, n_resp + 2)``, where ``phi`` is the number of input
+* ``n_exp`` must be **even**. A bracketing design tests every factor at both
+  its high and its low, and an odd number of runs cannot balance two levels.
+* ``n_exp >= max(phi + 1, n_resp + 2)``, where ``phi`` is the number of input
   factors. Both Cholesky lifts floor their diagonal at ``1e-8``, so a
   rank-deficient matrix cannot be represented and the program becomes
   strictly infeasible. An MINLP solver does not report infeasibility
   quickly; it appears to hang. Hence the explicit ``ValueError``.
 
-  The output term is the subtle one. Its covariance is *centered*, so its
-  rank is at most ``n_exp - 1`` and the algebraic bound is
-  ``n_exp >= n_resp + 1``. That proves insufficient in practice: at exactly
-  that value the covariance is full rank with no margin above the Cholesky
-  floor, and the solver reports the problem infeasible whenever the output
-  term carries weight. The implemented bound is therefore ``n_resp + 2``,
-  which is why ``scenario_1``'s design-size sweep starts at four rather than
-  three.
+  Both covariances are *centred*, so each loses one rank to its mean: n runs
+  span at most n − 1 directions. For the inputs the algebraic bound
+  ``phi + 1`` was measured to be sufficient. For the outputs it was not: at
+  exactly ``n_resp + 1`` the covariance has no margin above the Cholesky
+  floor and the solver reports infeasible whenever the output term carries
+  weight, so the output bound is ``n_resp + 2``. In practice that makes the
+  smallest budget four for the coater, six for the Suzuki coupling and eight
+  for the CSTR.
 
 Failure handling is deliberately strict. If the MINLP terminates
 ``infeasible``, ``unbounded`` or ``error``,
@@ -390,34 +399,46 @@ Failure handling is deliberately strict. If the MINLP terminates
 ``RuntimeError`` rather than returning a design, and the returned selection
 is validated against ``n_exp`` independently of the reported status. Solves
 that stop at a time or iteration limit do return their incumbent, but warn
-that it is not a proven optimum and record it in
-``designer._b_opt_termination`` and ``designer._b_opt_proven_optimal``, so a
-caller can distinguish a proven optimum from a best-so-far.
+that they stopped early and record it in ``designer._b_opt_termination`` and
+``designer._b_opt_proven_optimal``, so a caller can tell a solve that ran to
+completion from one stopped at a limit. For this nonconvex problem, running
+to completion is still not a proof of the *global* optimum.
+
+:meth:`~pydex.core.designer.Designer.bracketing_coverage` scores any
+selection the way a bracketing study is judged: the share of the whole
+candidate pool's convex hull it encloses in the input and in the output
+space, with the largest pairwise correlation and variance inflation factor
+among the inputs. Unlike the criterion values, these are comparable across
+budgets.
 
 The scenarios:
 
 * ``scenario_1_film_coating.py`` with ``film_coating_model.py`` — the
   paper's motivating example, a tablet film coater: three inputs (inlet air
   temperature, coating-solution flow, air flow) to two outputs (exhaust
-  temperature and exhaust %RH). Reproduces the paper's Table 1 and Figures
-  2 to 5, including the Pareto front swept over ``output_weight`` and the
-  Pareto-front family as the design size grows. The coater model is a
-  physically grounded thermodynamic model rather than the paper's own
-  Supporting-Information equations, so the trends and figure structure
-  correspond while the absolute numbers do not.
+  temperature and exhaust %RH). The model reproduces the paper's Table 3 to
+  about 1 °C. Because pydex centres the input term, the figures are not a
+  reproduction of the paper's: Figure 2 sets pure input bracketing against
+  pure output coverage at four runs; Figure 3 is the four-run frontier;
+  Figure 4 is the frontier as the budget grows from four to twelve runs,
+  scored against the whole pool so the curves are comparable; Figure 5 shows
+  a compromise design at four runs and at six — at four the compromise is
+  the input-only design, at six it is not.
 * ``scenario_2_cstr.py`` with ``cstr_model.py`` — the paper's second case
-  study, two CSTRs in series: six inputs to three outputs, reproducing
-  Figures 8 and 9. The kinetic and energy model is transcribed from the
-  authors' own GAMS source, so this scenario does carry the paper's actual
-  numbers.
+  study, two CSTRs in series: six inputs to three outputs, with the kinetic
+  and energy model transcribed from the authors' own GAMS source. Figure 8
+  is the output hull of an eight-run design; Figure 9 is the frontier at 8,
+  10 and 12 runs. Eight is the smallest budget this reactor allows. The
+  feasible region itself is strongly confounded — max VIF 50.5 across the
+  whole pool, with flow rate and the second reactor volume moving together
+  because jointly they set the residence time the quality limits constrain —
+  so no design drawn from it can be unconfounded, whatever the criterion.
 * ``scenario_3_suzuki.py`` with ``suzuki_model.py`` — a Suzuki-Miyaura
   coupling, **not** from the paper: five inputs to three critical quality
   attributes under real process constraints. This is the practitioner-facing
-  walkthrough and the one that verifies the machinery. Part A cross-checks
-  the returned design against **exhaustive enumeration** of all 658,008
-  five-point subsets and prints the gap; Part B covers choosing a design
-  size; Part C exercises the anti-clustering control; Part D exercises the
-  guards. The kinetics are representative of a realistic system rather than
+  walkthrough. Part A is a six-run study solved uncapped; Part B covers
+  choosing a design size across 6, 8 and 10 runs; Part C exercises the
+  anti-clustering control; Part D exercises the guards. The kinetics are representative of a realistic system rather than
   fitted to a particular substrate.
 
 Running them
@@ -434,21 +455,22 @@ destination is the caller's choice. That is deliberate rather than an
 oversight — pinning output to the script directory would drop generated PNGs
 inside the repository. The figures should not be committed.
 
-``scenario_1`` takes a couple of minutes and ``scenario_2`` about three.
-``scenario_3`` is slower: Part A's exhaustive enumeration alone runs for
-several minutes, and Parts B and C cap each solve with
+``scenario_1`` takes a couple of minutes, ``scenario_2`` about four and
+``scenario_3`` under five. Parts B and C of ``scenario_3`` cap each solve
+with
 ``solver_options={"bonmin.time_limit": 90}``. **A capped solve returns
 bonmin's best incumbent rather than a proven optimum**, so individual rows
 in those tables are indicative rather than exact — the pure-input instances
 (``output_weight=0``) are much the hardest and are the ones that reach the
-cap. Part A runs uncapped, which is why it is the single place global
-optimality is claimed, and it is checked by enumeration rather than
-asserted.
+cap. Part A runs uncapped, so bonmin reaches its own termination rather
+than a time limit.
 
-Bonmin offers no global-optimality guarantee for nonconvex MINLP. Its record
-on these instances is perfect — four independent brute-force cross-checks
-agreeing exactly — but that is empirical evidence about these problems, not
-a proof.
+Bonmin offers no global-optimality guarantee for nonconvex MINLP, and b_opt
+is nonconvex: bonmin's "optimal" means it closed its own search, not that no
+better design exists. Its record is perfect — capability suite section 55
+agrees with exhaustive enumeration on every run, and six film-coater cases
+matched enumeration exactly under the centred formulation — but that is
+empirical evidence about these problems, not a proof.
 
 Measurement error
 -----------------

@@ -13,15 +13,27 @@ Statement). Same 6 inputs, same 3 outputs, same bounds, same constraints
 as the paper -- this time with the paper's actual numbers, not
 representative placeholders.
 
-Figures reproduced (paper numbering):
-  Figure 8 -- convex hull formed by an 8-experiment design's output points,
-              compared to the total feasible output region
-  Figure 9 -- Pareto-front approximation: output-space (convex hull)
-              coverage vs. number of equivalent D_I-optimal experiments,
-              for n_exp = 6, 7, 8
+pydex scores input coverage with the CENTRED covariance of the inputs --
+classical D-optimality for a first-order model with an intercept -- where the
+paper uses the uncentred second moment. See scenario_1_film_coating.py for
+why; the figures below are therefore not a reproduction of the paper's.
 
-All designs are produced with:  designer.design_experiment(designer.b_opt_criterion,
-n_exp=..., solver="bonmin", output_weight=...)
+Figures
+-------
+  Figure 8 -- the output hull of an eight-run design against the whole
+              feasible output region
+  Figure 9 -- the bracketing frontier at 8, 10 and 12 runs, scored with
+              designer.bracketing_coverage() against the whole pool, so the
+              curves are comparable across budgets
+
+Eight runs is the smallest budget this reactor allows. With six input
+factors the centred input covariance needs at least seven runs to span them,
+and budgets must be even -- a bracketing design tests every factor at both its
+high and its low, which an odd number cannot balance.
+
+All designs are produced with:
+    designer.design_experiment("B-optimal", n_exp=..., solver="bonmin",
+                               output_weight=...)
 """
 import os
 import sys
@@ -78,22 +90,9 @@ def make_designer(TIC, verbose=0):
 def design_b_opt(d, n_exp, output_weight, verbose=0):
     N = d.n_c
     e0 = np.ones((N, 1)) / N
-    d.design_experiment(d.b_opt_criterion, n_exp=n_exp, solver="bonmin",
-                         output_weight=output_weight, e0=e0)
+    d.design_experiment("B-optimal", n_exp=n_exp, solver="bonmin",
+                        output_weight=output_weight, e0=e0)
     return np.where(np.asarray(d.efforts).ravel() > 1e-6)[0]
-
-
-def true_fin_fout(TIC, Y, idx):
-    lb, ub = TIC.min(axis=0), TIC.max(axis=0)
-    U = 2.0 * (TIC - lb) / (ub - lb) - 1.0
-    fin = np.linalg.det(U[idx].T @ U[idx])
-    Y_mean, Y_std = Y.mean(axis=0), Y.std(axis=0)
-    Yz = (Y - Y_mean) / Y_std
-    Ysel = Yz[idx]
-    yc = Ysel.mean(axis=0)
-    M_out = (Ysel - yc).T @ (Ysel - yc) / (len(idx) - 1)
-    fout = np.linalg.det(M_out)
-    return fin, fout
 
 
 def convex_hull_volume_3d(pts):
@@ -129,7 +128,10 @@ print("FIGURE 8: convex hull, 8-experiment design vs. total feasible region")
 print("=" * 70)
 
 idx8 = design_b_opt(d, n_exp=8, output_weight=0.7)
+cov8 = d.bracketing_coverage(idx8)
 print(f"8-experiment design (output_weight=0.7): {sorted(idx8.tolist())}")
+print(f"  input hull {cov8['input_hull']:.1f}%  output hull "
+      f"{cov8['output_hull']:.1f}%  max VIF {cov8['max_vif']:.2f}")
 for i in idx8:
     print(f"  xC2={Y[i,0]:.5f}  xA2={Y[i,1]:.5f}  T2={Y[i,2]:.2f}")
 
@@ -157,42 +159,51 @@ print("Saved cstr_figure8_convex_hull.png")
 
 
 # =========================================================================
-# FIGURE 9 -- Pareto-front approximation: convex hull coverage fraction vs.
-# number of equivalent D_I-optimal experiments, n_exp = 6, 7, 8
+# FIGURE 9 -- the bracketing frontier at 8, 10 and 12 runs
+#
+# Scored against the WHOLE pool, so the curves can be compared across
+# budgets. The previous version normalised each budget against its own best
+# design, which made every curve reach 1.0 and hid what a larger budget buys.
 # =========================================================================
 print("\n" + "=" * 70)
-print("FIGURE 9: Pareto-front approximation, n_exp = 6, 7, 8")
+print("FIGURE 9: the bracketing frontier at 8, 10 and 12 runs")
 print("=" * 70)
 
-weights = np.round(np.arange(0.0, 1.0001, 0.2), 2)   # coarser: 6 points instead of 11
-fig, ax = plt.subplots(figsize=(7, 5.5))
-for n_exp in [6, 7, 8]:
-    fin_max_n, _ = true_fin_fout(TIC, Y, design_b_opt(d, n_exp, 0.0))
-    idx_out_only_n = design_b_opt(d, n_exp, 1.0)
-    vol_max_n = convex_hull_volume_3d(Y[idx_out_only_n])
+BUDGETS = (8, 10, 12)
+SWEEP = (0.0, 0.25, 0.5, 0.75, 1.0)
+STYLE = {8: ("black", "o", "-"), 10: ("#D55E00", "s", "--"),
+         12: ("#0072B2", "^", "-.")}
 
-    pts = []
-    for w in weights:
-        idx = design_b_opt(d, n_exp=n_exp, output_weight=float(w))
-        fin, _ = true_fin_fout(TIC, Y, idx)
-        vol = convex_hull_volume_3d(Y[idx])
-        d_i_opt = (fin / fin_max_n) ** (1 / 6)   # phi=6 input factors
-        n_equiv = d_i_opt * n_exp
-        vol_scaled = vol / vol_max_n if vol_max_n > 0 else 0.0
-        pts.append((n_equiv, vol_scaled))
-        print(f"  n_exp={n_exp} w={w:4.1f}  n_equiv={n_equiv:5.2f}  "
-              f"hull_coverage={vol_scaled:6.3f}  design={sorted(idx.tolist())}")
-    pts = sorted(pts)
-    xs, ys = zip(*pts)
-    ax.plot(xs, ys, "o-", label=f"{n_exp}pt", markersize=5)
 
-ax.set_xlabel("Number of equivalent D_I-optimal experiments")
-ax.set_ylabel("Convex hull coverage fraction")
-ax.set_title("Figure 9 analogue: Pareto-front approximation, reactor case study")
-ax.legend(title="Design size")
-ax.grid(alpha=0.3)
+def efficient(points):
+    keep = [p for p in points
+            if not any(q[0] >= p[0] and q[1] >= p[1] and q != p for q in points)]
+    return sorted(set(keep))
+
+
+fig, ax = plt.subplots(figsize=(7.4, 5.6))
+for n_exp in BUDGETS:
+    pts = set()
+    for w in SWEEP:
+        idx = design_b_opt(d, n_exp=n_exp, output_weight=w)
+        c = d.bracketing_coverage(idx)
+        pts.add((round(c["input_hull"], 4), round(c["output_hull"], 4)))
+        print(f"  n_exp={n_exp:2d} w={w:4.2f}  input {c['input_hull']:6.2f}%  "
+              f"output {c['output_hull']:6.2f}%  VIF {c['max_vif']:.2f}")
+    front = efficient(sorted(pts))
+    col, mk, ls = STYLE[n_exp]
+    ax.plot([p[0] for p in front], [p[1] for p in front], marker=mk,
+            linestyle=ls, color=col, lw=1.9, ms=7, markerfacecolor="white",
+            markeredgewidth=1.7, label=f"n_exp = {n_exp}")
+
+ax.set_xlabel("input-space coverage  (% of the pool's convex hull)")
+ax.set_ylabel("output-space coverage  (% of the pool's response hull)")
+ax.set_title("Two CSTRs in series: the bracketing frontier by budget",
+             fontsize=11, loc="left")
+ax.grid(alpha=0.3, linewidth=0.5)
+ax.legend(fontsize=9, title="experiments", title_fontsize=9)
 fig.tight_layout()
-fig.savefig(f"{OUT_DIR}/cstr_figure9_pareto.png", dpi=150)
-print("Saved cstr_figure9_pareto.png")
+fig.savefig(f"{OUT_DIR}/cstr_figure9_frontier_by_budget.png", dpi=150)
+print("Saved cstr_figure9_frontier_by_budget.png")
 
 print("\nDone. CSTR scenario complete.")

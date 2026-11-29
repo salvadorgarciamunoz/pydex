@@ -1,31 +1,49 @@
 """
 scenario_1_film_coating.py
 ============================
-Demonstrates b_opt_criterion (Bracketing-optimal design) on the tablet
+Demonstrates b_opt_criterion (bracketing-optimal design) on the tablet
 film-coating case study from Chen, Paulavicius & Adjiman (2018), AIChE J.
 64:3944-3957 -- the paper's MOTIVATING EXAMPLE and first case study.
 
 Model: film_coating_model.py, a thermodynamic model of the coater that
-predicts (T_air,out, %RH_out) from (T_air,in, M_coat, Q_air).
+predicts (T_air,out, %RH_out) from (T_air,in, M_coat, Q_air). It reproduces
+the paper's Table 3 to about 1 degC and a few % RH.
 
-IMPORTANT on fidelity: this is an independent physically-grounded model, not
-the equations given in the paper's Supporting Information. It uses the same
-three input factors and two outputs over the same ranges, so the structure,
-trends and figure types below correspond to the paper's -- but the absolute
-numbers do not, and should not be compared against it.
+pydex departs from the paper on purpose
+---------------------------------------
+The paper scores input coverage with the UNCENTRED second moment of the
+scaled inputs. pydex uses the CENTRED covariance, which is what classical
+D-optimality actually is for a first-order model with an intercept. On this
+coater the difference is large: the uncentred form returns small, compact
+designs because the feasible region cuts off the corners of the input box,
+and the determinant buys balance about the box centre at the cost of extent.
+The figures below are therefore NOT a reproduction of the paper's.
 
-Figures reproduced (paper numbering):
-  Table 1  -- two similarly input-orthogonal 4-point designs, showing very
-              different output-space coverage
-  Figure 2 -- output-space coverage comparison for those two designs
-  Figure 3 -- Pareto front (D_I-optimality vs scaled output-space area) for
-              a 4-experiment design, swept over output_weight
-  Figure 4 -- Pareto-front family as the number of experiments increases
-              (4 to 8 points; 3 is below the n_exp rank bound)
-  Figure 5 -- output space covered by a "compromise" 5-experiment design
+How designs are judged
+----------------------
+Every figure scores designs with designer.bracketing_coverage(): the share of
+the whole candidate pool's convex hull that the selected runs enclose, in the
+input space and in the output space, plus the largest variance inflation
+factor (VIF) among the input factors -- the usual confounding diagnostic.
+Those are the quantities a bracketing study is judged on, and unlike the
+criterion values they are comparable across different numbers of runs.
 
-All designs are produced with:  designer.design_experiment(designer.b_opt_criterion,
-n_exp=..., solver="bonmin", output_weight=...)
+Figures
+-------
+  Figure 2 -- the two extremes at four runs: pure input bracketing against
+              pure output coverage
+  Figure 3 -- the four-run frontier, swept over output_weight
+  Figure 4 -- the frontier as the budget grows from 4 to 12 runs
+  Figure 5 -- a compromise design (output_weight = 0.5) at four and at six
+              runs, side by side
+
+Budgets are even: a bracketing design tests every factor at both its high and
+its low, which an odd number of runs cannot balance. b_opt_criterion refuses
+odd budgets.
+
+All designs are produced with:
+    designer.design_experiment("B-optimal", n_exp=..., solver="bonmin",
+                               output_weight=...)
 """
 import os
 import sys
@@ -117,29 +135,17 @@ def make_designer(TIC, verbose=0):
 def design_b_opt(d, n_exp, output_weight, verbose=0):
     N = d.n_c
     e0 = np.ones((N, 1)) / N
-    d.design_experiment(d.b_opt_criterion, n_exp=n_exp, solver="bonmin",
-                         output_weight=output_weight, e0=e0)
+    d.design_experiment("B-optimal", n_exp=n_exp, solver="bonmin",
+                        output_weight=output_weight, e0=e0)
     idx = np.where(np.asarray(d.efforts).ravel() > 1e-6)[0]
     return idx
 
 
-def true_fin_fout(TIC, Y, idx):
-    lb, ub = TIC.min(axis=0), TIC.max(axis=0)
-    U = 2.0 * (TIC - lb) / (ub - lb) - 1.0
-    fin = np.linalg.det(U[idx].T @ U[idx])
-    Y_mean, Y_std = Y.mean(axis=0), Y.std(axis=0)
-    Yz = (Y - Y_mean) / Y_std
-    Ysel = Yz[idx]
-    yc = Ysel.mean(axis=0)
-    M_out = (Ysel - yc).T @ (Ysel - yc) / (len(idx) - 1)
-    fout = np.linalg.det(M_out)
-    return fin, fout
-
-
-def convex_hull_area(pts):
-    if len(pts) < 3:
-        return 0.0
-    return ConvexHull(pts).volume  # 2D "volume" is the enclosed area
+def hull_outline(pts):
+    """Closed outline of a 2-D point set, for drawing."""
+    h = ConvexHull(pts)
+    v = np.append(h.vertices, h.vertices[0])
+    return pts[v, 0], pts[v, 1]
 
 
 # ---------------------------------------------------------------------
@@ -154,177 +160,192 @@ d = make_designer(TIC)
 Y = np.asarray(d.response, dtype=float).reshape(N, -1)   # (N, 2): [T_exh, RH_exh]
 
 # =========================================================================
-# TABLE 1 / FIGURE 2 -- two similarly input-orthogonal designs, very
-# different output coverage. Paper's Table 1: "Design 1" (D_I,opt ~100%,
-# tiny output coverage) vs "Design 2" (D_I,opt ~99%, large output coverage)
+# FIGURE 2 -- the two extremes at four runs
+#
+# output_weight = 0 asks only for well-bracketed inputs; output_weight = 1
+# asks only for spread in the outputs. They pull in different directions,
+# and the confounding diagnostic says what the output-only design gives up.
 # =========================================================================
 print("\n" + "=" * 70)
-print("TABLE 1 / FIGURE 2: input-orthogonal designs, output coverage compared")
+print("FIGURE 2: pure input bracketing against pure output coverage, 4 runs")
 print("=" * 70)
 
-idx_input_only = design_b_opt(d, n_exp=4, output_weight=0.0)   # "Design 1"-like: pure D_I
-fin_1, fout_1 = true_fin_fout(TIC, Y, idx_input_only)
+idx_input = design_b_opt(d, n_exp=4, output_weight=0.0)
+idx_output = design_b_opt(d, n_exp=4, output_weight=1.0)
+cov_input = d.bracketing_coverage(idx_input)
+cov_output = d.bracketing_coverage(idx_output)
 
-idx_tradeoff = design_b_opt(d, n_exp=4, output_weight=0.3)     # "Design 2"-like: slight output weight
-fin_2, fout_2 = true_fin_fout(TIC, Y, idx_tradeoff)
+print(f"{'':28}{'input hull':>12}{'output hull':>13}{'max VIF':>10}")
+for label, cov in (("output_weight = 0 (inputs)", cov_input),
+                   ("output_weight = 1 (outputs)", cov_output)):
+    print(f"{label:28}{cov['input_hull']:11.1f}%{cov['output_hull']:12.1f}%"
+          f"{cov['max_vif']:10.2f}")
 
-# scale D_I,opt relative to the pure-input optimum (Eq. 10 in the paper)
-fin_max, _ = true_fin_fout(TIC, Y, idx_input_only)
-d_i_opt_1 = (fin_1 / fin_max) ** (1 / 3)
-d_i_opt_2 = (fin_2 / fin_max) ** (1 / 3)
-
-print(f"{'Design':<25}{'D_I,opt (scaled)':<20}{'TIC (T_in, M_coat, Q_air)'}")
-print(f"{'1 (input-only)':<25}{d_i_opt_1:<20.3f}")
-for i in idx_input_only:
-    print(f"  {TIC[i]}")
-print(f"{'2 (slight output wt.)':<25}{d_i_opt_2:<20.3f}")
-for i in idx_tradeoff:
-    print(f"  {TIC[i]}")
-
-# Figure 2: output-space coverage comparison, side-by-side convex hulls
-fig, axes = plt.subplots(1, 2, figsize=(10, 4.5))
-for ax, idx, title in zip(
-    axes, [idx_input_only, idx_tradeoff],
-    [f"Design 1 (input-only)\ncoverage-blind by construction", "Design 2 (slight output weight)"]
-):
-    pts = Y[idx]
-    ax.scatter(pts[:, 0], pts[:, 1], color="C0", zorder=3, s=60)
-    if len(pts) >= 3:
-        hull = ConvexHull(pts)
-        poly = Polygon(pts[hull.vertices], closed=True, facecolor="C0", alpha=0.25,
-                        edgecolor="C0")
-        ax.add_patch(poly)
-    ax.scatter(Y[:, 0], Y[:, 1], color="gray", alpha=0.15, s=10, zorder=1,
-               label="all candidates")
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.6), sharex=True, sharey=True)
+for ax, idx, cov, title in (
+        (axes[0], idx_input, cov_input, "output_weight = 0  (inputs only)"),
+        (axes[1], idx_output, cov_output, "output_weight = 1  (outputs only)")):
+    ax.plot(*hull_outline(Y), color="0.55", lw=1.0, ls="--",
+            label="whole candidate pool")
+    ax.scatter(Y[:, 0], Y[:, 1], color="0.75", s=12, zorder=1)
+    ax.fill(*hull_outline(Y[idx]), color="#0072B2", alpha=0.22, zorder=2)
+    ax.scatter(Y[idx, 0], Y[idx, 1], color="#0072B2", s=60, zorder=3,
+               edgecolors="k", linewidths=0.6, label="selected runs")
+    ax.set_title(f"{title}\noutput hull {cov['output_hull']:.0f}%, "
+                 f"max VIF {cov['max_vif']:.2f}", fontsize=10)
     ax.set_xlabel(r"$T_{air,out}$ [°C]")
-    ax.set_ylabel("%RH_out [%]")
-    ax.set_title(title, fontsize=10)
-fig.suptitle("Figure 2 analogue: output-space coverage, two input-orthogonal designs")
+    ax.grid(alpha=0.25, linewidth=0.5)
+axes[0].set_ylabel("%RH_out [%]")
+axes[0].legend(fontsize=8, loc="lower left")
+fig.suptitle("Four runs: the two objectives pull in different directions", fontsize=11)
 fig.tight_layout()
-fig.savefig(f"{OUT_DIR}/coater_figure2_output_coverage.png", dpi=150)
-print("Saved coater_figure2_output_coverage.png")
+fig.savefig(f"{OUT_DIR}/coater_figure2_extremes.png", dpi=150)
+print("Saved coater_figure2_extremes.png")
 
 
 # =========================================================================
-# FIGURE 3 -- Pareto front for a 4-experiment design: scaled output-space
-# area (convex hull, relative to the max achievable) vs D_I-optimality
-# (relative to the pure-input optimum), swept over output_weight
+# FIGURE 3 -- the four-run frontier, swept over output_weight
 # =========================================================================
 print("\n" + "=" * 70)
-print("FIGURE 3: Pareto front, 4-experiment design")
+print("FIGURE 3: the four-run frontier")
 print("=" * 70)
-
-fin_max4, _ = true_fin_fout(TIC, Y, design_b_opt(d, 4, 0.0))
-idx_out_only4 = design_b_opt(d, 4, 1.0)
-area_max4 = convex_hull_area(Y[idx_out_only4])
 
 weights = np.round(np.arange(0.0, 1.0001, 0.1), 2)
-fig3_points = []
+fig3 = {}
 for w in weights:
     idx = design_b_opt(d, n_exp=4, output_weight=float(w))
-    fin, _ = true_fin_fout(TIC, Y, idx)
-    area = convex_hull_area(Y[idx])
-    d_i_opt = (fin / fin_max4) ** (1 / 3)
-    area_scaled = area / area_max4 if area_max4 > 0 else 0.0
-    fig3_points.append((w, d_i_opt, area_scaled, tuple(sorted(idx.tolist()))))
-    print(f"output_weight={w:4.1f}  D_I,opt={d_i_opt:6.3f}  "
-          f"scaled_hull_area={area_scaled:6.3f}  design={sorted(idx.tolist())}")
+    key = tuple(sorted(idx.tolist()))
+    if key not in fig3:
+        fig3[key] = dict(cov=d.bracketing_coverage(idx), weights=[])
+    fig3[key]["weights"].append(float(w))
+for key, rec in fig3.items():
+    c = rec["cov"]
+    print(f"  output_weight {min(rec['weights']):.1f}-{max(rec['weights']):.1f}  "
+          f"input {c['input_hull']:5.1f}%  output {c['output_hull']:5.1f}%  "
+          f"VIF {c['max_vif']:.2f}  design {list(key)}")
 
-fig, ax = plt.subplots(figsize=(6, 5))
-d_i_vals = [p[1] for p in fig3_points]
-area_vals = [p[2] for p in fig3_points]
-order = np.argsort(d_i_vals)
-ax.plot(np.array(d_i_vals)[order], np.array(area_vals)[order], "o-", color="C0")
-ax.set_xlabel(r"$D_I$-optimality (scaled)")
-ax.set_ylabel("Scaled output-space area (convex hull)")
-ax.set_title("Figure 3 analogue: Pareto front, 4-experiment coater design")
-ax.set_xlim(0, 1.05)
-ax.set_ylim(0, 1.05)
-ax.grid(alpha=0.3)
+fig, ax = plt.subplots(figsize=(6.4, 5.0))
+pts = sorted((r["cov"]["input_hull"], r["cov"]["output_hull"], r["weights"])
+             for r in fig3.values())
+ax.plot([p[0] for p in pts], [p[1] for p in pts], "o-", color="black",
+        ms=8, markerfacecolor="white", markeredgewidth=1.6)
+for x, y, ws in pts:
+    lab = f"w = {min(ws):.1f}" if min(ws) == max(ws) else f"w = {min(ws):.1f}-{max(ws):.1f}"
+    ax.annotate(lab, (x, y), textcoords="offset points", xytext=(8, 4), fontsize=8)
+ax.set_xlabel("input-space coverage  (% of the pool's hull)")
+ax.set_ylabel("output-space coverage  (% of the pool's hull)")
+ax.set_title("Four-run frontier: each point is one design;\n"
+             "a range of weights can return the same design", fontsize=10)
+ax.grid(alpha=0.3, linewidth=0.5)
 fig.tight_layout()
-fig.savefig(f"{OUT_DIR}/coater_figure3_pareto_4exp.png", dpi=150)
-print("Saved coater_figure3_pareto_4exp.png")
+fig.savefig(f"{OUT_DIR}/coater_figure3_frontier_4runs.png", dpi=150)
+print("Saved coater_figure3_frontier_4runs.png")
 
 
 # =========================================================================
-# FIGURE 4 -- Pareto-front family as the number of experiments grows
-# (3 to 8), x-axis = "equivalent number of D_I-optimal experiments"
+# FIGURE 4 -- the frontier as the budget grows
+#
+# Coverage is measured against the WHOLE pool, so the curves are comparable
+# across budgets. The ellipsoid criterion values are not: the input term is a
+# covariance whose scale depends on n_exp, and comparing them across budgets
+# is what produced the misleading claim this figure replaces.
 # =========================================================================
 print("\n" + "=" * 70)
-print("FIGURE 4: Pareto-front family, n_exp = 3..8")
+print("FIGURE 4: the frontier as the budget grows")
 print("=" * 70)
 
-fig, ax = plt.subplots(figsize=(7, 5.5))
-# Sweep starts at 4, not 3. With phi=3 input factors and n_resp=2 responses the
-# implemented bound is n_exp >= max(phi, n_resp + 2) = 4: at n_exp=3 the centered
-# output covariance has no rank margin above the Cholesky floor and the MINLP is
-# strictly infeasible. design_experiment() rejects it up front.
-for n_exp in range(4, 9):
-    fin_max_n, _ = true_fin_fout(TIC, Y, design_b_opt(d, n_exp, 0.0))
-    idx_out_only_n = design_b_opt(d, n_exp, 1.0)
-    area_max_n = convex_hull_area(Y[idx_out_only_n])
+BUDGETS = (4, 6, 8, 10, 12)
+SWEEP = (0.0, 0.1, 0.25, 0.5, 0.75, 0.9, 1.0)
+# Okabe-Ito: colourblind-safe, opening with black / vermillion / blue
+STYLE = {4: ("black", "o", "-"), 6: ("#D55E00", "s", "--"),
+         8: ("#0072B2", "^", "-."), 10: ("#E69F00", "D", ":"),
+         12: ("#009E73", "v", (0, (5, 2, 1, 2)))}
 
-    pts = []
-    for w in weights:
-        idx = design_b_opt(d, n_exp=n_exp, output_weight=float(w))
-        fin, _ = true_fin_fout(TIC, Y, idx)
-        area = convex_hull_area(Y[idx])
-        # "equivalent number of D_I-optimal experiments": D_I,opt^(1/phi) * n_exp
-        # matches the paper's x-axis convention (Fig. 4 caption)
-        d_i_opt = (fin / fin_max_n) ** (1 / 3)
-        n_equiv = d_i_opt * n_exp
-        area_scaled = area / area_max_n if area_max_n > 0 else 0.0
-        pts.append((n_equiv, area_scaled))
+
+def efficient(points):
+    """The non-dominated subset, maximising both coordinates."""
+    keep = [p for p in points
+            if not any(q[0] >= p[0] and q[1] >= p[1] and q != p for q in points)]
+    return sorted(set(keep))
+
+
+fig, ax = plt.subplots(figsize=(8.2, 6.0))
+n_dominated = 0
+print(f"{'runs':>5}{'best input':>12}{'best output':>13}")
+for n_exp in BUDGETS:
+    pts = set()
+    for w in SWEEP:
+        c = d.bracketing_coverage(design_b_opt(d, n_exp=n_exp, output_weight=w))
+        pts.add((round(c["input_hull"], 3), round(c["output_hull"], 3)))
     pts = sorted(pts)
-    xs, ys = zip(*pts)
-    ax.plot(xs, ys, "o-", label=f"{n_exp}pt", markersize=5)
+    front = efficient(pts)
+    n_dominated += len(pts) - len(front)
+    print(f"{n_exp:5d}{max(p[0] for p in pts):11.1f}%{max(p[1] for p in pts):12.1f}%")
+    col, mk, ls = STYLE[n_exp]
+    ax.plot([p[0] for p in front], [p[1] for p in front], marker=mk, linestyle=ls,
+            color=col, lw=1.9, ms=7, markerfacecolor="white", markeredgewidth=1.7,
+            label=f"n_exp = {n_exp}")
+    dominated = [p for p in pts if p not in front]
+    if dominated:
+        ax.plot([p[0] for p in dominated], [p[1] for p in dominated], mk,
+                color=col, ms=5, alpha=0.35, linestyle="none")
 
-ax.set_xlabel("Number of equivalent D_I-optimal experiments")
-ax.set_ylabel("Convex hull coverage fraction")
-ax.set_title("Figure 4 analogue: Pareto-front family vs. number of experiments")
-ax.legend(title="Design size")
-ax.grid(alpha=0.3)
+ax.set_xlim(0, 100)
+ax.axhline(100, color="0.6", lw=0.8, ls=":")
+ax.set_xlabel("input-space coverage  (% of the candidate pool's convex hull)")
+ax.set_ylabel("output-space coverage  (% of the pool's response hull)")
+ax.set_title("More runs push the bracketing frontier out -- until it saturates",
+             fontsize=11, loc="left")
+ax.grid(alpha=0.3, linewidth=0.5)
+ax.legend(fontsize=9, title="experiments", title_fontsize=9, loc="lower right")
+if n_dominated:
+    ax.annotate(f"faint markers: {n_dominated} weight settings that returned a "
+                "design dominated in hull terms --\nthe criterion optimises "
+                "ellipsoid proxies, the plot judges hulls",
+                (2, ax.get_ylim()[0] + 1.5), fontsize=7.5, color="0.35")
 fig.tight_layout()
-fig.savefig(f"{OUT_DIR}/coater_figure4_pareto_family.png", dpi=150)
-print("Saved coater_figure4_pareto_family.png")
+fig.savefig(f"{OUT_DIR}/coater_figure4_frontier_by_budget.png", dpi=150)
+print("Saved coater_figure4_frontier_by_budget.png")
 
 
 # =========================================================================
-# FIGURE 5 -- output space covered by a "compromise" 5-experiment design
+# FIGURE 5 -- a compromise design at four and at six runs
+#
+# At four runs the input and output terms agree over half the weight range,
+# so output_weight = 0.5 returns the same design as output_weight = 0: there
+# is no trade to make. At six runs they differ. Side by side, that is the
+# point: a compromise only exists once there are enough runs to have one.
 # =========================================================================
 print("\n" + "=" * 70)
-print("FIGURE 5: output space covered by a 5-experiment compromise design")
+print("FIGURE 5: a compromise design (output_weight = 0.5) at 4 and at 6 runs")
 print("=" * 70)
 
-idx5 = design_b_opt(d, n_exp=5, output_weight=0.5)
-fin5, _ = true_fin_fout(TIC, Y, idx5)
-fin_max5, _ = true_fin_fout(TIC, Y, design_b_opt(d, 5, 0.0))
-idx_out_only5 = design_b_opt(d, 5, 1.0)
-area_max5 = convex_hull_area(Y[idx_out_only5])
-area5 = convex_hull_area(Y[idx5])
-print(f"5-experiment compromise design: {sorted(idx5.tolist())}")
-print(f"  D_I,opt (scaled)        = {(fin5/fin_max5)**(1/3):.3f}")
-print(f"  output area (scaled)   = {area5/area_max5:.3f}")
-
-fig, ax = plt.subplots(figsize=(6, 5))
-pts = Y[idx5]
-ax.scatter(pts[:, 0], pts[:, 1], color="C0", s=70, zorder=3, label="selected design")
-if len(pts) >= 3:
-    hull = ConvexHull(pts)
-    ax.add_patch(Polygon(pts[hull.vertices], closed=True, facecolor="C0",
-                          alpha=0.25, edgecolor="C0"))
-# outer boundary: convex hull of ALL feasible candidates (approx. of the
-# "largest possible output space", paper's Figure 5 outer line)
-hull_all = ConvexHull(Y)
-ax.plot(np.append(Y[hull_all.vertices, 0], Y[hull_all.vertices[0], 0]),
-        np.append(Y[hull_all.vertices, 1], Y[hull_all.vertices[0], 1]),
-        "r-", alpha=0.6, label="largest possible output space")
-ax.set_xlabel(r"$T_{air,out}$ [°C]")
-ax.set_ylabel("%RH_out [%]")
-ax.set_title("Figure 5 analogue: 5-experiment compromise design", fontsize=11)
-ax.legend()
+fig, axes = plt.subplots(1, 2, figsize=(10.5, 4.6), sharex=True, sharey=True)
+for ax, n_exp in zip(axes, (4, 6)):
+    idx = design_b_opt(d, n_exp=n_exp, output_weight=0.5)
+    same_as_inputs = (sorted(idx.tolist())
+                      == sorted(design_b_opt(d, n_exp=n_exp, output_weight=0.0).tolist()))
+    c = d.bracketing_coverage(idx)
+    print(f"  {n_exp} runs: input {c['input_hull']:.1f}%  output "
+          f"{c['output_hull']:.1f}%  VIF {c['max_vif']:.2f}  "
+          f"{'(same design as output_weight = 0)' if same_as_inputs else ''}")
+    ax.plot(*hull_outline(Y), color="0.55", lw=1.0, ls="--",
+            label="whole candidate pool")
+    ax.scatter(Y[:, 0], Y[:, 1], color="0.75", s=12, zorder=1)
+    ax.fill(*hull_outline(Y[idx]), color="#D55E00", alpha=0.22, zorder=2)
+    ax.scatter(Y[idx, 0], Y[idx, 1], color="#D55E00", s=60, zorder=3,
+               edgecolors="k", linewidths=0.6, label="selected runs")
+    note = "\nsame design as output_weight = 0" if same_as_inputs else ""
+    ax.set_title(f"{n_exp} runs:  output hull {c['output_hull']:.0f}%, "
+                 f"max VIF {c['max_vif']:.2f}{note}", fontsize=10)
+    ax.set_xlabel(r"$T_{air,out}$ [°C]")
+    ax.grid(alpha=0.25, linewidth=0.5)
+axes[0].set_ylabel("%RH_out [%]")
+axes[0].legend(fontsize=8, loc="lower left")
+fig.suptitle("A compromise needs enough runs to compromise with  (output_weight = 0.5)",
+             fontsize=11)
 fig.tight_layout()
-fig.savefig(f"{OUT_DIR}/coater_figure5_5exp_compromise.png", dpi=150)
-print("Saved coater_figure5_5exp_compromise.png")
+fig.savefig(f"{OUT_DIR}/coater_figure5_compromise.png", dpi=150)
+print("Saved coater_figure5_compromise.png")
 
 print("\nDone. Film-coating scenario complete.")

@@ -314,8 +314,14 @@ the FIM.
 Two objectives are combined by weighted sum, controlled by `output_weight`:
 
 - **input-space bracketing** (`output_weight=0`) — D-optimality applied to
-  the scaled input-factor values themselves, giving an orthogonal,
-  corner-seeking design in the process inputs;
+  the scaled input-factor values themselves, giving a balanced design that
+  tests every factor at both its high and its low. pydex uses the *centred*
+  covariance of the inputs, which is classical D-optimality for a
+  first-order model with an intercept; the paper uses the uncentred second
+  moment, which is D-optimality for a model forced through the centre of the
+  scaled box. On a feasibility-truncated region the difference is large —
+  measured on the film coater at four runs, the uncentred form covered 18.6%
+  of the output space and the centred form 63.2%, with less confounding;
 - **output-space coverage** (`output_weight=1`) — maximise the volume
   spanned by the candidates' predicted responses, so the design maps the
   output space rather than a sliver of it.
@@ -329,19 +335,21 @@ design size (`n_exp`).
 - **`simulate_candidates()` must be called first.** b_opt is the only
   criterion that reads `designer.response`, so forgetting this is a new
   mistake; it raises `RuntimeError`.
-- **`n_exp >= max(phi, n_resp + 2)`**, where `phi` is the number of input
+- **`n_exp` must be even.** A bracketing design tests every factor at both
+  its high and its low, and an odd number of runs cannot balance two levels.
+- **`n_exp >= max(phi + 1, n_resp + 2)`**, where `phi` is the number of input
   factors. Both Cholesky lifts floor their diagonal at `1e-8`, so a
   rank-deficient matrix cannot be represented and the program becomes
   strictly infeasible — and an MINLP solver does not report infeasibility
   quickly, it appears to hang. Hence the up-front `ValueError`.
 
-  The output term is the subtle one. Its covariance is *centered*, so its
-  rank is at most `n_exp - 1`, which makes the algebraic bound
-  `n_exp >= n_resp + 1`. That is not sufficient in practice: at exactly that
-  value the covariance is full rank with no margin above the Cholesky floor,
-  and the solver reports infeasible whenever the output term carries weight.
-  The implemented bound is therefore `n_resp + 2`, which is why
-  `scenario_1`'s design-size sweep starts at 4 rather than 3.
+  Both covariances are *centred*, so each loses one rank to its mean: n runs
+  span at most n − 1 directions. For the inputs the algebraic bound
+  `phi + 1` was measured to be sufficient. For the outputs it was not: at
+  exactly `n_resp + 1` the covariance has no margin above the Cholesky floor
+  and the solver reports infeasible whenever the output term carries weight,
+  so the output bound is `n_resp + 2`. In practice that makes the smallest
+  budget 4 for the coater, 6 for the Suzuki coupling and 8 for the CSTR.
 
 - **A failed solve raises rather than returning a design.** If the MINLP
   comes back `infeasible`, `unbounded` or `error`, `design_experiment()`
@@ -356,31 +364,42 @@ Scenarios:
 - `scenario_1_film_coating.py` + `film_coating_model.py` — the paper's
   motivating example, a tablet film coater: 3 inputs (inlet air
   temperature, coating-solution flow, air flow) to 2 outputs (exhaust
-  temperature, exhaust %RH). Reproduces the paper's Table 1 and Figures
-  2–5, including the Pareto front swept over `output_weight` and the
-  Pareto-front family as design size grows. The coater model is a
-  physically grounded thermodynamic model, **not** the paper's own
-  Supporting-Information equations, so trends and figure structure match
-  while absolute numbers do not.
+  temperature, exhaust %RH). The model reproduces the paper's Table 3 to
+  about 1 °C. Because pydex centres the input term, the figures are not a
+  reproduction of the paper's: Figure 2 sets pure input bracketing against
+  pure output coverage at four runs; Figure 3 is the four-run frontier;
+  Figure 4 is the frontier as the budget grows from 4 to 12 runs, scored
+  against the whole pool so the curves are comparable; Figure 5 shows a
+  compromise design at four runs and at six, side by side — at four the
+  compromise is the input-only design, at six it is not.
 - `scenario_2_cstr.py` + `cstr_model.py` — the paper's second case study,
-  two CSTRs in series: 6 inputs to 3 outputs, reproducing Figures 8 and 9.
-  The kinetic and energy model is transcribed from the authors' own GAMS
-  source, so this one does carry the paper's actual numbers.
+  two CSTRs in series: 6 inputs to 3 outputs. The kinetic and energy model
+  is transcribed from the authors' own GAMS source. Figure 8 is the output
+  hull of an eight-run design; Figure 9 is the frontier at 8, 10 and 12
+  runs. Eight is the smallest budget this reactor allows. Worth knowing
+  before reading any VIF here: the feasible region itself is strongly
+  confounded — max VIF 50.5 across the whole pool, with flow rate and the
+  second reactor volume moving together because jointly they set the
+  residence time the quality limits constrain. No design drawn from it can
+  be unconfounded, whatever the criterion.
 - `scenario_3_suzuki.py` + `suzuki_model.py` — a Suzuki–Miyaura coupling,
   **not** from the paper: 5 inputs to 3 critical quality attributes, with
   real process constraints. This is the practitioner-oriented walkthrough
-  and the one that verifies the machinery: Part A cross-checks the design
-  against **exhaustive enumeration** of all 658,008 five-point subsets and
-  reports the gap; Part B covers choosing a design size; Part C exercises
-  the anti-clustering control; Part D exercises the guards. The kinetics
+  Part A is a six-run study solved uncapped; Part B covers choosing a
+  design size across 6, 8 and 10 runs; Part C exercises the anti-clustering
+  control; Part D exercises the guards. An earlier version also checked
+  Part A against exhaustive enumeration of every subset; at six runs that
+  would have quadrupled an already slow check, and the capability suite
+  (section 55) already checks bonmin against enumeration on every run. The kinetics
   are representative of a realistic system rather than fitted to a
   substrate.
 - `b_opt_pareto_sweep.py` — not a scenario but a **sweep utility** over the
   film-coater and CSTR models. It writes two figures per model:
   `b_opt_fig1_<model>.png`, the chosen runs in input space and output space
-  across five `output_weight` values, and `b_opt_fig2_<model>.png`, the Pareto
-  front with one curve per `n_exp`. It also prints an `f_in` / `f_out` summary
-  table.
+  across five `output_weight` values, and `b_opt_fig2_<model>.png`, the
+  bracketing frontier with one curve per budget, on hull-coverage axes. It
+  also prints a summary table of input coverage, output coverage and max VIF.
+  Budgets are per model: 4 to 12 runs for the coater, 8 to 12 for the CSTR.
 
   ```
   cd examples/b_optimal
@@ -401,10 +420,13 @@ Scenarios:
   CSTR's input panel plots only the first two; edit the column indices in
   `figure_1()` if a different pair tells the story better.
 
-  Measured trade-off at `n_exp = 6`, weight 0 to 1: the coater moves `f_in`
-  56.25 → 15.35 and `f_out` 1.32 → 3.95, while the CSTR moves `f_in` 5.82 →
-  0.024 and `f_out` 0.297 → 10.0. Six inputs and three outputs make the
-  objectives genuinely conflict; three and two only make them bend.
+  **Read the coverage, not the criterion's own terms.** An earlier version
+  of this figure plotted `f_in` against `f_out`, and appeared to show a larger
+  budget buying *less* output coverage. It was an artefact: one term scales
+  with the number of runs and the other does not, so they cannot be compared
+  across budgets. Scored against the whole pool, the coater's best output
+  coverage climbs from 92.8% at four runs to 98.7% at twelve, and the
+  frontier closes in on the top-right corner as the budget grows.
 
 ### Running these
 
@@ -421,20 +443,20 @@ pinned to the script directory, which would drop generated PNGs inside the
 repository — the removed `publications/` folder carried 59 MB of exactly that,
 and it is not worth repeating. Don't commit the output.
 
-`scenario_1` runs in a couple of minutes and `scenario_2` in about three.
-`scenario_3` is the slow one: its Part A exhaustive enumeration alone is
-several minutes, and Parts B/C cap each solve with
+`scenario_1` runs in a couple of minutes, `scenario_2` in about four and
+`scenario_3` in under five. Parts B and C of `scenario_3` cap each solve with
 `solver_options={"bonmin.time_limit": 90}`. **A capped solve returns
 bonmin's best incumbent, not a proven optimum**, so treat individual rows in
 those tables as indicative — the pure-input instances (`output_weight=0`)
 are by far the hardest and are the ones that hit the cap. Part A runs
-uncapped, which is why it is the one place global optimality is claimed, and
-it is checked by enumeration rather than asserted.
+uncapped, so bonmin reaches its own termination rather than a time limit.
 
 Note also that bonmin gives no global-optimality guarantee for nonconvex
-MINLP. Its record on these instances is perfect — four independent
-brute-force cross-checks agreeing exactly — but that is empirical evidence
-for these problems, not a proof.
+MINLP, and b_opt is nonconvex: bonmin's "optimal" means it closed its own
+search, not that no better design exists. Its record is perfect — capability
+suite section 55 agrees with exhaustive enumeration on every run, and six
+film-coater cases matched enumeration exactly under the centred formulation —
+but that is empirical evidence for these problems, not a proof.
 
 
 ## ASL elimination — `examples/ASL Elimination/`
