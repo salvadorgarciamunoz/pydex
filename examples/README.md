@@ -579,11 +579,14 @@ response the way a mis-ordered `error_cov` can. Needs ipopt; nothing is written 
 
 ## V-optimal MBDoE — `examples/v_optimal/`
 
-Two-stage V-optimal design on a three-reaction batch reactor, following
-Shahmohammadi & McAuley (2019). Stage 1 finds the operating point that
-maximises yield subject to quality and safety constraints; Stage 2 designs the
-V-optimal experiment and compares it against A- and D-optimal designs to
-quantify the prediction-accuracy benefit **at that operating point**.
+V-optimal design on a three-reaction batch reactor, following Shahmohammadi &
+McAuley (2019). The V-optimal design needs only the operating point `dw`, which
+can come from anywhere; these examples obtain it by process optimisation.
+Stage 1 finds the operating point that maximises yield subject to quality and
+safety constraints; Stage 2, the V-optimal design itself, designs the
+experiment and compares it against A- and D-optimal designs to quantify the
+prediction-accuracy benefit **at that operating point**. A plant nominal point
+would serve as `dw` equally well.
 
 - `v_optimal_design.py` — exact IFT sensitivities via Pyomo collocation
 - `v_optimal_design_no_ift.py` — finite-difference sensitivities
@@ -604,9 +607,23 @@ Guarded by capability-suite sections 59 (the criterion value, the W matrix
 against an independent reference, and the V-beats-A-and-D claim) and 60 (the
 FD and Pyomo IFT FIM paths agreeing).
 
-Note `v_optimal_design_no_ift.py` carries **no recorded criterion value** in
-its docstring, unlike the 0.7.3-swept examples. Its number has never been
-measured against anything.
+Both scripts select the best operating point from Stage 1 and give the same
+comparison: V 0.000998, A 0.001424 (1.43x), D 0.00158 (1.58x).
+`v_optimal_design.py` also holds a 10% minimum effort per selected run, which
+makes its designs mixed-integer; it solves them with Bonmin.
+
+## I-optimal design — `examples/i_optimal/`
+
+I-optimal design is V-optimal design over a region instead of at a point. Set
+the region with `set_prediction_region()`, then pass `"I-optimal"`.
+
+- `quadratic_surface.py` — a full quadratic in two factors on [-1, 1]², designed
+  D-optimally and I-optimally with the same designer. Both select the same 3²
+  factorial and differ only in weighting: the centre takes 9.62% of the effort
+  under D and 27.09% under I, the corners 14.58% and 9.11%. I-optimal lowers the
+  average prediction variance by 21.4%; D-optimal wins on log det FIM by 0.608.
+  Response-surface theory fixes that answer in advance, so the output can be
+  checked rather than trusted. Writes `quadratic_surface_efforts.png`.
 
 ## Jupyter — `examples/jupyter/`
 

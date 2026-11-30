@@ -43,7 +43,7 @@ drives IPOPT. The ``pyomo-pounce`` package registers it with
 .. code-block:: python
 
    import pyomo_pounce          # registers the 'pounce' solver
-   designer.design_experiment(designer.d_opt_criterion, solver="pounce")
+   designer.design_experiment("D-optimal", solver="pounce")
 
 The import is what performs the registration, so it must happen before the
 design call.

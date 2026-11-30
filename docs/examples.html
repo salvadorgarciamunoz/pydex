@@ -68,6 +68,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#jupyter-notebooks">Jupyter notebooks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#the-simplest-design-problem">The simplest design problem</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#v-optimal-mbdoe">V-optimal MBDoE</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#i-optimal-design">I-optimal design</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#test-scripts">Test scripts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#publication-code">Publication code</a></li>
 </ul>
@@ -632,17 +633,33 @@ checked by hand.</p>
 </section>
 <section id="v-optimal-mbdoe">
 <h2>V-optimal MBDoE<a class="headerlink" href="#v-optimal-mbdoe" title="Link to this heading"></a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">examples/v_optimal/</span></code> — two-stage V-optimal design on the three-reaction
-batch reactor. Stage 1 finds the operating point that maximises yield subject
-to quality and safety constraints; Stage 2 designs the V-optimal experiment
-and compares it against A- and D-optimal designs to quantify the
-prediction-accuracy benefit at that operating point.</p>
+<p><code class="docutils literal notranslate"><span class="pre">examples/v_optimal/</span></code> — V-optimal design on the three-reaction batch
+reactor. The V-optimal design needs only the operating point <code class="docutils literal notranslate"><span class="pre">dw</span></code>, which can
+come from anywhere; these examples obtain it by process optimisation. Stage 1
+finds the operating point that maximises yield subject to quality and safety
+constraints; Stage 2, the V-optimal design itself, designs the experiment and
+compares it against A- and D-optimal designs to quantify the
+prediction-accuracy benefit at that operating point. A plant nominal point
+would serve as <code class="docutils literal notranslate"><span class="pre">dw</span></code> equally well.</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">v_optimal_design.py</span></code> — exact IFT sensitivities via Pyomo collocation</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">v_optimal_design_no_ift.py</span></code> — finite-difference sensitivities</p></li>
 </ul>
 <p>Unlike <code class="docutils literal notranslate"><span class="pre">examples/ode/</span></code>, each script is self-contained rather than split into
 a <code class="docutils literal notranslate"><span class="pre">*_model.py</span></code> and a driver. Guarded by capability-suite sections 59 and 60.</p>
+</section>
+<section id="i-optimal-design">
+<h2>I-optimal design<a class="headerlink" href="#i-optimal-design" title="Link to this heading"></a></h2>
+<p>I-optimal design is V-optimal design over a region instead of at a point. Set
+the region with <a class="reference internal" href="api.html#pydex.core.designer.Designer.set_prediction_region" title="pydex.core.designer.Designer.set_prediction_region"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_prediction_region()</span></code></a>,
+then pass <code class="docutils literal notranslate"><span class="pre">&quot;I-optimal&quot;</span></code>.</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">examples/i_optimal/quadratic_surface.py</span></code> — a full quadratic in two factors
+on [-1, 1]², designed D-optimally and I-optimally with the same designer.
+Both select the same 3² factorial and differ only in weighting: the centre
+takes 9.62% of the effort under D and 27.09% under I. I-optimal lowers the
+average prediction variance by 21.4%; D-optimal wins on log det FIM by 0.608.</p></li>
+</ul>
 </section>
 <section id="test-scripts">
 <h2>Test scripts<a class="headerlink" href="#test-scripts" title="Link to this heading"></a></h2>

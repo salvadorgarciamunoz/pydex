@@ -13,7 +13,7 @@ The short version
 
 .. code-block:: python
 
-   result = designer.design_experiment(designer.d_opt_criterion, solver="ipopt")
+   result = designer.design_experiment("D-optimal", solver="ipopt")
 
    result["criterion_value"]     # the objective, as reported
    result["optimal_efforts"]     # the design itself, (n_c, n_spt)

@@ -115,7 +115,7 @@ pictures, but the design itself is available as data. It **returns** the
 full result, so the usual idiom is:
 
 ```python
-result = designer.design_experiment(designer.d_opt_criterion, solver="ipopt")
+result = designer.design_experiment("D-optimal", solver="ipopt")
 
 result["criterion_value"]     # the objective, as reported
 result["optimal_efforts"]     # the design itself, (n_c, n_spt)
@@ -205,23 +205,27 @@ Then open `docs/build/html/index.html`.
 
 ## Design Criteria
 
-Most criteria are bound methods passed to `design_experiment()`:
-`designer.design_experiment(designer.d_opt_criterion, solver="ipopt")`.
-CVaR-D is the exception — see its row below. Full details, including
+Criteria are passed to `design_experiment()` by name:
+`designer.design_experiment("D-optimal", solver="ipopt")`. Names are matched
+ignoring case, hyphens and spaces, so `"d-optimal"` works too, and an unknown
+name raises and lists the valid ones. The method form,
+`designer.d_opt_criterion`, is still accepted; criteria without a name in the
+table below are passed that way. CVaR-D is the exception — see its row below. Full details, including
 failure modes and when to prefer one criterion over another, are in the
 `Designer` class docstring (`pydex/core/designer.py`) and rendered in the
 [API reference](https://salvadorgarciamunoz.github.io/pydex/).
 
-| Criterion | Method | What it optimises |
+| Criterion | Pass as | What it optimises |
 |---|---|---|
-| D-optimal | `d_opt_criterion` | `det(FIM)` — the default; invariant to reparameterisation |
-| A-optimal | `a_opt_criterion` | `trace(FIM⁻¹)` — total parameter variance |
-| E-optimal | `e_opt_criterion` | smallest eigenvalue of the FIM — the worst-determined direction |
-| **Ds-optimal** | `ds_opt_criterion` | D-optimality on a chosen SUBSET of parameters (`interest_parameters`, set by name), marginalising the rest via the Schur complement — works even when a nuisance parameter is unidentifiable |
-| V-optimal | `v_opt_criterion` | prediction variance at a specific operating condition `dw`, via a two-stage workflow — see [V-optimal MBDoE](#v-optimal-mbdoe) below |
-| vdi | `vdi_criterion` | prediction variance aggregated over the whole operating-point grid, rather than one `dw` — distinct from V-optimal only when there are fewer measured responses than parameters |
-| CVaR-D (risk-averse) | `cvar_d_opt_criterion` | average D-criterion over the worst `(1-beta)` fraction of parameter scenarios, via `solve_cvar_problem()` rather than `design_experiment()` |
-| **b-optimal (bracketing)** | `b_opt_criterion` | NOT parameter-precision at all: brackets the operating space. Weighted sum of input-space D-optimality on the scaled input factors (centred) and output-space coverage of the predicted responses, traded off by `output_weight`. Needs an MINLP solver, an exact and even `n_exp`, and `simulate_candidates()` first — see below |
+| D-optimal | `"D-optimal"` | `det(FIM)` — the default; invariant to reparameterisation |
+| A-optimal | `"A-optimal"` | `trace(FIM⁻¹)` — total parameter variance |
+| E-optimal | `"E-optimal"` | smallest eigenvalue of the FIM — the worst-determined direction |
+| **Ds-optimal** | `"Ds-optimal"` | D-optimality on a chosen SUBSET of parameters (`interest_parameters`, set by name), marginalising the rest via the Schur complement — works even when a nuisance parameter is unidentifiable |
+| V-optimal | `"V-optimal"` | prediction variance at the operating condition(s) `dw` you specify — see [V-optimal MBDoE](#v-optimal-mbdoe) below |
+| I-optimal | `"I-optimal"` | prediction variance AVERAGED over a region of operating conditions — V-optimality over a region instead of at a point; see [I-optimal MBDoE](#i-optimal-mbdoe) below |
+| vdi | `designer.vdi_criterion` | prediction variance aggregated over the whole operating-point grid, rather than one `dw` — distinct from V-optimal only when there are fewer measured responses than parameters |
+| CVaR-D (risk-averse) | `designer.cvar_d_opt_criterion` | average D-criterion over the worst `(1-beta)` fraction of parameter scenarios, via `solve_cvar_problem()` rather than `design_experiment()` |
+| **B-optimal (bracketing)** | `"B-optimal"` | NOT parameter-precision at all: brackets the operating space. Weighted sum of input-space D-optimality on the scaled input factors (centred) and output-space coverage of the predicted responses, traded off by `output_weight`. Needs an MINLP solver, an exact and even `n_exp`, and `simulate_candidates()` first — see below |
 
 `b_opt_criterion` is the odd one out and worth reading the row twice: it does
 not involve the Fisher information matrix, does not use sensitivities, and does
@@ -271,13 +275,13 @@ There is no flag that switches sampling-time optimisation on or off.
 | Measure every listed time on every run | `n_spt=<number of listed times>` | one whole experiment |
 
 ```python
-designer.design_experiment(designer.d_opt_criterion, solver="ipopt")
+designer.design_experiment("D-optimal", solver="ipopt")
 # optimised: the design picks which of the listed times to measure
 
-designer.design_experiment(designer.d_opt_criterion, n_spt=2, solver="ipopt")
+designer.design_experiment("D-optimal", n_spt=2, solver="ipopt")
 # exactly two samples per run; the optimiser picks the best pair
 
-designer.design_experiment(designer.d_opt_criterion, n_spt=designer.n_spt,
+designer.design_experiment("D-optimal", n_spt=designer.n_spt,
                            solver="ipopt")
 # fixed grid: every listed time measured on every run
 ```
@@ -329,7 +333,7 @@ is recommended; the solver executable must be on your `PATH`:
 
 ```python
 designer.design_experiment(
-    criterion      = designer.d_opt_criterion,
+    criterion      = "D-optimal",
     solver         = "ipopt",
     solver_options = {"linear_solver": "ma57", "tol": 1e-8},
 )
@@ -349,7 +353,7 @@ pip install pyomo-pounce
 
 ```python
 import pyomo_pounce          # registers the 'pounce' solver
-designer.design_experiment(designer.d_opt_criterion, solver="pounce")
+designer.design_experiment("D-optimal", solver="pounce")
 ```
 
 POUNCE covers both solver call sites. `solver=` handles the design
@@ -383,7 +387,7 @@ solver. BARON via GAMS is recommended:
 
 ```python
 designer.design_experiment(
-    criterion  = designer.d_opt_criterion,
+    criterion  = "D-optimal",
     solver     = "gams",
     min_effort = 0.05,
 )
@@ -408,7 +412,7 @@ designer.initialize(verbose=1)
 designer.eval_sensitivities()
 
 designer.design_experiment(
-    criterion      = designer.d_opt_criterion,
+    criterion      = "D-optimal",
     solver         = "ipopt",
     solver_options = {"linear_solver": "ma57", "tol": 1e-8},
 )
@@ -429,7 +433,7 @@ designer.initialize(verbose=1)
 # use_pyomo_ift=True and n_jobs=-1 set automatically
 
 designer.design_experiment(
-    criterion            = designer.d_opt_criterion,
+    criterion            = "D-optimal",
     solver               = "ipopt",
     solver_options       = {"linear_solver": "ma57"},
     pseudo_bayesian_type = 0,   # for pseudo-Bayesian designs
@@ -446,7 +450,7 @@ scenarios = np.column_stack([
 designer.model_parameters = scenarios   # shape (N_scenarios, n_mp)
 
 designer.design_experiment(
-    criterion            = designer.d_opt_criterion,
+    criterion            = "D-optimal",
     solver               = "ipopt",
     solver_options       = {"linear_solver": "ma57"},
     pseudo_bayesian_type = 0,   # 0 = average FIM; 1 = average criterion
@@ -527,7 +531,7 @@ designer.set_prior_experiments(
     n_repeats        = np.array([2, 1]),   # optional; defaults to 1 each
 )
 
-designer.design_experiment(criterion=designer.d_opt_criterion, solver="ipopt")
+designer.design_experiment(criterion="D-optimal", solver="ipopt")
 # the prior FIM is added to the candidate FIM automatically, and is
 # rescaled if designer.model_parameters is updated between rounds
 ```
@@ -538,14 +542,25 @@ designer.design_experiment(criterion=designer.d_opt_criterion, solver="ipopt")
 
 ## V-optimal MBDoE
 
-V-optimal design minimises model prediction variance at a specific
-operating condition `dw` (e.g. the economically optimal process point),
-rather than minimising global parameter uncertainty as D/A-optimal designs
-do. It follows a two-stage workflow:
+V-optimal design minimises model prediction variance at specific operating
+conditions `dw`, rather than parameter uncertainty as D/A-optimal designs do.
 
-**Stage 1 — Process optimisation:** find `dw` by solving a constrained
-nonlinear programme over the operating space. This uses Pyomo PyNumero +
-`cyipopt` if available, and falls back to scipy SLSQP otherwise.
+The V-optimal design needs only `dw`. It can come from anywhere — a plant
+nominal point, a set point someone has chosen, or an optimisation:
+
+```python
+designer.dw_tic = np.array([[45.7, 80.1, 2.0]])   # condition(s) to predict well at
+designer.dw_spt = np.array([t_final])             # the time(s) that matter
+designer.design_v_optimal(solver="ipopt")
+```
+
+pydex can also find `dw` for you by optimising a process objective, which the
+worked example does. That gives two stages, of which only the second is the
+V-optimal design:
+
+**Stage 1 (optional) — Process optimisation:** find `dw` by solving a
+constrained nonlinear programme over the operating space. This uses scipy SLSQP: the
+objective and constraints are ordinary Python functions.
 
 **Stage 2 — V-optimal MBDoE:** design experiments that minimise
 `J_V = trace(W FIM⁻¹ Wᵀ)` where `W` is the scaled sensitivity matrix
@@ -578,6 +593,39 @@ three-reaction batch reactor system.
 > V-optimal design of experiments for building fundamental models of
 > pharmaceutical production processes. *Computers & Chemical Engineering*,
 > 129, 106504. https://doi.org/10.1016/j.compchemeng.2019.06.029
+
+---
+
+## I-optimal MBDoE
+
+I-optimal design is V-optimal design over a region instead of at a point: it
+minimises the prediction variance averaged over a region of operating
+conditions. There is no Stage 1 — you state the region directly.
+
+```python
+designer.set_prediction_region(
+    bounds = [(45.0, 70.0), (50.0, 80.0)],   # one (low, high) per control
+    times  = np.array([t_final]),            # required on a dynamic model
+)
+designer.design_experiment("I-optimal", solver="ipopt")
+# or, equivalently: designer.design_i_optimal(solver="ipopt")
+```
+
+`set_prediction_region()` places quadrature points over the region —
+Gauss-Legendre up to four controls, Sobol above — and refines them until the
+average stops changing. Three rules a user will meet:
+
+- `bounds` is required. It is not taken from the candidate grid, because the
+  region you need predictions over is your decision.
+- A region wider than the candidate grid is refused: it asks the model to
+  predict where nothing will be measured. `allow_extrapolation=True` turns the
+  refusal into a warning.
+- On a dynamic model, `times` is required.
+
+The criterion value is an average over the region: comparable between designs
+for the same region, but not across regions or with a D-optimal value. See
+`examples/i_optimal/` for the D- and I-optimal designs of one quadratic surface
+side by side.
 
 ---
 
@@ -666,6 +714,16 @@ self-contained rather than split into a `*_model.py` and a driver.
 - `v_optimal_design_no_ift.py` — finite-difference sensitivities
 
 Guarded by capability-suite sections 59 and 60.
+
+### `examples/i_optimal/` — I-optimal design
+
+A full quadratic in two factors, designed D-optimally and then I-optimally with
+the same designer, the two calls side by side. Both select the same 3² factorial
+and differ only in weighting: I-optimal moves effort from the corners to the
+centre, lowering the average prediction variance by 21.4%, while D-optimal wins
+on log det FIM. Writes a figure of where each design puts its effort.
+
+- `quadratic_surface.py`
 
 ### `examples/b_optimal/` — bracketing-optimal design
 

@@ -550,17 +550,33 @@ checked by hand.
 V-optimal MBDoE
 ---------------
 
-``examples/v_optimal/`` — two-stage V-optimal design on the three-reaction
-batch reactor. Stage 1 finds the operating point that maximises yield subject
-to quality and safety constraints; Stage 2 designs the V-optimal experiment
-and compares it against A- and D-optimal designs to quantify the
-prediction-accuracy benefit at that operating point.
+``examples/v_optimal/`` — V-optimal design on the three-reaction batch
+reactor. The V-optimal design needs only the operating point ``dw``, which can
+come from anywhere; these examples obtain it by process optimisation. Stage 1
+finds the operating point that maximises yield subject to quality and safety
+constraints; Stage 2, the V-optimal design itself, designs the experiment and
+compares it against A- and D-optimal designs to quantify the
+prediction-accuracy benefit at that operating point. A plant nominal point
+would serve as ``dw`` equally well.
 
 * ``v_optimal_design.py`` — exact IFT sensitivities via Pyomo collocation
 * ``v_optimal_design_no_ift.py`` — finite-difference sensitivities
 
 Unlike ``examples/ode/``, each script is self-contained rather than split into
 a ``*_model.py`` and a driver. Guarded by capability-suite sections 59 and 60.
+
+I-optimal design
+----------------
+
+I-optimal design is V-optimal design over a region instead of at a point. Set
+the region with :meth:`~pydex.core.designer.Designer.set_prediction_region`,
+then pass ``"I-optimal"``.
+
+* ``examples/i_optimal/quadratic_surface.py`` — a full quadratic in two factors
+  on [-1, 1]², designed D-optimally and I-optimally with the same designer.
+  Both select the same 3² factorial and differ only in weighting: the centre
+  takes 9.62% of the effort under D and 27.09% under I. I-optimal lowers the
+  average prediction variance by 21.4%; D-optimal wins on log det FIM by 0.608.
 
 Test scripts
 ------------

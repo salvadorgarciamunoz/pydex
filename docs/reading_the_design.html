@@ -92,7 +92,7 @@ needs the report to have been printed.</p>
 <section id="the-short-version">
 <h2>The short version<a class="headerlink" href="#the-short-version" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">design_experiment()</span></code> <strong>returns</strong> the full result, so the usual idiom is</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">designer</span><span class="o">.</span><span class="n">design_experiment</span><span class="p">(</span><span class="n">designer</span><span class="o">.</span><span class="n">d_opt_criterion</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">&quot;ipopt&quot;</span><span class="p">)</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">designer</span><span class="o">.</span><span class="n">design_experiment</span><span class="p">(</span><span class="s2">&quot;D-optimal&quot;</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">&quot;ipopt&quot;</span><span class="p">)</span>
 
 <span class="n">result</span><span class="p">[</span><span class="s2">&quot;criterion_value&quot;</span><span class="p">]</span>     <span class="c1"># the objective, as reported</span>
 <span class="n">result</span><span class="p">[</span><span class="s2">&quot;optimal_efforts&quot;</span><span class="p">]</span>     <span class="c1"># the design itself, (n_c, n_spt)</span>
