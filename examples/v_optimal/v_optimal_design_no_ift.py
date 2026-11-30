@@ -1079,11 +1079,18 @@ if __name__ == "__main__":
         print(f"         CB={CB_f:.4f}  CI={CI_f:.4f} ({ci_status})"
               f"  CD={CD_f:.4f} ({cd_status})")
 
-    # Deduplicate — multiple starts may converge to the same point
-    _, uid = np.unique(np.round(dw_tic, 3), axis=0, return_index=True)
-    dw_tic = dw_tic[uid]
-    designer.dw_tic = dw_tic   # update designer with deduplicated result
-    print(f"\n  {len(dw_tic)} unique operating point(s) retained.")
+    # Select the single best operating point (highest objective value), as
+    # v_optimal_design.py does. The starts converge to the same optimum,
+    # differing only in the fourth decimal place, so deduplicating by
+    # rounding is fragile: copies straddling a rounding boundary survive as
+    # "different" points, and W then counts the same prediction target twice,
+    # doubling J_V.
+    best_idx = np.argmax(designer._dw_obj_vals)
+    dw_tic = dw_tic[[best_idx]]
+    designer.dw_tic = dw_tic
+    T0_opt, Tj_opt, cat_opt = dw_tic[0]
+    print(f"\n  Best operating point selected (index {best_idx+1}):")
+    print(f"  T0={T0_opt:.2f} C  Tjacket={Tj_opt:.2f} C  catalyst={cat_opt:.3f}")
 
     # Visualise the constraint landscape and the optimal point
     print("\nPlotting constraint landscape...")

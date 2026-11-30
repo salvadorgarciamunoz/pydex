@@ -150,10 +150,12 @@ Dependencies
 Solver
 ------
     Stage 1, find_optimal_operating_point(), uses scipy SLSQP: the process
-    objective and constraints are ordinary Python functions. IPOPT is used for
-    the sensitivity computation and for Stage 2. Its default linear solver here
-    is "ma57" (HSL); if HSL is not available, change LINEAR_SOLVER = "mumps"
-    near the top of this file.
+    objective and constraints are ordinary Python functions. IPOPT solves the
+    model for the sensitivities, with "ma57" (HSL) as its linear solver; if HSL
+    is not available, change LINEAR_SOLVER = "mumps" near the top of this file.
+    Stage 2 uses Bonmin, because the 10% minimum effort (SPT_MIN_EFFORT) makes
+    the design problem mixed-integer; set SPT_MIN_EFFORT = 0.0 to solve it
+    continuously with IPOPT instead.
 
 Typical runtimes (Mac M-series, n_jobs=-1)
 ------------------------------------------
@@ -180,12 +182,21 @@ Usage
 
 Expected results
 ----------------
-    V-optimal   J_V ≈ 0.000962  (best by construction)
-    A-optimal   J_V ≈ 0.001354  → ~1.41× worse prediction variance
-    D-optimal   J_V ≈ 0.001547  → ~1.61× worse prediction variance
+    V-optimal   J_V ≈ 0.000998  (best by construction)
+    A-optimal   J_V ≈ 0.001424  → ~1.43× worse prediction variance
+    D-optimal   J_V ≈ 0.001575  → ~1.58× worse prediction variance
 
-    V-optimal concentrates ~78% of effort on candidate 65
+    V-optimal concentrates ~83% of effort on candidate 65
     (T0=50°C, Tjacket=75°C, catalyst=1.5), sampling at t=1hr (end of batch).
+
+    Measured with Bonmin and SPT_MIN_EFFORT = 0.1. V and A match the
+    continuous IPOPT solve to every printed digit, and V matches the 9.981e-04
+    previously recorded for this script; A and D match capability-suite
+    section 59 to three significant figures. A check worth knowing: the continuous A-optimal design
+    (57.7% / 42.3%) already satisfies the 10% minimum, so a correct
+    mixed-integer solve must return J_A = 1.0623 -- an earlier configuration
+    using BARON stopped early at J_A = 173 and returned a design at a single
+    temperature.
 """
 
 # =============================================================================
@@ -233,13 +244,19 @@ CD_MAX = 0.05   # maximum allowable decomposition product concentration
 # to concentrate effort at a single sampling time per experiment,
 # revealing the single most informative time point.
 #
-# IMPORTANT: sparsity enforcement requires a MINLP solver — BARON via GAMS
-# is used automatically when SPT_MIN_EFFORT > 0. GAMS/BARON must be available
-# in your environment. With IPOPT the binary variables are relaxed to
-# continuous and min_effort has no effect.
+# A minimum effort makes each effort either zero or at least SPT_MIN_EFFORT,
+# which needs a binary variable per cell: the problem becomes mixed-integer,
+# and Bonmin is used automatically when SPT_MIN_EFFORT > 0. Bonmin is
+# open-source and ships with the IDAES solver extensions (idaes
+# get-extensions). With IPOPT the binaries would be relaxed to continuous and
+# min_effort would have no effect.
 #
-#   SPT_MIN_EFFORT = 0.0   → IPOPT, uniform spread (default, mathematically correct)
-#   SPT_MIN_EFFORT = 0.1   → BARON/GAMS, concentrated at the most informative time
+#   SPT_MIN_EFFORT = 0.0   → IPOPT, continuous efforts; apportion() rounds later
+#   SPT_MIN_EFFORT = 0.1   → Bonmin, every selected run carries at least 10%
+#
+# On this model the continuous design already puts all effort at the last
+# sampling time; the minimum effort removes the negligible slivers it leaves
+# (0.19% in V, 4.47% in D) without changing the prediction variance at dw.
 SPT_MIN_EFFORT = 0.1
 
 
@@ -1468,8 +1485,8 @@ if __name__ == "__main__":
     # SPT_MIN_EFFORT > 0. IPOPT relaxes the binary variables to continuous,
     # so min_effort has no effect with IPOPT.
     if SPT_MIN_EFFORT > 0.0:
-        v_solver         = "gams"
-        v_solver_options = {"solver": "baron"}
+        v_solver         = "bonmin"
+        v_solver_options = {}
         v_min_effort     = SPT_MIN_EFFORT
     else:
         v_solver         = "ipopt"
