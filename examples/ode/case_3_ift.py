@@ -269,35 +269,52 @@ est = designer.run_estimability()
 
 # Two things to read in the output, and they call for different fixes.
 #
-# 1. STEP-1 NORM vs E. A small step-1 norm means the parameter barely moves
-#    the measurements at all — no experiment on this grid excites it. A
-#    HEALTHY step-1 norm with a small E means the opposite: the parameter has
-#    plenty of leverage, but its effect duplicates one already selected.
+# 1. ABS INFO vs E. abs info is the one ABSOLUTE number in the report: the
+#    Fisher information about a parameter's fractional value, pooled over the
+#    grid. A SMALL abs info means the parameter barely moves the measurements
+#    -- no experiment on this grid excites it. A HEALTHY abs info with a tiny E
+#    means the opposite: plenty of leverage, but its effect is already
+#    accounted for by the parameters selected before it.
 #
-#    On this model theta_20 shows the second pattern clearly: step-1 norm
-#    ~0.42 (comparable to the best) yet E ~1e-8, because it is almost
-#    perfectly collinear with theta_21. theta_31 shows the first: step-1 norm
-#    ~2e-4, nothing excites it. Fixing theta_20 needs experiments that
-#    SEPARATE it from theta_21; fixing theta_31 needs experiments that
-#    EXCITE it. Widening the temperature range does the former; widening the
-#    CA0 or tau range the latter.
+#    The two flagged parameters are flagged for a structural reason. The rate
+#    law has an exact invariance: adding the same constant to theta_10,
+#    theta_20 and theta_30 multiplies numerator and denominator by the same
+#    factor and leaves every prediction unchanged, and the same holds for
+#    theta_11, theta_21 and theta_31 through g. So theta_20's sensitivity
+#    column is exactly minus the sum of theta_10's and theta_30's, both ranked
+#    above it, and its E falls to ~1e-8 despite abs info 3.1e+04. theta_21 is
+#    restated the same way by theta_11 and theta_31, and also carries almost
+#    no information of its own: abs info 2.8, against 3234 for theta_31.
+#
+#    An exact invariance is not a property of the grid. No experiment can
+#    separate the members, however widely the ranges are set; only fixing one
+#    member of each triple, or reparameterising, removes it -- which is what
+#    the section below does. A parameter flagged for want of information is
+#    the other case, and there, widening the controls that excite it helps.
 #
 # 2. CORRELATION GROUPS. Within a group the data determine roughly ONE
-#    parameter. This model typically returns two:
+#    parameter. At |corr| > 0.95 this model returns two:
 #
-#        {theta_11, theta_21, theta_31}   the three Arrhenius slopes
-#        {theta_30, alpha, beta}          the rate-law exponents
+#        {alpha, theta_10, theta_30, beta}   the rate-law exponents, and the
+#                                            log-rate intercepts of k1 and k3
+#        {theta_11, theta_31}                two of the Arrhenius slopes
 #
-#    with theta_11 <-> theta_21 at -1.0000, i.e. exactly interchangeable
-#    over this temperature span. Estimate or fix ONE member of each group;
-#    the rest become unestimable once you do. Choose on physical grounds —
-#    which is transferable to other reactors, which you have independent
-#    literature values for — not on the ranking, which only says which is
-#    numerically most convenient.
+#    with alpha <-> beta at -0.9993 and theta_11 <-> theta_31 at -0.9951.
+#    Estimate or fix ONE member of each group; the rest become unestimable
+#    once you do. Choose on physical grounds -- which is transferable to other
+#    reactors, which you have independent literature values for -- not on the
+#    ranking, which only says which is numerically most convenient.
+#
+#    Note what the groups do NOT show. theta_20 and theta_21, though exactly
+#    redundant, are in neither. Correlation is pairwise and their dependence is
+#    three-way: theta_20 is never close to any single column -- its largest
+#    correlation is 0.905, with theta_21. The ranking, which projects onto
+#    everything already selected, is what catches them.
 #
 # The threshold sweep printed underneath shows how stable the grouping is:
-# theta_31 joins the first group only below |corr| = 0.98, so its membership
-# is marginal in a way theta_11 <-> theta_21 is not.
+# the two groups are identical from |corr| > 0.99 down to 0.95, so they are
+# structure, not an artefact of where the line is drawn. At 0.90 a third
+# pair, {theta_20, theta_21}, appears, and by 0.80 seven of the nine merge.
 # WHY E AND E-UD ARE IDENTICAL HERE
 # ---------------------------------
 # The report prints two indices side by side and on this model they agree to
@@ -313,9 +330,12 @@ est = designer.run_estimability()
 #
 # They diverge only when the RESPONSES ARE MEASURED WITH DIFFERENT PRECISION.
 # Setting error_cov = np.diag([0.1, 0.9]) on this model — cB nine times
-# noisier than cA — moves theta_20 from 8th to 4th and theta_30 from 4th to
-# 8th, because MLE discounts the noisier response and the two parameters are
-# informed by different measurements.
+# noisier than cA — swaps nu and theta_10 (2nd and 3rd), and, more tellingly,
+# changes which member of the theta_i1 triple is flagged: theta_21 rises from
+# 9th to 7th and theta_31 falls from 7th to 9th, unresolvable in its place.
+# theta_20 and theta_30 do not move. The weighting decides which member of an
+# invariant triple the ranking gives up on; it cannot make the triple
+# estimable.
 #
 # So if cA and cB really are measured to different precision, put the real
 # numbers in error_cov: as it stands the E column carries no information the
