@@ -149,9 +149,11 @@ Dependencies
 
 Solver
 ------
-    IPOPT is used for Stage 1, sensitivity computation, and Stage 2.
-    The default linear solver is "ma57" (HSL). If HSL is not available,
-    change LINEAR_SOLVER = "mumps" near the top of this file.
+    Stage 1, find_optimal_operating_point(), uses scipy SLSQP: the process
+    objective and constraints are ordinary Python functions. IPOPT is used for
+    the sensitivity computation and for Stage 2. Its default linear solver here
+    is "ma57" (HSL); if HSL is not available, change LINEAR_SOLVER = "mumps"
+    near the top of this file.
 
 Typical runtimes (Mac M-series, n_jobs=-1)
 ------------------------------------------
@@ -1396,10 +1398,11 @@ if __name__ == "__main__":
         [60.0, 75.0, 0.75],   # start 3: higher T, lower cat
     ])
 
+    # Stage 1 always uses scipy SLSQP: the process objective and constraints
+    # are ordinary Python functions, which IPOPT through Pyomo cannot take.
+    # It therefore accepts no solver= argument; IPOPT is used in Stage 2.
     dw_tic, dw_tvc = designer.find_optimal_operating_point(
         init_guess     = init_guesses,
-        solver         = "ipopt",
-        solver_options = {"linear_solver": LINEAR_SOLVER, "tol": 1e-8, "max_iter": 500},
         n_starts       = 2,
     )
 
