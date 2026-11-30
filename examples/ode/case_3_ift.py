@@ -546,7 +546,7 @@ print()
 # design harder but not ill-posed, and they are what a wider temperature and CA0
 # range, or ds_opt_criterion on one member of each, would address.
 designer.design_experiment(
-    designer.d_opt_criterion,
+    "D-optimal",
     # n_spt = the number of listed times gives ONE schedule per candidate
     # containing every time, so effort is allocated per EXPERIMENT and all 11
     # points really are measured on every run -- which is what the banner
@@ -574,7 +574,7 @@ print()
 # ══════════════════════════════════════════════════════════════════════════════
 
 designer.design_experiment(
-    designer.d_opt_criterion,
+    "D-optimal",
     n_spt=5,                        # select 5 optimal measurement times per run
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},

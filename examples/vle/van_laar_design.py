@@ -82,7 +82,7 @@ designer.response_unit_names = ["kPa", "-"]
 designer.initialize(verbose=2)
 
 designer.design_experiment(
-    designer.d_opt_criterion,
+    "D-optimal",
     solver="ipopt",
     write=False,
 )

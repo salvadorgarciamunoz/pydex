@@ -192,7 +192,7 @@ designer_d.initialize(verbose=0)
 # --- SOLVE -------------------------------------------------------------------
 
 designer_d.design_experiment(
-    designer_d.d_opt_criterion,      # the criterion, passed by reference
+    "D-optimal",      # the criterion, by name
     solver="ipopt",
     write=False,                     # do not write a log file to disk
 )
@@ -244,7 +244,7 @@ designer_a.initialize(verbose=0)
 
 # --- SOLVE -------------------------------------------------------------------
 designer_a.design_experiment(
-    designer_a.a_opt_criterion,      # <-- THE ONLY DIFFERENCE from Section 1
+    "A-optimal",      # <-- THE ONLY DIFFERENCE from Section 1
     solver="ipopt",
     write=False,
 )
@@ -290,7 +290,7 @@ designer_e.initialize(verbose=0)
 
 # --- SOLVE -------------------------------------------------------------------
 designer_e.design_experiment(
-    designer_e.e_opt_criterion,      # <-- THE ONLY DIFFERENCE from Section 1
+    "E-optimal",      # <-- THE ONLY DIFFERENCE from Section 1
     solver="ipopt",
     write=False,
 )
@@ -460,7 +460,7 @@ designer_pb0.initialize(verbose=0)
 
 # --- SOLVE -------------------------------------------------------------------
 designer_pb0.design_experiment(
-    designer_pb0.d_opt_criterion,
+    "D-optimal",
     solver="ipopt",
     write=False,
     # A KEYWORD, not an attribute -- see trap 2. Note 0 is also what you get
@@ -508,7 +508,7 @@ designer_pb1.initialize(verbose=0)
 
 # --- SOLVE -------------------------------------------------------------------
 designer_pb1.design_experiment(
-    designer_pb1.d_opt_criterion,
+    "D-optimal",
     solver="ipopt",
     write=False,
     pseudo_bayesian_type=1,          # <-- the only difference from Section 6
@@ -571,9 +571,9 @@ for label, efforts in all_designs:
     scorer.eval_fim(np.asarray(efforts, dtype=float))
 
     scores[label] = (
-        float(scorer.compute_criterion_value(scorer.d_opt_criterion)),
-        float(scorer.compute_criterion_value(scorer.a_opt_criterion)),
-        float(scorer.compute_criterion_value(scorer.e_opt_criterion)),
+        float(scorer.compute_criterion_value("D-optimal")),
+        float(scorer.compute_criterion_value("A-optimal")),
+        float(scorer.compute_criterion_value("E-optimal")),
         np.array(scorer.fim, copy=True),
     )
 

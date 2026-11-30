@@ -87,7 +87,7 @@ if __name__ == "__main__":
 
     d1 = make_designer(theta_nom)
     d1.design_experiment(
-        d1.d_opt_criterion,
+        "D-optimal",
         solver="ipopt",
         solver_options={"linear_solver": "ma57", "tol": 1e-10, "max_iter": 3000},
     )
@@ -109,7 +109,7 @@ if __name__ == "__main__":
 
     d2 = make_designer(scenarios2)
     d2.design_experiment(
-        d2.d_opt_criterion,
+        "D-optimal",
         solver="ipopt",
         solver_options={"linear_solver": "ma57", "tol": 1e-8, "max_iter": 5000},
         pseudo_bayesian_type=0,   # 0 = average-information (avg FIM then log-det)
@@ -131,7 +131,7 @@ if __name__ == "__main__":
 
     d3 = make_designer(scenarios3)
     d3.design_experiment(
-        d3.d_opt_criterion,
+        "D-optimal",
         solver="ipopt",
         solver_options={"linear_solver": "ma57", "tol": 1e-8, "max_iter": 5000},
         pseudo_bayesian_type=0,

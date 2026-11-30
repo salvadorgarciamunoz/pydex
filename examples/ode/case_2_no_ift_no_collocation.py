@@ -272,7 +272,7 @@ designer_1.initialize(verbose=1)
 # Round 1 — D-optimal, FIXED sampling grid (all 11 measured per run)
 # =============================================================================
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     n_spt                   = designer_1.n_spt,
     solver                  = "ipopt",
     solver_options          = {"linear_solver": "ma57"},
@@ -286,7 +286,7 @@ designer_1.apportion(2)
 # Round 2 — D-optimal, sampling times optimised (the default: no n_spt)
 # =============================================================================
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     n_spt                   = 1,
     solver                  = "ipopt",
     solver_options          = {"linear_solver": "ma57"},
@@ -300,7 +300,7 @@ designer_1.apportion(12)
 # Round 3 — D-optimal, 2 sampling times per experiment
 # =============================================================================
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     n_spt                   = 2,
     solver                  = "ipopt",
     solver_options          = {"linear_solver": "ma57"},

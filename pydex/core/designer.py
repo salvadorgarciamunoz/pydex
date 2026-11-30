@@ -5118,13 +5118,16 @@ class Designer:
         optimised for, or for scoring a hand-specified effort vector.
 
         Args:
-            criterion (callable): A bound criterion method.
+            criterion (str or callable): The criterion, by name or as a bound
+                method -- the same forms design_experiment() accepts, e.g.
+                ``"D-optimal"`` or ``designer.d_opt_criterion``.
             decimal_places (int): Rounding for the printed value.
 
         Returns:
             float: The criterion value. Note criteria are MINIMISED, so lower is
             better and ``+inf`` marks an unusable information matrix.
         """
+        criterion = self._resolve_criterion(criterion)
         crit_val = criterion(self.efforts)
         if isinstance(crit_val, tuple):
             crit_val = crit_val[0]

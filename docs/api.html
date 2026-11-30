@@ -1541,7 +1541,9 @@ optimised for, or for scoring a hand-specified effort vector.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>criterion</strong> (<em>callable</em>) – A bound criterion method.</p></li>
+<li><p><strong>criterion</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> or </em><em>callable</em>) – The criterion, by name or as a bound
+method – the same forms design_experiment() accepts, e.g.
+<code class="docutils literal notranslate"><span class="pre">&quot;D-optimal&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">designer.d_opt_criterion</span></code>.</p></li>
 <li><p><strong>decimal_places</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Rounding for the printed value.</p></li>
 </ul>
 </dd>

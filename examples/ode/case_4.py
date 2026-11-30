@@ -63,7 +63,7 @@ designer.sens_report_freq = 2
 
 """ Local D-optimal design """
 designer.design_experiment(
-    designer.d_opt_criterion,
+    "D-optimal",
     solver="ipopt",
     write=False,
 )

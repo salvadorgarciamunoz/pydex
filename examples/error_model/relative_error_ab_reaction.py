@@ -159,7 +159,7 @@ def solve_and_report(label, designer):
     """Solve one already-configured design, print it, and return the efforts."""
     designer.initialize(verbose=0)
     designer.design_experiment(
-        designer.d_opt_criterion,
+        "D-optimal",
         n_spt=1,              # one measurement per run; the design picks when
         solver=SOLVER,
     )

@@ -149,7 +149,7 @@ for seed in range(1, N_SEEDS + 1):
     # raises on any keyword it does not define.
     import contextlib, io
     with contextlib.redirect_stdout(io.StringIO()):
-        designer.design_experiment(designer.d_opt_criterion, solver=SOLVER,
+        designer.design_experiment("D-optimal", solver=SOLVER,
                                    write=False)
         apportionment = designer.apportion(N_NEW)
 

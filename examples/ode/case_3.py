@@ -475,7 +475,7 @@ print()
 # and should then read apportion()'s reported efficiency carefully: a continuous
 # optimum that leans on a near-null direction rounds badly.
 designer.design_experiment(
-    designer.d_opt_criterion,
+    "D-optimal",
     # n_spt = the number of listed times gives ONE schedule per candidate
     # containing every time, so effort is allocated per EXPERIMENT and all 11
     # points really are measured on every run -- which is what the banner
@@ -506,7 +506,7 @@ print()
 # the n_spt=5 run needs a different layout so pydex must recompute from scratch.
 designer.atomic_fims = None
 designer.design_experiment(
-    designer.d_opt_criterion,
+    "D-optimal",
     n_spt=5,                        # select 5 optimal measurement times per run
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},

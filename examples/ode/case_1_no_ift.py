@@ -78,7 +78,7 @@ if False:
 
 """ solve OED problem """
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},
 )

@@ -1128,7 +1128,7 @@ if __name__ == "__main__":
     print("=" * 60)
 
     designer.design_experiment(
-        criterion               = designer.a_opt_criterion,
+        criterion               = "A-optimal",
         solver                  = "ipopt",
         solver_options          = {"linear_solver": LINEAR_SOLVER, "tol": 1e-8, "max_iter": 1000},
     )
@@ -1147,7 +1147,7 @@ if __name__ == "__main__":
     print("=" * 60)
 
     designer.design_experiment(
-        criterion               = designer.d_opt_criterion,
+        criterion               = "D-optimal",
         solver                  = "ipopt",
         solver_options          = {"linear_solver": LINEAR_SOLVER, "tol": 1e-8, "max_iter": 1000},
     )

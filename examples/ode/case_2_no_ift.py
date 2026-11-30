@@ -186,7 +186,7 @@ designer_1.initialize(verbose=2)
 
 # ── D-optimal design (fixed sampling times) ───────────────────────────────────
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     n_spt=designer_1.n_spt,
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},
@@ -200,7 +200,7 @@ designer_1.apportion(2)
 
 # ── D-optimal design (sampling times optimised) ───────────────────────────────
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},
     write=False,
@@ -213,7 +213,7 @@ designer_1.apportion(12)
 
 # ── D-optimal design (exactly 2 sampling times) ───────────────────────────────
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     n_spt=2,
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},

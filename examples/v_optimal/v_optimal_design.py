@@ -1517,7 +1517,7 @@ if __name__ == "__main__":
     print("=" * 60)
 
     designer.design_experiment(
-        criterion               = designer.a_opt_criterion,
+        criterion               = "A-optimal",
         solver                  = v_solver,
         solver_options          = v_solver_options,
         regularize_fim          = True,   # stabilises FIM^{-1} when FIM is near-singular
@@ -1539,7 +1539,7 @@ if __name__ == "__main__":
     print("=" * 60)
 
     designer.design_experiment(
-        criterion               = designer.d_opt_criterion,
+        criterion               = "D-optimal",
         solver                  = v_solver,
         solver_options          = v_solver_options,
         regularize_fim          = True,

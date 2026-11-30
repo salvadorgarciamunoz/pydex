@@ -183,3 +183,30 @@ def test_a_one_dimensional_parameter_vector_is_not_refused():
     assert d._pseudo_bayesian is False
     info = d.set_prediction_region(bounds=[(-1, 1), (-1, 1)], nodes=3)
     assert info["n_points"] == 9
+
+
+# ---------------------------------------------------------------------------
+# compute_criterion_value() takes the same forms as design_experiment()
+# ---------------------------------------------------------------------------
+@pytest.mark.parametrize("name, attr", [("D-optimal", "d_opt_criterion"),
+                                        ("A-optimal", "a_opt_criterion"),
+                                        ("E-optimal", "e_opt_criterion")])
+def test_compute_criterion_value_accepts_a_name(name, attr):
+    """A user who designs with "D-optimal" will score with "D-optimal" next.
+
+    Before this, compute_criterion_value() called its argument directly, so a
+    name raised "'str' object is not callable".
+    """
+    d = _designer()
+    d.efforts = np.full((d.n_c, 1), 1.0 / d.n_c)
+    by_name = d.compute_criterion_value(name)
+    d.efforts = np.full((d.n_c, 1), 1.0 / d.n_c)
+    by_callable = d.compute_criterion_value(getattr(d, attr))
+    assert by_name == pytest.approx(by_callable, rel=1e-12)
+
+
+def test_compute_criterion_value_refuses_an_unknown_name():
+    d = _designer()
+    d.efforts = np.full((d.n_c, 1), 1.0 / d.n_c)
+    with pytest.raises(SyntaxError):
+        d.compute_criterion_value("Q-optimal")

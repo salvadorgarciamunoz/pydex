@@ -683,7 +683,7 @@ print(f"""
 
   Workflow:
     1. designer.interest_parameters = [...]     # BY NAME
-    2. designer.design_experiment(designer.ds_opt_criterion, ...)
+    2. designer.design_experiment("Ds-optimal", ...)
     3. judge the result on det(cov of the interest block), NOT on
        per-parameter standard deviations (see section 5)
 

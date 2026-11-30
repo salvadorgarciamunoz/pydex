@@ -80,7 +80,7 @@ def make_designer(error_variance):
 def support_points(error_variance):
     d = make_designer(error_variance)
     d.design_experiment(
-        d.d_opt_criterion,
+        "D-optimal",
         solver="ipopt",
         solver_options={"linear_solver": "ma57", "tol": 1e-10, "max_iter": 3000},
         write=False,

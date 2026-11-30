@@ -5241,13 +5241,16 @@
 <span class="sd">        optimised for, or for scoring a hand-specified effort vector.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            criterion (callable): A bound criterion method.</span>
+<span class="sd">            criterion (str or callable): The criterion, by name or as a bound</span>
+<span class="sd">                method -- the same forms design_experiment() accepts, e.g.</span>
+<span class="sd">                ``&quot;D-optimal&quot;`` or ``designer.d_opt_criterion``.</span>
 <span class="sd">            decimal_places (int): Rounding for the printed value.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            float: The criterion value. Note criteria are MINIMISED, so lower is</span>
 <span class="sd">            better and ``+inf`` marks an unusable information matrix.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">criterion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_criterion</span><span class="p">(</span><span class="n">criterion</span><span class="p">)</span>
         <span class="n">crit_val</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">)</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">crit_val</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">):</span>
             <span class="n">crit_val</span> <span class="o">=</span> <span class="n">crit_val</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>

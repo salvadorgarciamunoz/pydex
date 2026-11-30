@@ -187,7 +187,7 @@ designer_1.initialize(verbose=2)
 # schedule per candidate -- C(n, n) == 1 -- containing every time, so effort
 # is allocated per EXPERIMENT rather than per (condition, time) cell.
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     n_spt=designer_1.n_spt,
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},
@@ -201,7 +201,7 @@ designer_1.apportion(2)
 
 # ── D-optimal design (sampling times optimised) ───────────────────────────────
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},
     write=False,
@@ -219,7 +219,7 @@ designer_1.apportion(12)
 # rounds, since a stale cache would be a wrong answer rather than an error.
 designer_1.atomic_fims = None
 designer_1.design_experiment(
-    designer_1.d_opt_criterion,
+    "D-optimal",
     n_spt=2,
     solver="ipopt",
     solver_options={"linear_solver": "ma57"},

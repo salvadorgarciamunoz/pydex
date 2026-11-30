@@ -333,7 +333,7 @@ designer.set_prior_experiments(
 print(f"  prior FIM rank: {np.linalg.matrix_rank(designer._prior_fim)}"
       f" of {designer.n_mp}")
 
-designer.design_experiment(designer.d_opt_criterion, solver=SOLVER, write=False)
+designer.design_experiment("D-optimal", solver=SOLVER, write=False)
 designer.print_optimal_candidates()
 apportionment = designer.apportion(N_NEW)
 
