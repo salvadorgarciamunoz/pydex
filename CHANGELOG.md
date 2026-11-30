@@ -42,6 +42,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **I-optimal design: minimise prediction variance averaged over a region.**
+  `designer.set_prediction_region(bounds, times=...)` resolves a region into
+  Gauss-Legendre quadrature (Sobol above four controls) over the prediction
+  locations, refining the node count until the moment matrix stops changing;
+  `designer.design_i_optimal()` then designs for it. There is no second
+  formula: I-optimality is the V-optimal `trace(W FIM^-1 W^T)` with
+  normalised quadrature weights, now settable directly as
+  `designer.dw_weights`, which turn a total into an average. `bounds` is
+  required, a region wider than the candidate grid is refused unless
+  `allow_extrapolation=True`, and `times` has no default on a dynamic model.
+  Responses are summed at each location before the average is taken. On a
+  full quadratic in two factors the I-optimal design lowers the average
+  prediction variance by 21.4% against D-optimal, which wins on log det FIM
+  by 0.608.
+
+- **Criteria by name.** `design_experiment("D-optimal")` works alongside the
+  callable form, for D, Ds, A, E, V, I and B. Names are normalised on case,
+  hyphens, spaces and suffixes; an unknown name raises and lists the valid
+  ones. `compute_criterion_value()` accepts the same forms.
+  `i_opt_criterion` is an alias of `v_opt_criterion`, so every criterion can
+  be passed the same way. Every example now passes its criterion by name.
+
+- **Examples:** `examples/i_optimal/quadratic_surface.py`, the D-optimal and
+  I-optimal designs of one quadratic surface side by side, with a figure of
+  where each puts its effort; and `examples/error_model/relative_error_ab_reaction.py`,
+  the A→B reaction under four error models, showing a constant-variance
+  assumption biasing a design toward high concentration.
+
 - **`designer.bracketing_coverage(selected)`**: the share of the whole
   candidate pool's convex hull a selection encloses, in input and in output
   space, with the largest pairwise input correlation and VIF. These are the
@@ -69,6 +97,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   feasible design with J_A = 1.06 existed -- and nothing was reported.
   The `b_opt` failure message also stated the rank bound from before the
   input covariance was centred; it now says `max(phi + 1, n_resp + 2)`.
+
+- **`design_experiment(criterion=designer.v_opt_criterion)` raised even with
+  `dw_tic` and `dw_spt` set**, telling the user to assign what they had just
+  assigned: the guard ran before the criterion could build its W matrix.
+  `design_experiment()` now builds W itself when the prediction locations
+  are set, and refuses only when they genuinely are not.
+
+- **V- and I-optimal designs refuse a pseudo-Bayesian parameter set
+  clearly.** Prediction criteria have no pseudo-Bayesian form; a 2-D
+  `model_parameters` used to fail with a numpy shape error deep inside the
+  W matrix, and now raises `NotImplementedError` naming the alternatives.
+
+- **`examples/v_optimal/` runs again.** Both scripts had failed at their first
+  call since 0.8.0, which made Stage 1 refuse the `solver=` argument they
+  passed. The IFT script also solved its 10%-minimum-effort designs with
+  BARON, which stopped early on the A-optimal comparison (J_A = 173 where a
+  feasible J_A = 1.06 existed); it now uses Bonmin. The no-IFT script counted
+  one operating point twice, doubling J_V. Both now give V 0.000998,
+  A 0.001424 (1.43x), D 0.001575-0.001580 (1.58x).
 
 - **`examples/b_optimal/` no longer plots quantities that cannot be compared
   across budgets.** The frontier-family figures plotted the criterion's own

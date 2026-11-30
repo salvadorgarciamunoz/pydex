@@ -711,12 +711,15 @@ pip, and nothing is written to disk.
 
 ### `examples/error_model/` — when relative measurement error moves the design
 
-A first-order decay measured with `error_variance`. The same model is designed under a
-constant error and under a relative one, and the second sampling time moves later as
-`abs_sd` shrinks (2.0 → 2.8 → 4.4 → 7.0), which is why `abs_sd` is not a number to
-guess. Ends by showing a misspelt response name refused rather than guessed.
-
-- `relative_error_design.py`
+- `relative_error_ab_reaction.py` — the teaching example, and the one to read first.
+  The A→B reaction designed four times: constant error, a 1.5% relative error with a
+  floor, a mixed model, and a tighter floor. Under a relative model measurements move
+  later and dilute experiments stop being wasteful — a constant-variance assumption
+  biases a design toward high concentration as an artefact of the weighting.
+- `relative_error_design.py` — a minimal single-response check. A first-order decay
+  where the second sampling time moves later as `abs_sd` shrinks
+  (2.0 → 2.8 → 4.4 → 7.0), which is why `abs_sd` is not a number to guess. Ends by
+  showing a misspelt response name refused rather than guessed.
 
 ### `examples/jupyter/` — introductory notebooks
 

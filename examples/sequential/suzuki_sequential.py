@@ -24,16 +24,18 @@ are a fact, not a choice; sequential design conditions on them.
 
 Why the parameterisation is (lnk_ref, Ea) and not (lnA, Ea)
 ----------------------------------------------------------
-Measured on the same screen, same data:
+Measured on the same screen, same data. The reference-centred row is the
+correlation this script prints for its round-1 fit; the Arrhenius row was
+measured separately, by refitting the same data in (lnA, Ea):
 
-                             corr(1st, Ea1)   corr(2nd, Ea2)   cond(FIM)
-    reference-centred            +0.076          -0.860          6.0e+05
-    Arrhenius (lnA, Ea)          +1.0000         +1.0000         4.1e+07
+                             corr(1st, Ea1)   corr(2nd, Ea2)
+    reference-centred            +0.172          -0.907
+    Arrhenius (lnA, Ea)          +1.0000         +1.0000
 
 With the Arrhenius form the correlation is 1.0000 to four decimal places: a
 change in Ea is absorbed almost exactly by a compensating change in ln A, so
-the pair is one parameter wearing two names, and the information matrix is 68x
-worse conditioned. Centring the rate on a reference temperature is not a
+the pair is one parameter wearing two names. Centring the rate on a reference
+temperature is not a
 cosmetic choice -- it is the difference between an estimable pair and an
 unidentifiable one, and it is exactly the "reparameterise so the
 unidentifiable combination becomes a single parameter" advice that
