@@ -51,6 +51,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A design solve now acts on how the solver ended.** Pyomo reports the
+  reason a solver stopped, and pydex used it coarsely: it accepted
+  `feasible` as success without a word, and for anything else printed one
+  line and returned the variable values as a design -- even after
+  `infeasible` or `error`. The scipy SLSQP path warned about an unconverged
+  solve only at `verbose >= 1`, so at the default it was silent. Every solve
+  path now goes through one policy: a converged solve (`optimal`,
+  `globallyOptimal`, `locallyOptimal`) is accepted silently; one that
+  stopped short (`feasible`, `maxTimeLimit`, `maxIterations` and the like)
+  returns its best design with a `RuntimeWarning`; one that failed
+  (`infeasible`, `unbounded`, `error` and the like) raises. The outcome is
+  recorded in `oed_result` as `solver_termination` and `solver_converged`.
+
+  It mattered: an A-optimal design solved by BARON with a 10% minimum
+  effort stopped early at J_A = 173, a single-temperature design, where a
+  feasible design with J_A = 1.06 existed -- and nothing was reported.
+  The `b_opt` failure message also stated the rank bound from before the
+  input covariance was centred; it now says `max(phi + 1, n_resp + 2)`.
+
 - **`examples/b_optimal/` no longer plots quantities that cannot be compared
   across budgets.** The frontier-family figures plotted the criterion's own
   two terms, one of which scales with the number of runs and one of which

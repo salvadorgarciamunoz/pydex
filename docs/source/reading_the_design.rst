@@ -98,7 +98,16 @@ The dictionary returned by ``design_experiment()`` is also kept on
 ``prior_fim_mp``, ``prior_n_exp``, ``pseudo_bayesian``,
 ``pseudo_bayesian_type``, ``regularized``, ``n_spt_spec``,
 ``optimize_sampling_times``, ``solution_time``, ``optimization_time``,
-``sensitivity_analysis_time``.
+``sensitivity_analysis_time``, ``error_variance``, ``error_cov``,
+``error_cov_defaulted``, ``solver_termination``, ``solver_converged``.
+
+**Check how the solve ended.** ``solver_termination`` names the solver's
+termination condition and ``solver_converged`` says whether it met its own
+optimality test. A solve that stops short -- ``feasible``, ``maxTimeLimit``,
+``maxIterations`` and the like -- still returns its best design, with a
+``RuntimeWarning``; a solve that fails outright -- ``infeasible``,
+``error`` -- raises instead of returning one. For a nonconvex problem,
+converging is the solver's own local test, not a proof of the global optimum.
 
 **This is the supported way to read the criterion value.** There is no public
 ``designer.criterion_value`` attribute; use ``oed_result["criterion_value"]``,

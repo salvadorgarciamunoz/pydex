@@ -1234,6 +1234,10 @@ class Designer:
         # current oed result
         self.run_no = 1
         self.oed_result = None
+        # How the last design solve ended. Set by every solve path through
+        # _check_solver_termination() (Pyomo) or from scipy's result (SLSQP).
+        self._solver_termination = None
+        self._solver_converged = None
         self.result_dir_daily = None
         self.result_dir = None
 
@@ -3532,16 +3536,15 @@ class Designer:
         gams_kwargs = self._pyomo_solve_kwargs(solver_options)
         result = slvr.solve(m, tee=(self._verbose >= 2), **gams_kwargs)
 
-        tc = result.solver.termination_condition
-        ok_conditions = {
-            pyo.TerminationCondition.optimal,
-            pyo.TerminationCondition.locallyOptimal,
-            pyo.TerminationCondition.feasible,
-        }
-        if tc not in ok_conditions:
-            if self._verbose >= 0:
-                print(f"[WARNING] Solver termination: {tc}. "
-                      f"Results may be suboptimal.")
+        # Accepted "feasible" silently and, for anything else, printed one
+        # line and returned the variable values as a design -- even after
+        # "infeasible" or "error".
+        self._check_solver_termination(
+            result, "design_experiment()",
+            failure_hint=(
+                "Most often the constraints cannot all be met -- a min_effort "
+                "too large for the budget, or fixed efforts -- or the solver "
+                "could not start (a missing executable or a licence problem)."))
 
         e_opt = np.array([pyo.value(m.e[i]) for i in m.E])
         if self._specified_n_spt:
@@ -3552,6 +3555,60 @@ class Designer:
 
         obj_val = float(pyo.value(m.obj))
         return -obj_val
+
+    def _check_solver_termination(self, result, what, failure_hint=""):
+        """Act on how a Pyomo solve ended, and record it.
+
+        Pyomo reports WHY a solver stopped, not merely whether it produced
+        numbers, and the reasons call for three different responses:
+
+        * converged -- ``optimal``, ``globallyOptimal``, ``locallyOptimal``:
+          the solver met its own optimality test. Accepted silently. For a
+          nonconvex problem that test is local, so this is not a proof of the
+          global optimum.
+        * stopped short -- ``feasible``, ``maxIterations``, ``maxTimeLimit``,
+          ``maxEvaluations``, ``other``, ``unknown`` and the like: there is an
+          incumbent, but the solver did not finish. The design is returned and
+          a ``RuntimeWarning`` says so. For a mixed-integer solve, ``feasible``
+          commonly means a time or licence limit cut the search short, and the
+          incumbent can be far from optimal: an A-optimal design solved by
+          BARON with a 10% minimum effort stopped at J_A = 173 where a feasible
+          design with J_A = 1.06 existed.
+        * failed -- ``infeasible``, ``unbounded``, ``error``, ``solverFailure``,
+          ``noSolution`` and the like: there is no design. Raises. After a
+          failed solve the variable values are not an answer -- a failed b_opt
+          solve once read as every candidate selected at once.
+
+        Records ``self._solver_termination`` (the condition's name) and
+        ``self._solver_converged`` (bool), which design_experiment() copies
+        into ``oed_result``.
+        """
+        import pyomo.environ as pyo
+        TC = pyo.TerminationCondition
+        converged = {TC.optimal, TC.globallyOptimal, TC.locallyOptimal}
+        failed = {TC.infeasible, TC.infeasibleOrUnbounded, TC.unbounded,
+                  TC.error, TC.internalSolverError, TC.solverFailure,
+                  TC.invalidProblem, TC.licensingProblems, TC.noSolution,
+                  TC.userInterrupt, TC.resourceInterrupt}
+        tc = result.solver.termination_condition
+        self._solver_termination = str(tc)
+        self._solver_converged = tc in converged
+        if tc in failed:
+            raise RuntimeError(
+                f"{what}: the solver returned '{tc}', so there is no design "
+                f"to report.{(' ' + failure_hint) if failure_hint else ''}"
+            )
+        if tc not in converged:
+            warnings.warn(
+                f"{what}: the solver stopped with '{tc}', not at a converged "
+                f"optimum. The design returned is the best it found, which "
+                f"can be far from optimal. For a mixed-integer solve this "
+                f"commonly means a time or licence limit cut the search "
+                f"short; consider a longer limit or another solver. The "
+                f"condition is recorded in oed_result['solver_termination'].",
+                RuntimeWarning, stacklevel=3,
+            )
+        return tc
 
     def _solve_pyomo_b_opt(self, e0, fix_effort, solver_options,
                             n_exp=None, output_weight=0.5):
@@ -3841,49 +3898,24 @@ class Designer:
         gams_kwargs = self._pyomo_solve_kwargs(solver_options)
         result = slvr.solve(m, tee=(self._verbose >= 2), **gams_kwargs)
 
-        tc = result.solver.termination_condition
-        self._b_opt_termination = str(tc)
-        ok_conditions = {
-            pyo.TerminationCondition.optimal,
-            pyo.TerminationCondition.locallyOptimal,
-            pyo.TerminationCondition.feasible,
-        }
         # A FAILED solve must not yield a design. When bonmin reports
         # `infeasible`, pyo.value(m.b[i]) returns 1.0 for EVERY candidate, so
-        # the old warn-and-continue produced e_opt = 1/n_exp across the whole
-        # pool: a "design" that selects every candidate, breaches the
-        # cardinality constraint outright, and has efforts summing to n_c/n_exp
-        # instead of 1. That is not a suboptimal answer, it is not an answer,
-        # and printing a warning while returning it means anyone not reading
-        # stderr treats it as a result.
-        _hard_failures = {
-            pyo.TerminationCondition.infeasible,
-            pyo.TerminationCondition.infeasibleOrUnbounded,
-            pyo.TerminationCondition.unbounded,
-            pyo.TerminationCondition.error,
-            pyo.TerminationCondition.internalSolverError,
-        }
-        if tc in _hard_failures:
-            raise RuntimeError(
-                f"b_opt_criterion: the MINLP solver returned '{tc}', so there "
-                f"is no design to report. Most often this means n_exp is too "
-                f"close to the rank bound -- with {phi} input factor(s) and "
-                f"{n_resp} response(s), try n_exp >= {max(phi, n_resp + 2)} "
-                f"(currently {n_exp}); the centered output covariance needs a "
-                f"margin above the Cholesky floor, not merely full rank. "
-                f"Other causes: a candidate pool with duplicate or collinear "
-                f"rows, or an over-tight _b_opt_min_sep_frac."
-            )
-        # Limit conditions are different: there IS an incumbent, it is just not
-        # proven optimal. Report it, and record the fact so a caller (or an
-        # example printing a table) can distinguish a proven optimum from a
-        # best-so-far. Silently mixing the two is how a solver artefact gets
-        # read as a non-monotonic Pareto front.
-        self._b_opt_proven_optimal = (tc == pyo.TerminationCondition.optimal)
-        if tc not in ok_conditions:
-            if self._verbose >= 0:
-                print(f"[WARNING] Solver termination: {tc}. The design below "
-                      f"is the solver's best incumbent, NOT a proven optimum.")
+        # warn-and-continue once produced a "design" selecting the whole pool
+        # with efforts summing to n_c/n_exp. The shared policy raises on
+        # failure, warns on a solve that stopped short, and records both.
+        tc = self._check_solver_termination(
+            result, "b_opt_criterion",
+            failure_hint=(
+                f"Most often this means n_exp is too close to the rank bound -- "
+                f"with {phi} input factor(s) and {n_resp} response(s), try "
+                f"n_exp >= {max(phi + 1, n_resp + 2)} (currently {n_exp}); both "
+                f"covariances are centred and need a margin above the Cholesky "
+                f"floor, not merely full rank. Other causes: a candidate pool "
+                f"with duplicate or collinear rows, or an over-tight "
+                f"_b_opt_min_sep_frac."))
+        # Kept for callers that read the b_opt-specific names.
+        self._b_opt_termination = self._solver_termination
+        self._b_opt_proven_optimal = self._solver_converged
 
         b_opt_val = np.array([pyo.value(m.b[i]) for i in m.E])
 
@@ -3947,8 +3979,18 @@ class Designer:
             options=opts,
         )
 
-        if not res.success and self._verbose >= 1:
-            print(f"[WARNING] SLSQP: {res.message}")
+        # Recorded like the Pyomo paths. It used to warn only at verbose >= 1,
+        # so at the default an unconverged SLSQP solve returned its last
+        # iterate as the design in silence.
+        self._solver_termination = f"SLSQP: {res.message}"
+        self._solver_converged = bool(res.success)
+        if not res.success:
+            warnings.warn(
+                f"design_experiment(): SLSQP stopped without converging "
+                f"({res.message}). The design returned is its last iterate. "
+                f"The condition is recorded in "
+                f"oed_result['solver_termination'].",
+                RuntimeWarning, stacklevel=3)
 
         e_opt = res.x
         if self._specified_n_spt:
@@ -4929,6 +4971,11 @@ class Designer:
             "error_cov": (None if self.error_cov is None
                           else np.array(self.error_cov)),
             "error_cov_defaulted": bool(self._error_cov_defaulted),
+            # How the solve ended: the termination condition's name, and
+            # whether the solver met its own optimality test. A design from a
+            # solve that stopped short is still returned, so check these.
+            "solver_termination": self._solver_termination,
+            "solver_converged": self._solver_converged,
         }
         if write:
             self.write_oed_result()
@@ -7032,6 +7079,9 @@ class Designer:
                        oed_result.get("optimization_package", "ipopt"))
         self._pseudo_bayesian = oed_result["pseudo_bayesian"]
         self._pseudo_bayesian_type = oed_result["pseudo_bayesian_type"]
+        # Absent from results saved before these keys existed.
+        self._solver_termination = oed_result.get("solver_termination")
+        self._solver_converged = oed_result.get("solver_converged")
         self._opt_sampling_times = oed_result["optimize_sampling_times"]
         self._regularize_fim = oed_result["regularized"]
         self._n_spt_spec = oed_result["n_spt_spec"]
