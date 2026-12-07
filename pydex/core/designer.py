@@ -4001,8 +4001,21 @@ class Designer:
 
         return -float(res.fun)
 
+    # Absolute tolerance for a start's point to count as satisfying the
+    # process constraints and bounds. SLSQP's own constraint tolerance is far
+    # tighter, so this only flags genuine violations.
+    _DW_FEASIBILITY_TOL = 1e-6
+
     def _solve_operating_point_scipy(self, x0, lb_arr, ub_arr, solver_options):
-        """Scipy SLSQP fallback for operating point optimisation."""
+        """One SLSQP start of the operating-point search.
+
+        Returns (x, objective, converged, feasible, message). ``converged`` is
+        SLSQP's own success flag; ``feasible`` checks the returned point
+        against the process constraints and the bounds, to within
+        ``_DW_FEASIBILITY_TOL``. They are separate because a start that fails
+        can stop anywhere -- including outside the constraints, where the
+        objective may look BETTER than at any feasible point.
+        """
         from scipy.optimize import minimize as _sp_min
 
         n_tic = self.n_tic if self._invariant_controls else 0
@@ -4040,7 +4053,16 @@ class Designer:
                       bounds=bounds, constraints=sp_cons, options=opts)
 
         obj_val = sign * float(res.fun)
-        return res.x, obj_val
+        tol = self._DW_FEASIBILITY_TOL
+        feasible = True
+        for c in sp_cons:
+            v = float(c["fun"](res.x))
+            if (v < -tol) if c["type"] == "ineq" else (abs(v) > tol):
+                feasible = False
+        x = np.asarray(res.x, dtype=float)
+        if np.any(x < lb_arr - tol) or np.any(x > ub_arr + tol):
+            feasible = False
+        return res.x, obj_val, bool(res.success), feasible, str(res.message)
 
     def _solve_pyomo_cvar(self, criterion, beta, e0, min_expected_value,
                           solver_options, **kwargs):
@@ -4160,17 +4182,23 @@ class Designer:
     def find_optimal_operating_point(self, init_guess, solver=None,
                                       solver_options=None, n_starts=1):
         """
-        Stage 1 of V-optimal MBDoE: find the process operating condition(s)
-        dw at which the model needs to be most accurate.
+        Find an operating condition dw by optimising a process objective.
+
+        This is one way to choose the condition(s) a V-optimal design targets.
+        It is not required: dw can equally be set directly, from a plant
+        nominal point or any other decision, by assigning ``dw_tic`` (and
+        ``dw_spt``) before calling ``design_v_optimal()``.
 
         Solves a nonlinear constrained optimisation over the ti_controls and
-        tv_controls space via Pyomo.  The objective and constraints are
-        user-defined via ``process_objective`` and ``process_constraints``.
-        The result is stored in ``dw_tic`` and ``dw_tvc`` and fixed for the
-        remainder of the workflow — Stage 2 (design_v_optimal) will use these
-        to build the W matrix and target the FIM inversion accordingly.
+        tv_controls with scipy SLSQP, from ``n_starts`` starting points per
+        operating point. The objective and constraints are user-defined via
+        ``process_objective`` and ``process_constraints``. The result is stored
+        in ``dw_tic`` and ``dw_tvc``.
 
-        This function must be called before ``design_v_optimal()``.
+        Only starts that CONVERGED to a point satisfying the constraints and
+        bounds are eligible, so a failed start can never be chosen for a
+        better objective it reached by violating a constraint. If no start
+        qualifies, the best start is kept with a ``RuntimeWarning``.
 
         Parameters
         ----------
@@ -4267,9 +4295,18 @@ class Designer:
         results_tvc = []
         results_obj = []
 
+        self._dw_search = []
         for w in range(r_w):
           best_x   = None
           best_obj = np.inf
+          # The best start that converged to a feasible point, and the best
+          # start of any kind. Only the first is trusted: a failed start can
+          # stop outside the constraints, where the objective may beat every
+          # feasible point -- so choosing on objective alone could pick it
+          # BECAUSE it is infeasible.
+          ok_x, ok_obj = None, np.inf
+          any_x, any_obj, any_conv, any_feas, any_msg = None, np.inf, False, False, ""
+          n_ran, n_ok = 0, 0
 
           for start in range(n_starts):
               if start == 0:
@@ -4284,7 +4321,7 @@ class Designer:
                   print(f"[find_optimal_operating_point] Solving {tag} ...")
 
               try:
-                  x_opt, obj_val = self._solve_operating_point_scipy(
+                  x_opt, obj_val, conv, feas, msg = self._solve_operating_point_scipy(
                       x0, lb_arr, ub_arr, solver_options
                   )
               except Exception as exc:
@@ -4292,13 +4329,36 @@ class Designer:
                       print(f"  Warning: solver failed ({exc}), skipping this start.")
                   continue
 
+              n_ran += 1
               cmp = obj_val if self.dw_sense == "minimize" else -obj_val
-              if cmp < best_obj:
-                  best_obj = cmp
-                  best_x   = x_opt
+              if conv and feas:
+                  n_ok += 1
+                  if cmp < ok_obj:
+                      ok_obj, ok_x = cmp, x_opt
+              if cmp < any_obj:
+                  any_obj, any_x = cmp, x_opt
+                  any_conv, any_feas, any_msg = conv, feas, msg
 
               if self._verbose >= 1:
                   print(f"  Objective ({self.dw_sense}): {obj_val:.6g}")
+
+          if ok_x is not None:
+              best_x, best_obj = ok_x, ok_obj
+          elif any_x is not None:
+              best_x, best_obj = any_x, any_obj
+              why = (f"did not converge ({any_msg})" if not any_conv
+                     else "violates the process constraints or bounds")
+              warnings.warn(
+                  f"find_optimal_operating_point(): no start converged to a "
+                  f"feasible point for operating point {w+1}/{r_w}; kept the "
+                  f"best of {n_ran} start(s), which {why}. dw may be poor or "
+                  f"infeasible -- try more starts (n_starts) or a better "
+                  f"init_guess.", RuntimeWarning, stacklevel=2)
+          self._dw_search.append({
+              "starts": n_ran, "converged_feasible": n_ok,
+              "selected_converged_feasible": ok_x is not None})
+          if self._verbose >= 1 and n_ran:
+              print(f"  {n_ok} of {n_ran} start(s) converged to a feasible point")
 
           if best_x is None:
               raise RuntimeError(

@@ -1337,15 +1337,20 @@ epsilon-constraint method using Pyomo.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.find_optimal_operating_point">
 <span class="sig-name descname"><span class="pre">find_optimal_operating_point</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">init_guess</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_starts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.find_optimal_operating_point"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.find_optimal_operating_point" title="Link to this definition"></a></dt>
-<dd><p>Stage 1 of V-optimal MBDoE: find the process operating condition(s)
-dw at which the model needs to be most accurate.</p>
+<dd><p>Find an operating condition dw by optimising a process objective.</p>
+<p>This is one way to choose the condition(s) a V-optimal design targets.
+It is not required: dw can equally be set directly, from a plant
+nominal point or any other decision, by assigning <code class="docutils literal notranslate"><span class="pre">dw_tic</span></code> (and
+<code class="docutils literal notranslate"><span class="pre">dw_spt</span></code>) before calling <code class="docutils literal notranslate"><span class="pre">design_v_optimal()</span></code>.</p>
 <p>Solves a nonlinear constrained optimisation over the ti_controls and
-tv_controls space via Pyomo.  The objective and constraints are
-user-defined via <code class="docutils literal notranslate"><span class="pre">process_objective</span></code> and <code class="docutils literal notranslate"><span class="pre">process_constraints</span></code>.
-The result is stored in <code class="docutils literal notranslate"><span class="pre">dw_tic</span></code> and <code class="docutils literal notranslate"><span class="pre">dw_tvc</span></code> and fixed for the
-remainder of the workflow — Stage 2 (design_v_optimal) will use these
-to build the W matrix and target the FIM inversion accordingly.</p>
-<p>This function must be called before <code class="docutils literal notranslate"><span class="pre">design_v_optimal()</span></code>.</p>
+tv_controls with scipy SLSQP, from <code class="docutils literal notranslate"><span class="pre">n_starts</span></code> starting points per
+operating point. The objective and constraints are user-defined via
+<code class="docutils literal notranslate"><span class="pre">process_objective</span></code> and <code class="docutils literal notranslate"><span class="pre">process_constraints</span></code>. The result is stored
+in <code class="docutils literal notranslate"><span class="pre">dw_tic</span></code> and <code class="docutils literal notranslate"><span class="pre">dw_tvc</span></code>.</p>
+<p>Only starts that CONVERGED to a point satisfying the constraints and
+bounds are eligible, so a failed start can never be chosen for a
+better objective it reached by violating a constraint. If no start
+qualifies, the best start is kept with a <code class="docutils literal notranslate"><span class="pre">RuntimeWarning</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

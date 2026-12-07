@@ -4107,8 +4107,21 @@
 
         <span class="k">return</span> <span class="o">-</span><span class="nb">float</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">fun</span><span class="p">)</span>
 
+    <span class="c1"># Absolute tolerance for a start&#39;s point to count as satisfying the</span>
+    <span class="c1"># process constraints and bounds. SLSQP&#39;s own constraint tolerance is far</span>
+    <span class="c1"># tighter, so this only flags genuine violations.</span>
+    <span class="n">_DW_FEASIBILITY_TOL</span> <span class="o">=</span> <span class="mf">1e-6</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_solve_operating_point_scipy</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x0</span><span class="p">,</span> <span class="n">lb_arr</span><span class="p">,</span> <span class="n">ub_arr</span><span class="p">,</span> <span class="n">solver_options</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Scipy SLSQP fallback for operating point optimisation.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;One SLSQP start of the operating-point search.</span>
+
+<span class="sd">        Returns (x, objective, converged, feasible, message). ``converged`` is</span>
+<span class="sd">        SLSQP&#39;s own success flag; ``feasible`` checks the returned point</span>
+<span class="sd">        against the process constraints and the bounds, to within</span>
+<span class="sd">        ``_DW_FEASIBILITY_TOL``. They are separate because a start that fails</span>
+<span class="sd">        can stop anywhere -- including outside the constraints, where the</span>
+<span class="sd">        objective may look BETTER than at any feasible point.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">minimize</span> <span class="k">as</span> <span class="n">_sp_min</span>
 
         <span class="n">n_tic</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_tic</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_invariant_controls</span> <span class="k">else</span> <span class="mi">0</span>
@@ -4146,7 +4159,16 @@
                       <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span> <span class="n">constraints</span><span class="o">=</span><span class="n">sp_cons</span><span class="p">,</span> <span class="n">options</span><span class="o">=</span><span class="n">opts</span><span class="p">)</span>
 
         <span class="n">obj_val</span> <span class="o">=</span> <span class="n">sign</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">fun</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">obj_val</span>
+        <span class="n">tol</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_DW_FEASIBILITY_TOL</span>
+        <span class="n">feasible</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">sp_cons</span><span class="p">:</span>
+            <span class="n">v</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">c</span><span class="p">[</span><span class="s2">&quot;fun&quot;</span><span class="p">](</span><span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">))</span>
+            <span class="k">if</span> <span class="p">(</span><span class="n">v</span> <span class="o">&lt;</span> <span class="o">-</span><span class="n">tol</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span><span class="p">[</span><span class="s2">&quot;type&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="s2">&quot;ineq&quot;</span> <span class="k">else</span> <span class="p">(</span><span class="nb">abs</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">tol</span><span class="p">):</span>
+                <span class="n">feasible</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">x</span> <span class="o">&lt;</span> <span class="n">lb_arr</span> <span class="o">-</span> <span class="n">tol</span><span class="p">)</span> <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">x</span> <span class="o">&gt;</span> <span class="n">ub_arr</span> <span class="o">+</span> <span class="n">tol</span><span class="p">):</span>
+            <span class="n">feasible</span> <span class="o">=</span> <span class="kc">False</span>
+        <span class="k">return</span> <span class="n">res</span><span class="o">.</span><span class="n">x</span><span class="p">,</span> <span class="n">obj_val</span><span class="p">,</span> <span class="nb">bool</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">success</span><span class="p">),</span> <span class="n">feasible</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">message</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_solve_pyomo_cvar</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">criterion</span><span class="p">,</span> <span class="n">beta</span><span class="p">,</span> <span class="n">e0</span><span class="p">,</span> <span class="n">min_expected_value</span><span class="p">,</span>
                           <span class="n">solver_options</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
@@ -4268,17 +4290,23 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">find_optimal_operating_point</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">init_guess</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                                       <span class="n">solver_options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">n_starts</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Stage 1 of V-optimal MBDoE: find the process operating condition(s)</span>
-<span class="sd">        dw at which the model needs to be most accurate.</span>
+<span class="sd">        Find an operating condition dw by optimising a process objective.</span>
+
+<span class="sd">        This is one way to choose the condition(s) a V-optimal design targets.</span>
+<span class="sd">        It is not required: dw can equally be set directly, from a plant</span>
+<span class="sd">        nominal point or any other decision, by assigning ``dw_tic`` (and</span>
+<span class="sd">        ``dw_spt``) before calling ``design_v_optimal()``.</span>
 
 <span class="sd">        Solves a nonlinear constrained optimisation over the ti_controls and</span>
-<span class="sd">        tv_controls space via Pyomo.  The objective and constraints are</span>
-<span class="sd">        user-defined via ``process_objective`` and ``process_constraints``.</span>
-<span class="sd">        The result is stored in ``dw_tic`` and ``dw_tvc`` and fixed for the</span>
-<span class="sd">        remainder of the workflow — Stage 2 (design_v_optimal) will use these</span>
-<span class="sd">        to build the W matrix and target the FIM inversion accordingly.</span>
+<span class="sd">        tv_controls with scipy SLSQP, from ``n_starts`` starting points per</span>
+<span class="sd">        operating point. The objective and constraints are user-defined via</span>
+<span class="sd">        ``process_objective`` and ``process_constraints``. The result is stored</span>
+<span class="sd">        in ``dw_tic`` and ``dw_tvc``.</span>
 
-<span class="sd">        This function must be called before ``design_v_optimal()``.</span>
+<span class="sd">        Only starts that CONVERGED to a point satisfying the constraints and</span>
+<span class="sd">        bounds are eligible, so a failed start can never be chosen for a</span>
+<span class="sd">        better objective it reached by violating a constraint. If no start</span>
+<span class="sd">        qualifies, the best start is kept with a ``RuntimeWarning``.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -4375,9 +4403,18 @@
         <span class="n">results_tvc</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="n">results_obj</span> <span class="o">=</span> <span class="p">[]</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">_dw_search</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="k">for</span> <span class="n">w</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">r_w</span><span class="p">):</span>
           <span class="n">best_x</span>   <span class="o">=</span> <span class="kc">None</span>
           <span class="n">best_obj</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+          <span class="c1"># The best start that converged to a feasible point, and the best</span>
+          <span class="c1"># start of any kind. Only the first is trusted: a failed start can</span>
+          <span class="c1"># stop outside the constraints, where the objective may beat every</span>
+          <span class="c1"># feasible point -- so choosing on objective alone could pick it</span>
+          <span class="c1"># BECAUSE it is infeasible.</span>
+          <span class="n">ok_x</span><span class="p">,</span> <span class="n">ok_obj</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+          <span class="n">any_x</span><span class="p">,</span> <span class="n">any_obj</span><span class="p">,</span> <span class="n">any_conv</span><span class="p">,</span> <span class="n">any_feas</span><span class="p">,</span> <span class="n">any_msg</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">&quot;&quot;</span>
+          <span class="n">n_ran</span><span class="p">,</span> <span class="n">n_ok</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span>
 
           <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n_starts</span><span class="p">):</span>
               <span class="k">if</span> <span class="n">start</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
@@ -4392,7 +4429,7 @@
                   <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[find_optimal_operating_point] Solving </span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2"> ...&quot;</span><span class="p">)</span>
 
               <span class="k">try</span><span class="p">:</span>
-                  <span class="n">x_opt</span><span class="p">,</span> <span class="n">obj_val</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solve_operating_point_scipy</span><span class="p">(</span>
+                  <span class="n">x_opt</span><span class="p">,</span> <span class="n">obj_val</span><span class="p">,</span> <span class="n">conv</span><span class="p">,</span> <span class="n">feas</span><span class="p">,</span> <span class="n">msg</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_solve_operating_point_scipy</span><span class="p">(</span>
                       <span class="n">x0</span><span class="p">,</span> <span class="n">lb_arr</span><span class="p">,</span> <span class="n">ub_arr</span><span class="p">,</span> <span class="n">solver_options</span>
                   <span class="p">)</span>
               <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
@@ -4400,13 +4437,36 @@
                       <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Warning: solver failed (</span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">), skipping this start.&quot;</span><span class="p">)</span>
                   <span class="k">continue</span>
 
+              <span class="n">n_ran</span> <span class="o">+=</span> <span class="mi">1</span>
               <span class="n">cmp</span> <span class="o">=</span> <span class="n">obj_val</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_sense</span> <span class="o">==</span> <span class="s2">&quot;minimize&quot;</span> <span class="k">else</span> <span class="o">-</span><span class="n">obj_val</span>
-              <span class="k">if</span> <span class="n">cmp</span> <span class="o">&lt;</span> <span class="n">best_obj</span><span class="p">:</span>
-                  <span class="n">best_obj</span> <span class="o">=</span> <span class="n">cmp</span>
-                  <span class="n">best_x</span>   <span class="o">=</span> <span class="n">x_opt</span>
+              <span class="k">if</span> <span class="n">conv</span> <span class="ow">and</span> <span class="n">feas</span><span class="p">:</span>
+                  <span class="n">n_ok</span> <span class="o">+=</span> <span class="mi">1</span>
+                  <span class="k">if</span> <span class="n">cmp</span> <span class="o">&lt;</span> <span class="n">ok_obj</span><span class="p">:</span>
+                      <span class="n">ok_obj</span><span class="p">,</span> <span class="n">ok_x</span> <span class="o">=</span> <span class="n">cmp</span><span class="p">,</span> <span class="n">x_opt</span>
+              <span class="k">if</span> <span class="n">cmp</span> <span class="o">&lt;</span> <span class="n">any_obj</span><span class="p">:</span>
+                  <span class="n">any_obj</span><span class="p">,</span> <span class="n">any_x</span> <span class="o">=</span> <span class="n">cmp</span><span class="p">,</span> <span class="n">x_opt</span>
+                  <span class="n">any_conv</span><span class="p">,</span> <span class="n">any_feas</span><span class="p">,</span> <span class="n">any_msg</span> <span class="o">=</span> <span class="n">conv</span><span class="p">,</span> <span class="n">feas</span><span class="p">,</span> <span class="n">msg</span>
 
               <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbose</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
                   <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  Objective (</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">dw_sense</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">obj_val</span><span class="si">:</span><span class="s2">.6g</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+
+          <span class="k">if</span> <span class="n">ok_x</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+              <span class="n">best_x</span><span class="p">,</span> <span class="n">best_obj</span> <span class="o">=</span> <span class="n">ok_x</span><span class="p">,</span> <span class="n">ok_obj</span>
+          <span class="k">elif</span> <span class="n">any_x</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+              <span class="n">best_x</span><span class="p">,</span> <span class="n">best_obj</span> <span class="o">=</span> <span class="n">any_x</span><span class="p">,</span> <span class="n">any_obj</span>
+              <span class="n">why</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;did not converge (</span><span class="si">{</span><span class="n">any_msg</span><span class="si">}</span><span class="s2">)&quot;</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">any_conv</span>
+                     <span class="k">else</span> <span class="s2">&quot;violates the process constraints or bounds&quot;</span><span class="p">)</span>
+              <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                  <span class="sa">f</span><span class="s2">&quot;find_optimal_operating_point(): no start converged to a &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;feasible point for operating point </span><span class="si">{</span><span class="n">w</span><span class="o">+</span><span class="mi">1</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">r_w</span><span class="si">}</span><span class="s2">; kept the &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;best of </span><span class="si">{</span><span class="n">n_ran</span><span class="si">}</span><span class="s2"> start(s), which </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">. dw may be poor or &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;infeasible -- try more starts (n_starts) or a better &quot;</span>
+                  <span class="sa">f</span><span class="s2">&quot;init_guess.&quot;</span><span class="p">,</span> <span class="ne">RuntimeWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">_dw_search</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+              <span class="s2">&quot;starts&quot;</span><span class="p">:</span> <span class="n">n_ran</span><span class="p">,</span> <span class="s2">&quot;converged_feasible&quot;</span><span class="p">:</span> <span class="n">n_ok</span><span class="p">,</span>
+              <span class="s2">&quot;selected_converged_feasible&quot;</span><span class="p">:</span> <span class="n">ok_x</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">})</span>
+          <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbose</span> <span class="o">&gt;=</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">n_ran</span><span class="p">:</span>
+              <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">n_ok</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="n">n_ran</span><span class="si">}</span><span class="s2"> start(s) converged to a feasible point&quot;</span><span class="p">)</span>
 
           <span class="k">if</span> <span class="n">best_x</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
               <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
