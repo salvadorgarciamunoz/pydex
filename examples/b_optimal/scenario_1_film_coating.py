@@ -302,7 +302,8 @@ if n_dominated:
     ax.annotate(f"faint markers: {n_dominated} weight settings that returned a "
                 "design dominated in hull terms --\nthe criterion optimises "
                 "ellipsoid proxies, the plot judges hulls",
-                (2, ax.get_ylim()[0] + 1.5), fontsize=7.5, color="0.35")
+                xy=(0.27, 0.04), xycoords="axes fraction", va="bottom",
+                fontsize=7.5, color="0.35")
 fig.tight_layout()
 fig.savefig(f"{OUT_DIR}/coater_figure4_frontier_by_budget.png", dpi=150)
 print("Saved coater_figure4_frontier_by_budget.png")

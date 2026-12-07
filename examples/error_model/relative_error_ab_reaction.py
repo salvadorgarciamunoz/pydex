@@ -70,7 +70,7 @@ keeps the design informative about *when* as well as *where*.
 
 Criterion values are NOT comparable across these runs
 ------------------------------------------------------
-10.657 for the constant case against 25.775 for the relative one does not mean
+10.657 for the constant case against 32.151 for the relative one does not mean
 the second design is better.  Scaling the measurement-error covariance
 rescales the FIM, so a log-det criterion moves without the underlying
 experiment changing.  Compare the DESIGNS, and record the error model next to

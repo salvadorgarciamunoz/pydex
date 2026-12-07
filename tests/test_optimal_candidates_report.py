@@ -66,6 +66,40 @@ def _stub_pydex_modules():
 _stub_pydex_modules()
 from designer import Designer  # noqa: E402  (import after stubbing)
 
+import datetime as _dt  # noqa: E402
+
+# The report header prints "Obtained on : <wall-clock time>", and the digits of
+# a timestamp can contain any short decimal: "14:08:40.889038" contains "0.88".
+# The absence checks below look for exactly such strings, so read on the raw
+# output they failed about one run in 25 (Open Item 26). They read the report
+# without that one line, and run under clocks pinned to timestamps that
+# contain the strings they check for, so the old failure is reproduced on
+# every run rather than by chance.
+ADVERSARIAL_TIMES = {
+    "contains 0.88": _dt.datetime(2026, 11, 30, 14, 8, 40, 889038),
+    "contains 0.11": _dt.datetime(2026, 11, 30, 14, 8, 10, 115566),
+}
+
+
+def _report_body(out):
+    """The printed report without its wall-clock "Obtained on" line."""
+    return "\n".join(line for line in out.splitlines()
+                     if not line.lstrip().startswith("Obtained on"))
+
+
+@pytest.fixture(params=sorted(ADVERSARIAL_TIMES), ids=sorted(ADVERSARIAL_TIMES))
+def pinned_clock(request, monkeypatch):
+    """Pin designer.datetime.now() to a timestamp containing a trap string."""
+    moment = ADVERSARIAL_TIMES[request.param]
+
+    class _Clock:
+        @staticmethod
+        def now():
+            return moment
+
+    monkeypatch.setattr(sys.modules[Designer.__module__], "datetime", _Clock)
+    return moment
+
 
 # Per-candidate DISTINCT grids, and the supported candidates are the LAST two
 # of four -- so indexing the pool by list position (0, 1) instead of by
@@ -115,11 +149,11 @@ def _designer_fixed_grid():
     return d
 
 
-def test_fixed_grid_prints_the_candidates_own_grid(capsys):
+def test_fixed_grid_prints_the_candidates_own_grid(capsys, pinned_clock):
     """Defect 1: the grid printed must belong to the candidate in the heading."""
     d = _designer_fixed_grid()
     d.print_optimal_candidates()
-    out = capsys.readouterr().out
+    out = _report_body(capsys.readouterr().out)
 
     # The two supported candidates' OWN times, which carry effort.
     assert "0.77" in out, "candidate 2's own grid time is missing"
@@ -136,11 +170,11 @@ def test_fixed_grid_prints_the_candidates_own_grid(capsys):
         )
 
 
-def test_fixed_grid_omits_zero_effort_times(capsys):
+def test_fixed_grid_omits_zero_effort_times(capsys, pinned_clock):
     """Defect 2: grid times carrying no effort are not part of the protocol."""
     d = _designer_fixed_grid()
     d.print_optimal_candidates()
-    out = capsys.readouterr().out
+    out = _report_body(capsys.readouterr().out)
 
     # Zero-effort times from the SUPPORTED candidates' own grids.
     for unused in ("0.88", "0.99", "1.11", "1.22"):
@@ -150,6 +184,22 @@ def test_fixed_grid_omits_zero_effort_times(capsys):
         )
     # And it says so rather than silently dropping them.
     assert "carry no effort" in out
+
+
+def test_the_pinned_clock_really_sets_the_trap(capsys, pinned_clock):
+    """Without this, the pinned runs could pass because the trap never fired.
+
+    The raw report must contain the pinned timestamp -- and with it a string
+    the absence checks forbid -- while the body they read must not.
+    """
+    d = _designer_fixed_grid()
+    d.print_optimal_candidates()
+    raw = capsys.readouterr().out
+    stamp = str(pinned_clock)
+    assert stamp in raw, "the report did not print the pinned clock"
+    trap = "0.88" if "0.88" in stamp else "0.11"
+    assert trap in raw
+    assert stamp not in _report_body(raw)
 
 
 def test_table_matches_the_printed_report():
