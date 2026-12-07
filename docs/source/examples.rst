@@ -399,8 +399,8 @@ Failure handling is deliberately strict. If the MINLP terminates
 ``RuntimeError`` rather than returning a design, and the returned selection
 is validated against ``n_exp`` independently of the reported status. Solves
 that stop at a time or iteration limit do return their incumbent, but warn
-that they stopped early and record it in ``designer._b_opt_termination`` and
-``designer._b_opt_proven_optimal``, so a caller can tell a solve that ran to
+that they stopped early and record it in ``oed_result["solver_termination"]``
+and ``oed_result["solver_converged"]``, so a caller can tell a solve that ran to
 completion from one stopped at a limit. For this nonconvex problem, running
 to completion is still not a proof of the *global* optimum.
 

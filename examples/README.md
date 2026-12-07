@@ -356,8 +356,8 @@ design size (`n_exp`).
   raises `RuntimeError`; the returned selection is also validated against
   `n_exp` independently of what the solver reported. Time- or
   iteration-limited solves still return their incumbent, but warn that it is
-  not a proven optimum, and record `designer._b_opt_termination` and
-  `designer._b_opt_proven_optimal` so a caller can tell the two apart.
+  not a proven optimum, and record `oed_result["solver_termination"]` and
+  `oed_result["solver_converged"]` so a caller can tell the two apart.
 
 Scenarios:
 

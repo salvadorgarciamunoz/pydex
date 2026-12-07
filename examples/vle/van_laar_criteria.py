@@ -201,7 +201,7 @@ designer_d.design_experiment(
 # Capture the results before reporting them: print_optimal_candidates_table()
 # trims sub-tolerance efforts and renormalises designer.efforts in place.
 
-d_criterion_value = float(designer_d._criterion_value)
+d_criterion_value = float(designer_d.oed_result["criterion_value"])
 d_efforts = np.array(designer_d.efforts, copy=True)
 d_fim = np.array(designer_d.fim, copy=True)      # FIM of the optimal design
 
@@ -295,7 +295,7 @@ designer_e.design_experiment(
 )
 
 # --- RETRIEVE ----------------------------------------------------------------
-e_criterion_value = float(designer_e._criterion_value)
+e_criterion_value = float(designer_e.oed_result["criterion_value"])
 e_efforts = np.array(designer_e.efforts, copy=True)
 e_fim = np.array(designer_e.fim, copy=True)
 
@@ -468,7 +468,7 @@ designer_pb0.design_experiment(
 )
 
 # --- RETRIEVE ----------------------------------------------------------------
-pb0_criterion_value = float(designer_pb0._criterion_value)
+pb0_criterion_value = float(designer_pb0.oed_result["criterion_value"])
 pb0_efforts = np.array(designer_pb0.efforts, copy=True)
 
 print(f"\n  criterion value : {pb0_criterion_value:.6f}")
@@ -514,7 +514,7 @@ designer_pb1.design_experiment(
 )
 
 # --- RETRIEVE ----------------------------------------------------------------
-pb1_criterion_value = float(designer_pb1._criterion_value)
+pb1_criterion_value = float(designer_pb1.oed_result["criterion_value"])
 pb1_efforts = np.array(designer_pb1.efforts, copy=True)
 
 print(f"\n  criterion value, type 1 : {pb1_criterion_value:.6f}")

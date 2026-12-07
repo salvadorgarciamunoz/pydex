@@ -265,9 +265,9 @@ def print_result(d, label):
     print(f"\n  {'─'*60}")
     print(f"  {label}")
     print(f"  {'─'*60}")
-    print(f"  Criterion value    : {d._criterion_value:.6f}")
+    print(f"  Criterion value    : {d.oed_result["criterion_value"]:.6f}")
     print(f"  Sensitivity method : Pyomo IFT (exact symbolic Jacobian)")
-    print(f"  Sensitivity time   : {d._sensitivity_analysis_time:.3f} s")
+    print(f"  Sensitivity time   : {d.oed_result["sensitivity_analysis_time"]:.3f} s")
     print(f"  Optimal sampling times ({len(supports)} support points):")
     for t, p in sorted(supports):
         print(f"    t = {t:6.3f}   effort = {p:.4f}")

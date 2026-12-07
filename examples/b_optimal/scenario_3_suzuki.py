@@ -147,8 +147,8 @@ for i in idxA:
     y = Y[i]
     print(f"{'':4}{t[0]:8.1f}{t[1]:8.2f}{t[2]:8.2f}{t[3]:8.2f}{t[4]:9.2f}"
           f"{y[0]:9.3f}{y[1]:9.4f}{y[2]:8.3f}")
-print(f"\nbonmin termination: {d._b_opt_termination}  (ran to completion, "
-      f"not time-capped: {d._b_opt_proven_optimal})")
+print(f"\nbonmin termination: {d.oed_result['solver_termination']}  (converged, "
+      f"not stopped short: {d.oed_result['solver_converged']})")
 print("  For a nonconvex MINLP this is bonmin's optimum, not a proof of the")
 print("  global one -- see the comment above for the evidence it is global.")
 print(f"input hull {covA['input_hull']:.1f}%   output hull "

@@ -1125,7 +1125,7 @@ if __name__ == "__main__":
         regularize_fim          = False,
         # let pydex choose when to sample
     )
-    print(f"\nV-optimal  J_V = {designer._criterion_value:.6f}")
+    print(f"\nV-optimal  J_V = {designer.oed_result["criterion_value"]:.6f}")
     designer.print_optimal_candidates(tol=1e-3)
     v_opt_efforts = designer.efforts.copy()
 
@@ -1142,7 +1142,7 @@ if __name__ == "__main__":
         solver                  = "ipopt",
         solver_options          = {"linear_solver": LINEAR_SOLVER, "tol": 1e-8, "max_iter": 1000},
     )
-    print(f"\nA-optimal  J_A = {designer._criterion_value:.6f}")
+    print(f"\nA-optimal  J_A = {designer.oed_result["criterion_value"]:.6f}")
     designer.print_optimal_candidates(tol=1e-3)
     a_opt_efforts = designer.efforts.copy()
 
@@ -1161,7 +1161,7 @@ if __name__ == "__main__":
         solver                  = "ipopt",
         solver_options          = {"linear_solver": LINEAR_SOLVER, "tol": 1e-8, "max_iter": 1000},
     )
-    print(f"\nD-optimal  J_D = {designer._criterion_value:.6f}")
+    print(f"\nD-optimal  J_D = {designer.oed_result["criterion_value"]:.6f}")
     designer.print_optimal_candidates(tol=1e-3)
     d_opt_efforts = designer.efforts.copy()
 
@@ -1176,7 +1176,7 @@ if __name__ == "__main__":
 
     def eval_JV(efforts):
         """Evaluate J_V for a given effort allocation."""
-        designer._eval_fim(efforts)
+        designer.eval_fim(efforts)
         try:
             fim_inv = np.linalg.inv(designer.fim)
         except np.linalg.LinAlgError:

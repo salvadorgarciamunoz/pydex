@@ -132,7 +132,6 @@ def summarise(d, efforts, tol=1e-4):
 
 def covariance(d, efforts):
     """Parameter covariance = FIM^-1 (pseudo-inverse for safety)."""
-    d._fd_jac = True
     d.eval_fim(np.asarray(efforts).copy())
     F = np.asarray(d.fim)
     return F, np.linalg.pinv(F, rcond=1e-12)
@@ -191,7 +190,7 @@ for label, interest, criterion in (
         write=False,
     )
     runs[label] = (d, np.asarray(d.efforts).ravel().copy(),
-                   float(d._criterion_value))
+                   float(d.oed_result["criterion_value"]))
 
 for label in ("D", "Ds"):
     d, eff, val = runs[label]
@@ -260,7 +259,6 @@ print()
 # n_m_r responses measured at n_spt sampling times, so its information matrix
 # has rank well above 1 and the bound never binds.
 d_at = build_designer()
-d_at._fd_jac = True
 d_at._compute_atomics = True
 d_at.eval_sensitivities(save_sensitivities=False)
 d_at.eval_fim(np.ones(d_at.n_c * d_at.n_spt) / (d_at.n_c * d_at.n_spt))
