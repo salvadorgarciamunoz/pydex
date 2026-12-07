@@ -7155,12 +7155,20 @@ class Designer:
     def create_result_dir(self):
         """Create the dated result directory used by the ``write=True`` options.
 
-        Called automatically when needed; safe to call twice.
+        Results go under ``<cwd>/<script>_result/date_<y>-<m>-<d>/``, named after
+        the running script. In a Jupyter notebook, an interactive session or
+        ``python -c`` there is no script file, so the directory is
+        ``pydex_result/`` instead. Called automatically when needed; safe to
+        call twice.
         """
         if self.result_dir_daily is None:
             now = datetime.now()
+            # __main__ has no __file__ in a notebook, an interactive session or
+            # `python -c`; reading it unguarded made every write fail there.
+            script = getattr(main, "__file__", None)
+            stem = path.splitext(path.basename(script))[0] if script else "pydex"
             self.result_dir_daily = getcwd() + "/"
-            self.result_dir_daily += path.splitext(path.basename(main.__file__))[0] + "_result/"
+            self.result_dir_daily += stem + "_result/"
             self.result_dir_daily += f'date_{now.year:d}-{now.month:d}-{now.day:d}/'
             self.create_result_dir()
         else:

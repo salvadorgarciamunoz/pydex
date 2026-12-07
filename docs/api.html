@@ -1896,7 +1896,11 @@ less than or equal to two inputs and outputs.</p>
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.create_result_dir">
 <span class="sig-name descname"><span class="pre">create_result_dir</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.create_result_dir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.create_result_dir" title="Link to this definition"></a></dt>
 <dd><p>Create the dated result directory used by the <code class="docutils literal notranslate"><span class="pre">write=True</span></code> options.</p>
-<p>Called automatically when needed; safe to call twice.</p>
+<p>Results go under <code class="docutils literal notranslate"><span class="pre">&lt;cwd&gt;/&lt;script&gt;_result/date_&lt;y&gt;-&lt;m&gt;-&lt;d&gt;/</span></code>, named after
+the running script. In a Jupyter notebook, an interactive session or
+<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span></code> there is no script file, so the directory is
+<code class="docutils literal notranslate"><span class="pre">pydex_result/</span></code> instead. Called automatically when needed; safe to
+call twice.</p>
 </dd></dl>
 
 <dl class="py method">

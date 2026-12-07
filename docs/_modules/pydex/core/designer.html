@@ -7335,12 +7335,20 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">create_result_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Create the dated result directory used by the ``write=True`` options.</span>
 
-<span class="sd">        Called automatically when needed; safe to call twice.</span>
+<span class="sd">        Results go under ``&lt;cwd&gt;/&lt;script&gt;_result/date_&lt;y&gt;-&lt;m&gt;-&lt;d&gt;/``, named after</span>
+<span class="sd">        the running script. In a Jupyter notebook, an interactive session or</span>
+<span class="sd">        ``python -c`` there is no script file, so the directory is</span>
+<span class="sd">        ``pydex_result/`` instead. Called automatically when needed; safe to</span>
+<span class="sd">        call twice.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            <span class="c1"># __main__ has no __file__ in a notebook, an interactive session or</span>
+            <span class="c1"># `python -c`; reading it unguarded made every write fail there.</span>
+            <span class="n">script</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">main</span><span class="p">,</span> <span class="s2">&quot;__file__&quot;</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="n">stem</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">script</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">script</span> <span class="k">else</span> <span class="s2">&quot;pydex&quot;</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="o">=</span> <span class="n">getcwd</span><span class="p">()</span> <span class="o">+</span> <span class="s2">&quot;/&quot;</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="o">+=</span> <span class="n">path</span><span class="o">.</span><span class="n">splitext</span><span class="p">(</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">main</span><span class="o">.</span><span class="vm">__file__</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="s2">&quot;_result/&quot;</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="o">+=</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">&quot;_result/&quot;</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">&#39;date_</span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">year</span><span class="si">:</span><span class="s1">d</span><span class="si">}</span><span class="s1">-</span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s1">d</span><span class="si">}</span><span class="s1">-</span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">day</span><span class="si">:</span><span class="s1">d</span><span class="si">}</span><span class="s1">/&#39;</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">create_result_dir</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>

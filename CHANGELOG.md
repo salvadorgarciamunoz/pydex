@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Saving works in Jupyter notebooks, interactive sessions and `python -c`.**
+  The result directory was named after the running script, read from
+  `__main__.__file__`, which does not exist there — so `save_state()`,
+  `write_oed_result()`, `save_sensitivities=True` and every plot saved with
+  `write=True` raised `AttributeError`. Without a script file the directory
+  is now `pydex_result/`.
 - **`find_optimal_operating_point()` chooses `dw` only from starts that
   converged to a feasible point.** It kept whichever start had the best
   objective, without checking SLSQP's success flag or the constraints, so a
