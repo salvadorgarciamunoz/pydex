@@ -635,10 +635,10 @@ checked by hand.</p>
 <h2>V-optimal MBDoE<a class="headerlink" href="#v-optimal-mbdoe" title="Link to this heading"></a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">examples/v_optimal/</span></code> — V-optimal design on the three-reaction batch
 reactor. The V-optimal design needs only the operating point <code class="docutils literal notranslate"><span class="pre">dw</span></code>, which can
-come from anywhere; these examples obtain it by process optimisation. Stage 1
+come from anywhere; these examples obtain it by process optimisation, which
 finds the operating point that maximises yield subject to quality and safety
-constraints; Stage 2, the V-optimal design itself, designs the experiment and
-compares it against A- and D-optimal designs to quantify the
+constraints. The V-optimal design then chooses the experiments, and the
+scripts compare them against A- and D-optimal designs to quantify the
 prediction-accuracy benefit at that operating point. A plant nominal point
 would serve as <code class="docutils literal notranslate"><span class="pre">dw</span></code> equally well.</p>
 <ul class="simple">

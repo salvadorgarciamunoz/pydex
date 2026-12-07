@@ -19,13 +19,11 @@ by Kennedy Putra Kusumo et al., originally described in:
 
 ### Changes in this fork
 
-- **V-optimal MBDoE**: two-stage workflow targeting prediction accuracy
-  at a user-specified operating condition (`find_optimal_operating_point()`
-  \+ `design_v_optimal()`)
-- **Process optimisation**: constrained nonlinear optimisation of the
-  operating point (Stage 1) before designing experiments. Solved via
-  Pyomo PyNumero + `cyipopt` when available, falling back automatically
-  to scipy SLSQP otherwise — `cyipopt` is **not** required
+- **V-optimal MBDoE**: design for prediction accuracy at a user-specified
+  operating condition `dw` (`design_v_optimal()`). `dw` can be set directly,
+  or found by process optimisation (`find_optimal_operating_point()`)
+- **Process optimisation**: an optional constrained nonlinear optimisation of
+  the operating point, solved by scipy SLSQP — no extra solver is needed
 - **Pyomo-centric solver**: cvxpy removed; the pydex OED problem is now
   formulated and solved entirely via Pyomo, giving access to any solver
   Pyomo knows about (IPOPT, GLPK, Gurobi, CPLEX, Bonmin, SHOT, GAMS/BARON,
@@ -371,12 +369,12 @@ against.
 > uses. Scripts that request `linear_solver: ma57` will need that value
 > changed to `mumps` if HSL is not installed.
 
-**V-optimal operating-point optimisation** (Stage 1 of the V-optimal
-workflow, `find_optimal_operating_point()`) is solved by
+**V-optimal operating-point optimisation** (`find_optimal_operating_point()`,
+the optional search for `dw`) is solved by
 `scipy.optimize.minimize(method="SLSQP")` and needs no solver of its own.
 `process_objective` and `process_constraints` are opaque Python callables
 rather than algebraic expressions, and Pyomo's NL writer cannot serialise a
-callable for IPOPT or any other shelled-out solver. Stage 1 therefore takes
+callable for IPOPT or any other shelled-out solver. It therefore takes
 no `solver` argument, and passing one raises. This is unrelated to
 `design_experiment(solver=...)`, which does choose the solver for the
 criterion optimisation. `solver_options` is forwarded to
@@ -555,19 +553,18 @@ designer.design_v_optimal(solver="ipopt")
 ```
 
 pydex can also find `dw` for you by optimising a process objective, which the
-worked example does. That gives two stages, of which only the second is the
-V-optimal design:
+worked example does:
 
-**Stage 1 (optional) — Process optimisation:** find `dw` by solving a
+**Finding `dw` by process optimisation (optional):** solve a
 constrained nonlinear programme over the operating space. This uses scipy SLSQP: the
 objective and constraints are ordinary Python functions.
 
-**Stage 2 — V-optimal MBDoE:** design experiments that minimise
+**The V-optimal design:** choose experiments that minimise
 `J_V = trace(W FIM⁻¹ Wᵀ)` where `W` is the scaled sensitivity matrix
 evaluated at `dw`.
 
 ```python
-# Stage 1
+# finding dw by process optimisation (optional)
 designer.process_objective   = my_objective    # callable(tic, tvc, mp) -> float
 designer.process_constraints = my_constraints  # callable(tic, tvc, mp) -> list
 designer.dw_sense            = "maximize"
@@ -578,7 +575,7 @@ designer.find_optimal_operating_point(
     n_starts       = 3,
 )
 
-# Stage 2 — find_optimal_operating_point() has set designer.dw_tic
+# the V-optimal design — find_optimal_operating_point() has set designer.dw_tic
 designer.dw_spt = np.array([t_final])
 designer.design_v_optimal(
     solver         = "ipopt",
@@ -600,7 +597,7 @@ three-reaction batch reactor system.
 
 I-optimal design is V-optimal design over a region instead of at a point: it
 minimises the prediction variance averaged over a region of operating
-conditions. There is no Stage 1 — you state the region directly.
+conditions. There is no operating point to find — you state the region directly.
 
 ```python
 designer.set_prediction_region(
@@ -703,9 +700,9 @@ so if you change either, check sections 19-28, 30, 33, 41-44, 52 and 60.
 
 ### `examples/v_optimal/` — V-optimal MBDoE
 
-Two-stage V-optimal design on the three-reaction batch reactor: Stage 1
-finds the operating point that maximises yield subject to quality and
-safety constraints; Stage 2 designs the V-optimal experiment and compares
+V-optimal design on the three-reaction batch reactor. The scripts find
+`dw` by process optimisation, maximising yield subject to quality and
+safety constraints, then design the V-optimal experiment and compare
 it against A- and D-optimal designs to quantify the prediction-accuracy
 benefit at that operating point. Unlike `examples/ode/`, each script is
 self-contained rather than split into a `*_model.py` and a driver.

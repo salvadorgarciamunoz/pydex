@@ -141,10 +141,8 @@ IPOPT carry over; a request it cannot honour degrades rather than failing, e.g.
 configuration.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p><code class="docutils literal notranslate"><span class="pre">cyipopt</span></code> is optional. It accelerates the V-optimal
-operating-point step (Stage 1) when present, and is required for the
-PyNumero/cyipopt solve path; without it, Stage 1 falls back to scipy
-SLSQP. Install with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">pydex[ipopt]</span></code>.</p>
+<p>The V-optimal operating-point search, <code class="docutils literal notranslate"><span class="pre">find_optimal_operating_point()</span></code>,
+uses scipy SLSQP and needs no solver of its own. <code class="docutils literal notranslate"><span class="pre">cyipopt</span></code> is not used.</p>
 </div>
 </section>
 </section>

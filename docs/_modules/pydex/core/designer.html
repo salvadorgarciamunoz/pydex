@@ -450,13 +450,14 @@
 <span class="sd">    note the resulting criterion value then depends on `_eps`.</span>
 
 
-<span class="sd">    V-optimal (prediction-oriented, two-stage)</span>
-<span class="sd">    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
-<span class="sd">    V-optimal design targets prediction accuracy at a specific operating</span>
-<span class="sd">    condition ``dw`` rather than minimising global parameter uncertainty.</span>
-<span class="sd">    It requires two stages.</span>
+<span class="sd">    V-optimal (prediction-oriented)</span>
+<span class="sd">    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<span class="sd">    V-optimal design targets prediction accuracy at specific operating</span>
+<span class="sd">    conditions ``dw`` rather than minimising global parameter uncertainty.</span>
+<span class="sd">    The design itself needs only ``dw``, which can come from anywhere -- a</span>
+<span class="sd">    plant nominal point, a chosen set point, or an optimisation.</span>
 
-<span class="sd">    *Stage 1 — Process optimisation (find dw):*</span>
+<span class="sd">    *Finding dw by process optimisation (optional):*</span>
 <span class="sd">    Solve a user-defined constrained optimisation to find the operating</span>
 <span class="sd">    condition that maximises (or minimises) a process objective subject</span>
 <span class="sd">    to process constraints.  This is the condition at which the model</span>
@@ -483,7 +484,7 @@
 <span class="sd">        For ``&quot;eq&quot;``: ``fun(tic, tvc, mp) == 0``.</span>
 <span class="sd">        The constraint structure must be fixed; only values change with x.</span>
 
-<span class="sd">    Example Stage 1 setup::</span>
+<span class="sd">    Example process-optimisation setup::</span>
 
 <span class="sd">            def my_objective(tic, tvc, mp):</span>
 <span class="sd">                sol = _solve(tic[0], tic[1], tic[2], mp, np.array([T_FINAL]))</span>
@@ -507,13 +508,12 @@
 <span class="sd">            designer.dw_bounds_tvc       = []</span>
 
 <span class="sd">            dw_tic, dw_tvc = designer.find_optimal_operating_point(</span>
-<span class="sd">                init_guess     = np.array([[60.0, 70.0, 1.0]]),</span>
-<span class="sd">                solver         = &quot;ipopt&quot;,</span>
-<span class="sd">                solver_options = {&quot;linear_solver&quot;: &quot;mumps&quot;},</span>
+<span class="sd">                init_guess = np.array([[60.0, 70.0, 1.0]]),</span>
 <span class="sd">            )</span>
 
-<span class="sd">    *Stage 2 — V-optimal MBDoE (design experiments):*</span>
-<span class="sd">    After Stage 1, set ``dw_spt`` — the time point(s) within the optimal</span>
+<span class="sd">    *The V-optimal design:*</span>
+<span class="sd">    With ``dw_tic`` set -- by the optimisation above or directly -- set</span>
+<span class="sd">    ``dw_spt``, the time point(s) within the optimal</span>
 <span class="sd">    operating profile at which prediction accuracy is required — then call</span>
 <span class="sd">    ``design_v_optimal()``.  Note that ``dw_spt`` is a user specification</span>
 <span class="sd">    (e.g. end of batch), not a degree of freedom; it is distinct from</span>
@@ -1359,9 +1359,10 @@
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; V-optimal design: operating point and W matrix</span>
 <span class="sd">        =====================================================</span>
-<span class="sd">        These attributes support the two-stage V-optimal MBDoE workflow.</span>
+<span class="sd">        These attributes support V-optimal design: the operating point dw it</span>
+<span class="sd">        targets, and the optional process optimisation that can find dw.</span>
 
-<span class="sd">        Stage 1 — Process optimisation (user sets before calling</span>
+<span class="sd">        Finding dw by process optimisation (optional; set before calling</span>
 <span class="sd">        find_optimal_operating_point):</span>
 
 <span class="sd">            process_objective   : callable(tic, tvc, mp) -&gt; float</span>
@@ -1389,7 +1390,7 @@
 <span class="sd">        Operating point (dw) — the condition(s) at which prediction accuracy</span>
 <span class="sd">        is desired.  Can be set in two ways:</span>
 
-<span class="sd">          Option A — via find_optimal_operating_point() (Stage 1):</span>
+<span class="sd">          Option A — via find_optimal_operating_point() :</span>
 <span class="sd">            The designer solves a process optimisation and stores the result</span>
 <span class="sd">            in dw_tic / dw_tvc automatically.  Use this when dw is the</span>
 <span class="sd">            economically optimal operating condition.</span>
@@ -1419,7 +1420,7 @@
 <span class="sd">                find_optimal_operating_point or direct assignment).</span>
 <span class="sd">                Guards against calling design_v_optimal with no dw.</span>
 
-<span class="sd">        Stage 2 — V-optimal MBDoE (user sets before calling design_v_optimal):</span>
+<span class="sd">        The V-optimal design (set before calling design_v_optimal):</span>
 
 <span class="sd">            dw_spt : np.ndarray, shape (n_spt_dw,)</span>
 <span class="sd">                Time point(s) within the optimal operating profile at which</span>
@@ -1437,7 +1438,7 @@
 <span class="sd">                pass recompute_W=True to force recomputation (e.g. after</span>
 <span class="sd">                updating model_parameters in a sequential design loop).</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="c1"># user-defined process optimization (Stage 1)</span>
+        <span class="c1"># optional process optimisation, one way to find dw</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">process_objective</span> <span class="o">=</span> <span class="kc">None</span>       <span class="c1"># callable(tic, tvc, mp) -&gt; scalar</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">process_constraints</span> <span class="o">=</span> <span class="kc">None</span>     <span class="c1"># callable(tic, tvc, mp) -&gt; list of</span>
                                             <span class="c1">#   {&quot;type&quot;: &quot;eq&quot;/&quot;ineq&quot;, &quot;fun&quot;: f(tic,tvc,mp)}</span>
@@ -1593,7 +1594,7 @@
 
 <span class="sd">        Examples</span>
 <span class="sd">        --------</span>
-<span class="sd">        # Single operating point (direct assignment, no Stage 1 needed):</span>
+<span class="sd">        # Single operating point, assigned directly (no optimisation needed):</span>
 <span class="sd">        designer.dw_tic = np.array([[45.72, 80.07, 2.0]])</span>
 
 <span class="sd">        # Multiple points of interest:</span>
@@ -4315,7 +4316,7 @@
 <span class="sd">            independently and all solutions are stored.</span>
 
 <span class="sd">        solver : None</span>
-<span class="sd">            Not selectable.  Stage 1 optimises ``process_objective`` and</span>
+<span class="sd">            Not selectable.  This search optimises ``process_objective`` and</span>
 <span class="sd">            ``process_constraints``, which are opaque Python callables</span>
 <span class="sd">            rather than algebraic expressions, so Pyomo&#39;s NL writer cannot</span>
 <span class="sd">            serialise them for a shelled-out solver such as IPOPT.  The</span>
@@ -4350,7 +4351,7 @@
         <span class="k">if</span> <span class="n">solver</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">SyntaxError</span><span class="p">(</span>
                 <span class="s2">&quot;find_optimal_operating_point() does not take a solver. &quot;</span>
-                <span class="s2">&quot;Stage 1 optimises process_objective and &quot;</span>
+                <span class="s2">&quot;It optimises process_objective and &quot;</span>
                 <span class="s2">&quot;process_constraints, which are opaque Python callables, &quot;</span>
                 <span class="s2">&quot;so it is solved by &quot;</span>
                 <span class="s2">&quot;scipy.optimize.minimize(method=&#39;SLSQP&#39;); Pyomo&#39;s NL &quot;</span>
@@ -7841,9 +7842,9 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_eval_W_matrix</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Compute the W matrix: scaled model sensitivities at the optimal</span>
-<span class="sd">        operating point dw.  This is the bridge between Stage 1 (process</span>
-<span class="sd">        optimisation) and Stage 2 (V-optimal MBDoE).</span>
+<span class="sd">        Compute the W matrix: scaled model sensitivities at the operating</span>
+<span class="sd">        point dw -- the prediction targets whose variance the V-optimal</span>
+<span class="sd">        design minimises, however dw was chosen.</span>
 
 <span class="sd">        W encodes the prediction directions at dw that the experimental</span>
 <span class="sd">        design must target.  The V-optimality criterion</span>
@@ -8400,8 +8401,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">design_v_optimal</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_exp</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">solver</span><span class="o">=</span><span class="s2">&quot;ipopt&quot;</span><span class="p">,</span> <span class="n">solver_options</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
                           <span class="n">e0</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">regularize_fim</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">recompute_W</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Stage 2 of V-optimal MBDoE: design experiments that minimise prediction</span>
-<span class="sd">        variance at the optimal operating point ``dw`` found in Stage 1.</span>
+<span class="sd">        Design experiments that minimise prediction variance at the operating</span>
+<span class="sd">        point ``dw`` -- set directly, or found by find_optimal_operating_point().</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>

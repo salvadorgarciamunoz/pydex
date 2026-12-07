@@ -7,7 +7,7 @@ it designs the experiments that will most precisely determine your
 model's parameters.
 
 This fork formulates and solves the OED problem entirely in Pyomo, adds
-V-optimal (prediction-oriented) design via a two-stage workflow, supports
+V-optimal (prediction-oriented) design at a chosen operating point, supports
 Pyomo.DAE models with parallel Implicit Function Theorem (IFT)
 sensitivities, and adds an estimability-ranking method
 (:meth:`~pydex.core.designer.Designer.run_estimability`) based on the

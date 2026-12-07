@@ -5,6 +5,35 @@ All notable changes to this fork are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **`find_optimal_operating_point()` chooses `dw` only from starts that
+  converged to a feasible point.** It kept whichever start had the best
+  objective, without checking SLSQP's success flag or the constraints, so a
+  failed start that stopped outside the constraints could win on the objective
+  it reached by violating them. If no start qualifies, the best is kept with a
+  `RuntimeWarning` saying why.
+- **`save_state()`'s docstring described the whole designer** — sensitivities,
+  the design and `simulate` — none of which it saves. It now says it saves the
+  problem definition and the error model, and points to the tools that save
+  the rest.
+- **Stale solver claims removed.** The README and `installation.rst` still
+  said the operating-point search used PyNumero and `cyipopt`, removed in
+  0.8.0, and recommended `pip install pydex[ipopt]`. The `Designer` docstring's
+  worked example passed `solver=` to `find_optimal_operating_point()`, which
+  raises. The V-optimal examples said the search used IPOPT; it is SLSQP.
+
+### Changed
+
+- **V-optimal design is no longer described as a two-stage workflow.** A
+  V-optimal design needs only the operating point `dw`, which can be set
+  directly; finding it by process optimisation is optional. Docstrings, the
+  README, the documentation, the examples and the capability suite now say
+  so, and the examples' printed headings read "FINDING dw BY PROCESS
+  OPTIMISATION" and "V-OPTIMAL DESIGN AT dw".
+
 ## [0.10.0] - 2026-11-30
 
 ### Changed

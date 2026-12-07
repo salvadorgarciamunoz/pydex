@@ -73,7 +73,5 @@ The capability suite is run against IPOPT, so that remains the reference
 configuration.
 
 .. note::
-   ``cyipopt`` is optional. It accelerates the V-optimal
-   operating-point step (Stage 1) when present, and is required for the
-   PyNumero/cyipopt solve path; without it, Stage 1 falls back to scipy
-   SLSQP. Install with ``pip install pydex[ipopt]``.
+   The V-optimal operating-point search, ``find_optimal_operating_point()``,
+   uses scipy SLSQP and needs no solver of its own. ``cyipopt`` is not used.

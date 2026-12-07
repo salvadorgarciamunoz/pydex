@@ -326,12 +326,13 @@ move. Passing regularize_fim=True to design_experiment() keeps the solve on
 the native path, where IPOPT can make progress from an infeasible start;
 note the resulting criterion value then depends on <cite>_eps</cite>.</p>
 </section>
-<section id="v-optimal-prediction-oriented-two-stage">
-<h3>V-optimal (prediction-oriented, two-stage)<a class="headerlink" href="#v-optimal-prediction-oriented-two-stage" title="Link to this heading"></a></h3>
-<p>V-optimal design targets prediction accuracy at a specific operating
-condition <code class="docutils literal notranslate"><span class="pre">dw</span></code> rather than minimising global parameter uncertainty.
-It requires two stages.</p>
-<p><em>Stage 1 — Process optimisation (find dw):</em>
+<section id="v-optimal-prediction-oriented">
+<h3>V-optimal (prediction-oriented)<a class="headerlink" href="#v-optimal-prediction-oriented" title="Link to this heading"></a></h3>
+<p>V-optimal design targets prediction accuracy at specific operating
+conditions <code class="docutils literal notranslate"><span class="pre">dw</span></code> rather than minimising global parameter uncertainty.
+The design itself needs only <code class="docutils literal notranslate"><span class="pre">dw</span></code>, which can come from anywhere – a
+plant nominal point, a chosen set point, or an optimisation.</p>
+<p><em>Finding dw by process optimisation (optional):</em>
 Solve a user-defined constrained optimisation to find the operating
 condition that maximises (or minimises) a process objective subject
 to process constraints.  This is the condition at which the model
@@ -358,7 +359,7 @@ For <code class="docutils literal notranslate"><span class="pre">&quot;ineq&quot
 For <code class="docutils literal notranslate"><span class="pre">&quot;eq&quot;</span></code>: <code class="docutils literal notranslate"><span class="pre">fun(tic,</span> <span class="pre">tvc,</span> <span class="pre">mp)</span> <span class="pre">==</span> <span class="pre">0</span></code>.
 The constraint structure must be fixed; only values change with x.</p>
 </div></blockquote>
-<p>Example Stage 1 setup:</p>
+<p>Example process-optimisation setup:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">my_objective</span><span class="p">(</span><span class="n">tic</span><span class="p">,</span> <span class="n">tvc</span><span class="p">,</span> <span class="n">mp</span><span class="p">):</span>
     <span class="n">sol</span> <span class="o">=</span> <span class="n">_solve</span><span class="p">(</span><span class="n">tic</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">tic</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">tic</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">mp</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">T_FINAL</span><span class="p">]))</span>
     <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">sol</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>   <span class="c1"># maximise CB at end of batch</span>
@@ -381,14 +382,13 @@ The constraint structure must be fixed; only values change with x.</p>
 <span class="n">designer</span><span class="o">.</span><span class="n">dw_bounds_tvc</span>       <span class="o">=</span> <span class="p">[]</span>
 
 <span class="n">dw_tic</span><span class="p">,</span> <span class="n">dw_tvc</span> <span class="o">=</span> <span class="n">designer</span><span class="o">.</span><span class="n">find_optimal_operating_point</span><span class="p">(</span>
-    <span class="n">init_guess</span>     <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">60.0</span><span class="p">,</span> <span class="mf">70.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]]),</span>
-    <span class="n">solver</span>         <span class="o">=</span> <span class="s2">&quot;ipopt&quot;</span><span class="p">,</span>
-    <span class="n">solver_options</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;linear_solver&quot;</span><span class="p">:</span> <span class="s2">&quot;mumps&quot;</span><span class="p">},</span>
+    <span class="n">init_guess</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([[</span><span class="mf">60.0</span><span class="p">,</span> <span class="mf">70.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">]]),</span>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p><em>Stage 2 — V-optimal MBDoE (design experiments):</em>
-After Stage 1, set <code class="docutils literal notranslate"><span class="pre">dw_spt</span></code> — the time point(s) within the optimal
+<p><em>The V-optimal design:</em>
+With <code class="docutils literal notranslate"><span class="pre">dw_tic</span></code> set – by the optimisation above or directly – set
+<code class="docutils literal notranslate"><span class="pre">dw_spt</span></code>, the time point(s) within the optimal
 operating profile at which prediction accuracy is required — then call
 <code class="docutils literal notranslate"><span class="pre">design_v_optimal()</span></code>.  Note that <code class="docutils literal notranslate"><span class="pre">dw_spt</span></code> is a user specification
 (e.g. end of batch), not a degree of freedom; it is distinct from
@@ -1356,7 +1356,7 @@ qualifies, the best start is kept with a <code class="docutils literal notransla
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>init_guess</strong> (<em>array-like</em><em>, </em><em>shape</em><em> (</em><em>n_x</em><em>,</em><em>) or </em><em>(</em><em>r_w</em><em>, </em><em>n_x</em><em>)</em>) – Initial guess(es) for [tic | tvc].  If 2-D, each row is solved
 independently and all solutions are stored.</p></li>
-<li><p><strong>solver</strong> (<em>None</em>) – <p>Not selectable.  Stage 1 optimises <code class="docutils literal notranslate"><span class="pre">process_objective</span></code> and
+<li><p><strong>solver</strong> (<em>None</em>) – <p>Not selectable.  This search optimises <code class="docutils literal notranslate"><span class="pre">process_objective</span></code> and
 <code class="docutils literal notranslate"><span class="pre">process_constraints</span></code>, which are opaque Python callables
 rather than algebraic expressions, so Pyomo’s NL writer cannot
 serialise them for a shelled-out solver such as IPOPT.  The
@@ -2311,8 +2311,8 @@ with the rule that produced it.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.design_v_optimal">
 <span class="sig-name descname"><span class="pre">design_v_optimal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_exp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ipopt'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regularize_fim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recompute_W</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.design_v_optimal"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.design_v_optimal" title="Link to this definition"></a></dt>
-<dd><p>Stage 2 of V-optimal MBDoE: design experiments that minimise prediction
-variance at the optimal operating point <code class="docutils literal notranslate"><span class="pre">dw</span></code> found in Stage 1.</p>
+<dd><p>Design experiments that minimise prediction variance at the operating
+point <code class="docutils literal notranslate"><span class="pre">dw</span></code> – set directly, or found by find_optimal_operating_point().</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

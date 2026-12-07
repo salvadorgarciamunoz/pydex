@@ -301,7 +301,7 @@ def simulate(ti_controls, sampling_times, model_parameters):
 
 
 # =============================================================================
-# Process objective and constraints  (for V-optimal Stage 1)
+# Process objective and constraints  (for the V-optimal operating-point search)
 # =============================================================================
 def process_objective(tic, tvc, mp):
     sol = _solve(tic[0], tic[1], tic[2], mp, np.array([T_FINAL]))
@@ -819,7 +819,7 @@ def test_12_prior_experiments_case_b(d):
 
 
 def test_13_v_optimal(d):
-    section("13 — V-optimal workflow (Stage 1 + Stage 2)")
+    section("13 — V-optimal workflow (find dw by optimisation, then design)")
 
     d.process_objective   = process_objective
     d.process_constraints = process_constraints
@@ -827,7 +827,7 @@ def test_13_v_optimal(d):
     d.dw_bounds_tic       = [(45.0, 70.0), (50.0, 85.0), (0.5, 2.0)]
     d.dw_bounds_tvc       = []
 
-    # Stage 1: find optimal operating point (uses scipy SLSQP internally)
+    # find dw by process optimisation (scipy SLSQP)
     dw_tic, _ = d.find_optimal_operating_point(
         init_guess     = np.array([[55.0, 65.0, 1.0],
                                    [60.0, 75.0, 0.75]]),
@@ -837,13 +837,13 @@ def test_13_v_optimal(d):
 
     # Select the single best operating point so W is (n_spt_dw * n_mr, n_mp)
     # not doubled. Multiple starts may converge to the same point — using
-    # argmax ensures we always pass exactly one prediction target to Stage 2.
+    # argmax ensures we always pass exactly one prediction target to the V-optimal design.
     best_idx = int(np.argmax(d._dw_obj_vals))
     dw_tic   = dw_tic[[best_idx]]
     d.dw_tic = dw_tic
-    ok(f"Stage 1 dw: {dw_tic[0]}")
+    ok(f"operating point dw: {dw_tic[0]}")
 
-    # Stage 2: V-optimal design (uses native Pyomo expressions + IPOPT)
+    # the V-optimal design (native Pyomo expressions + IPOPT)
     d.dw_spt = np.array([T_FINAL])
     d.design_v_optimal(
         solver                  = "ipopt",
@@ -853,7 +853,7 @@ def test_13_v_optimal(d):
     )
     # W matrix should be (n_spt_dw * n_m_r, n_mp) = (1 * 4, 6) = (4, 6)
     # with a single best dw point. A doubled W (8, 6) indicates the
-    # deduplication bug — multiple dw points passed to Stage 2.
+    # deduplication bug — multiple dw points passed to the V-optimal design.
     assert d.W.shape == (4, 6), \
         f"W matrix should be (4, 6) with single dw point, got {d.W.shape}"
     ok(f"W matrix shape correct: {d.W.shape}")
@@ -5399,7 +5399,7 @@ def test_59_v_optimal_guards():
     )
     d.dw_tic = dw_tic[[int(np.argmax(d._dw_obj_vals))]]
     d.dw_spt = np.array([T_FINAL])
-    ok(f"Stage 1 dw: {d.dw_tic[0]}")
+    ok(f"operating point dw: {d.dw_tic[0]}")
 
     # ── 1. W at the default FD step, against an independent reference ────────
     # No base_step override, deliberately: the whole point is the default.

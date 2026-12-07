@@ -374,13 +374,14 @@ class Designer:
     note the resulting criterion value then depends on `_eps`.
 
 
-    V-optimal (prediction-oriented, two-stage)
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    V-optimal design targets prediction accuracy at a specific operating
-    condition ``dw`` rather than minimising global parameter uncertainty.
-    It requires two stages.
+    V-optimal (prediction-oriented)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    V-optimal design targets prediction accuracy at specific operating
+    conditions ``dw`` rather than minimising global parameter uncertainty.
+    The design itself needs only ``dw``, which can come from anywhere -- a
+    plant nominal point, a chosen set point, or an optimisation.
 
-    *Stage 1 — Process optimisation (find dw):*
+    *Finding dw by process optimisation (optional):*
     Solve a user-defined constrained optimisation to find the operating
     condition that maximises (or minimises) a process objective subject
     to process constraints.  This is the condition at which the model
@@ -407,7 +408,7 @@ class Designer:
         For ``"eq"``: ``fun(tic, tvc, mp) == 0``.
         The constraint structure must be fixed; only values change with x.
 
-    Example Stage 1 setup::
+    Example process-optimisation setup::
 
             def my_objective(tic, tvc, mp):
                 sol = _solve(tic[0], tic[1], tic[2], mp, np.array([T_FINAL]))
@@ -431,13 +432,12 @@ class Designer:
             designer.dw_bounds_tvc       = []
 
             dw_tic, dw_tvc = designer.find_optimal_operating_point(
-                init_guess     = np.array([[60.0, 70.0, 1.0]]),
-                solver         = "ipopt",
-                solver_options = {"linear_solver": "mumps"},
+                init_guess = np.array([[60.0, 70.0, 1.0]]),
             )
 
-    *Stage 2 — V-optimal MBDoE (design experiments):*
-    After Stage 1, set ``dw_spt`` — the time point(s) within the optimal
+    *The V-optimal design:*
+    With ``dw_tic`` set -- by the optimisation above or directly -- set
+    ``dw_spt``, the time point(s) within the optimal
     operating profile at which prediction accuracy is required — then call
     ``design_v_optimal()``.  Note that ``dw_spt`` is a user specification
     (e.g. end of batch), not a degree of freedom; it is distinct from
@@ -1281,9 +1281,10 @@ class Designer:
 
         """ V-optimal design: operating point and W matrix
         =====================================================
-        These attributes support the two-stage V-optimal MBDoE workflow.
+        These attributes support V-optimal design: the operating point dw it
+        targets, and the optional process optimisation that can find dw.
 
-        Stage 1 — Process optimisation (user sets before calling
+        Finding dw by process optimisation (optional; set before calling
         find_optimal_operating_point):
 
             process_objective   : callable(tic, tvc, mp) -> float
@@ -1311,7 +1312,7 @@ class Designer:
         Operating point (dw) — the condition(s) at which prediction accuracy
         is desired.  Can be set in two ways:
 
-          Option A — via find_optimal_operating_point() (Stage 1):
+          Option A — via find_optimal_operating_point() :
             The designer solves a process optimisation and stores the result
             in dw_tic / dw_tvc automatically.  Use this when dw is the
             economically optimal operating condition.
@@ -1341,7 +1342,7 @@ class Designer:
                 find_optimal_operating_point or direct assignment).
                 Guards against calling design_v_optimal with no dw.
 
-        Stage 2 — V-optimal MBDoE (user sets before calling design_v_optimal):
+        The V-optimal design (set before calling design_v_optimal):
 
             dw_spt : np.ndarray, shape (n_spt_dw,)
                 Time point(s) within the optimal operating profile at which
@@ -1359,7 +1360,7 @@ class Designer:
                 pass recompute_W=True to force recomputation (e.g. after
                 updating model_parameters in a sequential design loop).
         """
-        # user-defined process optimization (Stage 1)
+        # optional process optimisation, one way to find dw
         self.process_objective = None       # callable(tic, tvc, mp) -> scalar
         self.process_constraints = None     # callable(tic, tvc, mp) -> list of
                                             #   {"type": "eq"/"ineq", "fun": f(tic,tvc,mp)}
@@ -1514,7 +1515,7 @@ class Designer:
 
         Examples
         --------
-        # Single operating point (direct assignment, no Stage 1 needed):
+        # Single operating point, assigned directly (no optimisation needed):
         designer.dw_tic = np.array([[45.72, 80.07, 2.0]])
 
         # Multiple points of interest:
@@ -4207,7 +4208,7 @@ class Designer:
             independently and all solutions are stored.
 
         solver : None
-            Not selectable.  Stage 1 optimises ``process_objective`` and
+            Not selectable.  This search optimises ``process_objective`` and
             ``process_constraints``, which are opaque Python callables
             rather than algebraic expressions, so Pyomo's NL writer cannot
             serialise them for a shelled-out solver such as IPOPT.  The
@@ -4242,7 +4243,7 @@ class Designer:
         if solver is not None:
             raise SyntaxError(
                 "find_optimal_operating_point() does not take a solver. "
-                "Stage 1 optimises process_objective and "
+                "It optimises process_objective and "
                 "process_constraints, which are opaque Python callables, "
                 "so it is solved by "
                 "scipy.optimize.minimize(method='SLSQP'); Pyomo's NL "
@@ -7606,9 +7607,9 @@ class Designer:
 
     def _eval_W_matrix(self):
         """
-        Compute the W matrix: scaled model sensitivities at the optimal
-        operating point dw.  This is the bridge between Stage 1 (process
-        optimisation) and Stage 2 (V-optimal MBDoE).
+        Compute the W matrix: scaled model sensitivities at the operating
+        point dw -- the prediction targets whose variance the V-optimal
+        design minimises, however dw was chosen.
 
         W encodes the prediction directions at dw that the experimental
         design must target.  The V-optimality criterion
@@ -8157,8 +8158,8 @@ class Designer:
     def design_v_optimal(self, n_exp=None, solver="ipopt", solver_options=None,
                           e0=None, regularize_fim=False, recompute_W=False, **kwargs):
         """
-        Stage 2 of V-optimal MBDoE: design experiments that minimise prediction
-        variance at the optimal operating point ``dw`` found in Stage 1.
+        Design experiments that minimise prediction variance at the operating
+        point ``dw`` -- set directly, or found by find_optimal_operating_point().
 
         Parameters
         ----------

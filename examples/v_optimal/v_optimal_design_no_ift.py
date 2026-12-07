@@ -5,16 +5,17 @@ Example of V-optimal Model-Based Design of Experiments (MBDoE) using pydex.
 
 Overview
 --------
-This example demonstrates a two-stage workflow for designing experiments that
-are specifically optimised for prediction accuracy at a target operating
-condition, rather than globally minimising parameter uncertainty.
+This example designs experiments specifically for prediction accuracy at a
+target operating condition dw, rather than for parameter precision. The
+V-optimal design needs only dw; here dw is found by process optimisation,
+though a plant nominal point would serve equally well.
 
-    Stage 1 — Process optimisation:
+    Finding dw by process optimisation:
         Find the operating point dw = (T0, Tjacket, catalyst_load) that
-        maximises product yield subject to quality and safety constraints.
-        This is solved as a nonlinear programme via IPOPT.
+        maximises product yield subject to quality and safety constraints,
+        solved by scipy SLSQP from several starting points.
 
-    Stage 2 — V-optimal MBDoE:
+    The V-optimal design:
         Design experiments that minimise model prediction variance at dw,
         using the V-optimality criterion:
 
@@ -101,8 +102,8 @@ Dependencies
 
 Solver
 ------
-    Stage 1, find_optimal_operating_point(), uses scipy SLSQP: the process
-    objective and constraints are ordinary Python functions. Stage 2 uses IPOPT
+    The operating-point search, find_optimal_operating_point(), uses scipy SLSQP: the process
+    objective and constraints are ordinary Python functions. The designs use IPOPT
     via Pyomo, with "ma57" (HSL) as its default linear solver; if HSL is not
     available, change LINEAR_SOLVER = "mumps" near the top of this file.
 
@@ -356,12 +357,12 @@ def simulate(ti_controls, sampling_times, model_parameters):
 
 
 # =============================================================================
-# Stage 1: process objective and constraints
+# process objective and constraints, for the operating-point search
 # =============================================================================
 
 def process_objective(tic, tvc, mp):
     """
-    Process optimisation objective for Stage 1.
+    Process objective for the operating-point search.
 
     Maximises CB at the end of the batch (t = T_FINAL).  Since CA0 is
     fixed, maximising CB is equivalent to maximising the yield of B.
@@ -388,7 +389,7 @@ def process_objective(tic, tvc, mp):
 
 def process_constraints(tic, tvc, mp):
     """
-    Process optimisation constraints for Stage 1.
+    Process constraints for the operating-point search.
 
     Returns a list of constraint dictionaries in pydex / scipy format.
     Each dict has keys "type" ("ineq" or "eq") and "fun" (callable).
@@ -572,7 +573,7 @@ def plot_constraint_landscape(dw_tic, mp=THETA_GUESS):
         Tjacket_vals = Tjacket_fixed
     n_cols = len(Tjacket_vals)
 
-    # ── global optimum coordinates (T0, catalyst_load) from Stage 1 ──────────
+    # ── global optimum coordinates (T0, catalyst_load) from the search ──────────
     # The star is placed only in the column whose Tjacket is closest to dw_Tjacket.
     # No per-column optimisation is performed — there is one unique optimum.
     dw_T0      = float(dw_unique[0, 0])
@@ -789,7 +790,7 @@ def plot_design_comparison(efforts_dict, tic_candidates, dw_tic,
         candidate. Bubble colour encodes catalyst load.
         All candidate experiments (selected and unselected) are shown as
         faint background markers to give context.
-        The gold star marks the optimal operating point dw from Stage 1.
+        The gold star marks the operating point dw found by the optimisation.
 
     Right — Concentration trajectories:
         Model trajectories (CB solid, CI dashed, CD dotted) are plotted for
@@ -1028,7 +1029,7 @@ if __name__ == "__main__":
     print(f"  Sampling time candidates per experiment: {len(spt_grid)}")
     print(f"  Model parameters: {len(THETA_GUESS)}")
 
-    # ── 2. Stage 1: process optimisation — find dw ────────────────────────────
+    # ── 2. Finding dw by process optimisation ────────────────────────────
     # Solve the constrained process optimisation to find the operating
     # condition dw = (T0, Tjacket, catalyst_load) that maximises CB
     # subject to the quality and physical constraints.
@@ -1037,7 +1038,7 @@ if __name__ == "__main__":
     # The problem is well-conditioned here and all starts converge to the
     # same solution, but this is good practice for general use.
     print("\n" + "=" * 60)
-    print("STAGE 1: Process optimisation — finding optimal dw")
+    print("FINDING dw BY PROCESS OPTIMISATION")
     print("=" * 60)
 
     designer.process_objective   = process_objective
@@ -1056,9 +1057,9 @@ if __name__ == "__main__":
         [60.0, 75.0, 0.75],   # start 3: higher T, lower cat
     ])
 
-    # Stage 1 always uses scipy SLSQP: the process objective and constraints
+    # The operating-point search always uses scipy SLSQP: its objective and constraints
     # are ordinary Python functions, which IPOPT through Pyomo cannot take.
-    # It therefore accepts no solver= argument; IPOPT is used in Stage 2.
+    # It therefore accepts no solver= argument; the designs choose their own.
     dw_tic, dw_tvc = designer.find_optimal_operating_point(
         init_guess     = init_guesses,
         n_starts       = 2,
@@ -1104,7 +1105,7 @@ if __name__ == "__main__":
     )
     plt.show()
 
-    # ── 3. Stage 2: V-optimal design ──────────────────────────────────────────
+    # ── 3. The V-optimal design ──────────────────────────────────────────
     # Design experiments that minimise prediction variance at dw.
     # dw_spt specifies the time point(s) at which prediction accuracy matters.
     # Here we care about predictions at the end of the batch (t = T_FINAL).
@@ -1113,7 +1114,7 @@ if __name__ == "__main__":
     # dw_tic / dw_tvc / dw_spt. The FIM is built from the candidate grid as
     # usual. The criterion J_V = trace(W * FIM^{-1} * W^T) is minimised.
     print("\n" + "=" * 60)
-    print("STAGE 2: V-optimal experimental design")
+    print("V-OPTIMAL DESIGN AT dw")
     print("=" * 60)
 
     designer.dw_spt = np.array([T_FINAL])   # care about predictions at t=1 hr

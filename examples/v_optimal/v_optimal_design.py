@@ -5,16 +5,17 @@ Example of V-optimal Model-Based Design of Experiments (MBDoE) using pydex.
 
 Overview
 --------
-This example demonstrates a two-stage workflow for designing experiments that
-are specifically optimised for prediction accuracy at a target operating
-condition, rather than globally minimising parameter uncertainty.
+This example designs experiments specifically for prediction accuracy at a
+target operating condition dw, rather than for parameter precision. The
+V-optimal design needs only dw; here dw is found by process optimisation,
+though a plant nominal point would serve equally well.
 
-    Stage 1 — Process optimisation:
+    Finding dw by process optimisation:
         Find the operating point dw = (T0, Tjacket, catalyst_load) that
-        maximises product yield subject to quality and safety constraints.
-        This is solved as a nonlinear programme via IPOPT.
+        maximises product yield subject to quality and safety constraints,
+        solved by scipy SLSQP from several starting points.
 
-    Stage 2 — V-optimal MBDoE:
+    The V-optimal design:
         Design experiments that minimise model prediction variance at dw,
         using the V-optimality criterion:
 
@@ -116,13 +117,13 @@ This script intentionally uses two solvers for different purposes:
       computations: pydex responses, IFT Jacobians, FIM, and criterion.
       Exact symbolic derivatives, fully consistent with the collocation model.
 
-  _solve (scipy Radau)  — used for fast non-DoE evaluations: Stage 1 process
-      optimisation (SLSQP calls _solve ~500 times per start), constraint
+  _solve (scipy Radau)  — used for fast non-DoE evaluations: the operating-point
+      search (SLSQP calls _solve ~500 times per start), constraint
       landscape visualisation (~3600 grid evaluations), and trajectory plots.
       Pyomo would be ~100x slower for these many cheap evaluations.
 
 The DoE results (support candidates, J_V, effort allocation) depend only on
-the Pyomo path. The scipy path only affects Stage 1 operating point finding
+the Pyomo path. The scipy path only affects the operating-point search
 and plotting — never the sensitivity analysis or criterion optimisation.
 
 Parallel computation
@@ -149,22 +150,19 @@ Dependencies
 
 Solver
 ------
-    Stage 1, find_optimal_operating_point(), uses scipy SLSQP: the process
+    The operating-point search, find_optimal_operating_point(), uses scipy SLSQP: the process
     objective and constraints are ordinary Python functions. IPOPT solves the
     model for the sensitivities, with "ma57" (HSL) as its linear solver; if HSL
     is not available, change LINEAR_SOLVER = "mumps" near the top of this file.
-    Stage 2 uses Bonmin, because the 10% minimum effort (SPT_MIN_EFFORT) makes
+    The designs use Bonmin, because the 10% minimum effort (SPT_MIN_EFFORT) makes
     the design problem mixed-integer; set SPT_MIN_EFFORT = 0.0 to solve it
     continuously with IPOPT instead.
 
-Typical runtimes (Mac M-series, n_jobs=-1)
-------------------------------------------
-    Stage 1 (process optimisation):    ~30s
-    Sensitivity computation (parallel): ~28s
-    Stage 2 V-optimal IPOPT:           ~270s
-    Stage 2 A-optimal IPOPT:           ~250s
-    Stage 2 D-optimal IPOPT:             ~1s
-    Total:                             ~10 min
+Typical runtimes (measured 2026-11-30)
+--------------------------------------
+    Operating-point search (6 SLSQP starts):   a few seconds
+    Sensitivity computation (parallel IFT):    ~13 CPU s on a 16-core workstation
+    Each design solve (Bonmin):                ~4 s
 
 Usage
 -----
@@ -228,7 +226,7 @@ SIGMA_RESPONSES = 0.01   # std dev ~1% of CA0 for all four species
 CI_MAX = 0.05   # maximum allowable impurity concentration
 CD_MAX = 0.05   # maximum allowable decomposition product concentration
 
-# Sampling time mode for Stage 2 V-optimal design.
+# Sampling time mode for the V-optimal design.
 # The Pyomo IFT path may distribute effort uniformly across all sampling
 # time candidates when the system is genuinely indifferent to when samples
 # are taken (i.e. IFT sensitivities are nearly equal at all times).
@@ -392,7 +390,7 @@ def _odes(t, y, Tjacket_K, cat, k_ref, Ea, k_ref_imp, Ea_imp, k_ref_dec, Ea_dec)
 
 def _solve(T0, Tjacket, catalyst_load, mp, t_eval):
     """
-    Fast scipy ODE solver for non-DoE uses: Stage 1 process optimisation,
+    Fast scipy ODE solver for non-DoE uses: the operating-point search,
     constraint landscape visualisation, and trajectory plotting.
 
     This function is intentionally kept separate from build_pyomo_model.
@@ -402,7 +400,7 @@ def _solve(T0, Tjacket, catalyst_load, mp, t_eval):
     and computed sensitivities.
 
     _solve is used wherever fast approximate evaluations are sufficient:
-      - process_objective / process_constraints (Stage 1 SLSQP — called
+      - process_objective / process_constraints (the operating-point search, SLSQP — called
         hundreds of times per start; Pyomo would be ~100x slower)
       - plot_constraint_landscape (60×60 grid, ~3600 evaluations)
       - plot_case / plot_design_comparison (trajectory visualisation)
@@ -693,12 +691,12 @@ def simulate(ti_controls, sampling_times, model_parameters):
 
 
 # =============================================================================
-# Stage 1: process objective and constraints
+# process objective and constraints, for the operating-point search
 # =============================================================================
 
 def process_objective(tic, tvc, mp):
     """
-    Process optimisation objective for Stage 1.
+    Process objective for the operating-point search.
 
     Maximises CB at the end of the batch (t = T_FINAL).  Since CA0 is
     fixed, maximising CB is equivalent to maximising the yield of B.
@@ -725,7 +723,7 @@ def process_objective(tic, tvc, mp):
 
 def process_constraints(tic, tvc, mp):
     """
-    Process optimisation constraints for Stage 1.
+    Process constraints for the operating-point search.
 
     Returns a list of constraint dictionaries in pydex / scipy format.
     Each dict has keys "type" ("ineq" or "eq") and "fun" (callable).
@@ -910,7 +908,7 @@ def plot_constraint_landscape(dw_tic, mp=THETA_GUESS):
         Tjacket_vals = Tjacket_fixed
     n_cols = len(Tjacket_vals)
 
-    # ── global optimum coordinates (T0, catalyst_load) from Stage 1 ──────────
+    # ── global optimum coordinates (T0, catalyst_load) from the search ──────────
     # The star is placed only in the column whose Tjacket is closest to dw_Tjacket.
     # No per-column optimisation is performed — there is one unique optimum.
     dw_T0      = float(dw_unique[0, 0])
@@ -1127,7 +1125,7 @@ def plot_design_comparison(efforts_dict, tic_candidates, dw_tic,
         candidate. Bubble colour encodes catalyst load.
         All candidate experiments (selected and unselected) are shown as
         faint background markers to give context.
-        The gold star marks the optimal operating point dw from Stage 1.
+        The gold star marks the operating point dw found by the optimisation.
 
     Right — Concentration trajectories:
         Model trajectories (CB solid, CI dashed, CD dotted) are plotted for
@@ -1387,7 +1385,7 @@ if __name__ == "__main__":
     print(f"  Sampling time candidates per experiment: {len(spt_grid)}")
     print(f"  Model parameters: {len(THETA_GUESS)}")
 
-    # ── 2. Stage 1: process optimisation — find dw ────────────────────────────
+    # ── 2. Finding dw by process optimisation ────────────────────────────
     # Solve the constrained process optimisation to find the operating
     # condition dw = (T0, Tjacket, catalyst_load) that maximises CB
     # subject to the quality and physical constraints.
@@ -1396,7 +1394,7 @@ if __name__ == "__main__":
     # The problem is well-conditioned here and all starts converge to the
     # same solution, but this is good practice for general use.
     print("\n" + "=" * 60)
-    print("STAGE 1: Process optimisation — finding optimal dw")
+    print("FINDING dw BY PROCESS OPTIMISATION")
     print("=" * 60)
 
     designer.process_objective   = process_objective
@@ -1415,9 +1413,9 @@ if __name__ == "__main__":
         [60.0, 75.0, 0.75],   # start 3: higher T, lower cat
     ])
 
-    # Stage 1 always uses scipy SLSQP: the process objective and constraints
+    # The operating-point search always uses scipy SLSQP: its objective and constraints
     # are ordinary Python functions, which IPOPT through Pyomo cannot take.
-    # It therefore accepts no solver= argument; IPOPT is used in Stage 2.
+    # It therefore accepts no solver= argument; the designs choose their own.
     dw_tic, dw_tvc = designer.find_optimal_operating_point(
         init_guess     = init_guesses,
         n_starts       = 2,
@@ -1440,7 +1438,7 @@ if __name__ == "__main__":
 
     # Select the single best operating point (highest objective value).
     # Multi-start may find multiple local optima — we pass only the best
-    # to Stage 2 so the W matrix encodes a single prediction target,
+    # to the V-optimal design so the W matrix encodes a single prediction target,
     # which gives a cleaner, more interpretable V-optimal design.
     best_idx = np.argmax(designer._dw_obj_vals)
     dw_tic   = dw_tic[[best_idx]]
@@ -1461,7 +1459,7 @@ if __name__ == "__main__":
     )
     plt.show()
 
-    # ── 3. Stage 2: V-optimal design ──────────────────────────────────────────
+    # ── 3. The V-optimal design ──────────────────────────────────────────
     # Design experiments that minimise prediction variance at dw.
     # dw_spt specifies the time point(s) at which prediction accuracy matters.
     # Here we care about predictions at the end of the batch (t = T_FINAL).
@@ -1470,7 +1468,7 @@ if __name__ == "__main__":
     # dw_tic / dw_tvc / dw_spt. The FIM is built from the candidate grid as
     # usual. The criterion J_V = trace(W * FIM^{-1} * W^T) is minimised.
     print("\n" + "=" * 60)
-    print("STAGE 2: V-optimal experimental design")
+    print("V-OPTIMAL DESIGN AT dw")
     print("=" * 60)
 
     designer.dw_spt = np.array([T_FINAL])   # care about predictions at t=1 hr

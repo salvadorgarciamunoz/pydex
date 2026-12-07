@@ -582,9 +582,9 @@ response the way a mis-ordered `error_cov` can. Needs ipopt; nothing is written 
 V-optimal design on a three-reaction batch reactor, following Shahmohammadi &
 McAuley (2019). The V-optimal design needs only the operating point `dw`, which
 can come from anywhere; these examples obtain it by process optimisation.
-Stage 1 finds the operating point that maximises yield subject to quality and
-safety constraints; Stage 2, the V-optimal design itself, designs the
-experiment and compares it against A- and D-optimal designs to quantify the
+The optimisation finds the operating point that maximises yield subject to
+quality and safety constraints; the V-optimal design then chooses the
+experiments and compares them against A- and D-optimal designs to quantify the
 prediction-accuracy benefit **at that operating point**. A plant nominal point
 would serve as `dw` equally well.
 
@@ -607,7 +607,7 @@ Guarded by capability-suite sections 59 (the criterion value, the W matrix
 against an independent reference, and the V-beats-A-and-D claim) and 60 (the
 FD and Pyomo IFT FIM paths agreeing).
 
-Both scripts select the best operating point from Stage 1 and give the same
+Both scripts select the best operating point found by the optimisation and give the same
 comparison: V 0.000998, A 0.001424 (1.43x), D 0.00158 (1.58x).
 `v_optimal_design.py` also holds a 10% minimum effort per selected run, which
 makes its designs mixed-integer; it solves them with Bonmin.

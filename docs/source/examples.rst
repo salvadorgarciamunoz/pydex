@@ -552,10 +552,10 @@ V-optimal MBDoE
 
 ``examples/v_optimal/`` — V-optimal design on the three-reaction batch
 reactor. The V-optimal design needs only the operating point ``dw``, which can
-come from anywhere; these examples obtain it by process optimisation. Stage 1
+come from anywhere; these examples obtain it by process optimisation, which
 finds the operating point that maximises yield subject to quality and safety
-constraints; Stage 2, the V-optimal design itself, designs the experiment and
-compares it against A- and D-optimal designs to quantify the
+constraints. The V-optimal design then chooses the experiments, and the
+scripts compare them against A- and D-optimal designs to quantify the
 prediction-accuracy benefit at that operating point. A plant nominal point
 would serve as ``dw`` equally well.
 
