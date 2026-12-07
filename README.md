@@ -115,7 +115,8 @@ full result, so the usual idiom is:
 ```python
 result = designer.design_experiment("D-optimal", solver="ipopt")
 
-result["criterion_value"]     # the objective, as reported
+result["criterion_value"]     # the criterion, in its natural form
+result["criterion_sense"]     # "maximise" or "minimise": which way is better
 result["optimal_efforts"]     # the design itself, (n_c, n_spt)
 
 designer.get_optimal_candidates_table()   # a tidy DataFrame to hand to a lab

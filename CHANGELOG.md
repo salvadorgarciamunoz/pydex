@@ -33,6 +33,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Criterion values are reported in their natural form — a breaking change.**
+  The reported value was the negated optimiser objective. That reads
+  naturally for a maximised criterion (D: log det FIM) but not for a
+  minimised one: A, V, I, ag, ai, eg and ei reported NEGATIVE variances
+  (capability-suite section 13 printed `V-optimal J_V: -0.0010`), while dg, di
+  and vdi reported the opposite of their natural value. Now
+  `oed_result["criterion_value"]` and `compute_criterion_value()` give each
+  criterion's natural quantity — log det FIM for D and Ds, the smallest
+  eigenvalue for E (higher is better); trace(FIM⁻¹) for A, the prediction
+  variance for V and I, and the prediction-variance criteria in their own
+  terms (lower is better). A new `oed_result["criterion_sense"]` says which.
+  Values for D, Ds, E and B are unchanged. Every naturally minimised criterion
+  changes sign. A, V, I, ag, ai, eg and ei become positive. dg, di and vdi
+  are built on log-determinants of prediction variance (dg on the plain
+  determinant when its blocks are well-conditioned), so their natural values
+  are negative whenever the variances are small; lower is better.
+  **`compute_criterion_value()` changes sign for D, Ds and E**, which it used to
+  return in minimised form (−log det FIM): the same design no longer scores
+  +16.78 in the report and −16.78 from `compute_criterion_value()`. Results
+  saved before this change are converted when loaded. The optimiser, every
+  design, and the CVaR solvers are unaffected.
 - **Looking at a design no longer changes it.** `get_optimal_candidates()`
   trimmed efforts below its tolerance to zero and renormalised the rest in
   place, on `designer.efforts`, and every report, effort plot, the design

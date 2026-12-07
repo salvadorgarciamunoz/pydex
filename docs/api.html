@@ -1553,8 +1553,12 @@ method – the same forms design_experiment() accepts, e.g.
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The criterion value. Note criteria are MINIMISED, so lower is
-better and <code class="docutils literal notranslate"><span class="pre">+inf</span></code> marks an unusable information matrix.</p>
+<dd class="field-even"><p>The criterion in its natural form, as design_experiment()
+reports it: log det FIM for D-optimality and the smallest
+eigenvalue for E-optimality (higher is better), trace(FIM^-1) for
+A-optimality and the prediction variance for V- and I-optimality
+(lower is better). An unusable information matrix gives the worst
+value: <code class="docutils literal notranslate"><span class="pre">-inf</span></code> where higher is better, <code class="docutils literal notranslate"><span class="pre">+inf</span></code> where lower is.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></p>

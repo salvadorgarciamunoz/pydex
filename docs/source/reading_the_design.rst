@@ -15,7 +15,8 @@ The short version
 
    result = designer.design_experiment("D-optimal", solver="ipopt")
 
-   result["criterion_value"]     # the objective, as reported
+   result["criterion_value"]     # the criterion, in its natural form
+   result["criterion_sense"]     # "maximise" or "minimise": which way is better
    result["optimal_efforts"]     # the design itself, (n_c, n_spt)
 
    designer.get_optimal_candidates_table()   # a tidy DataFrame to hand to a lab
@@ -92,7 +93,7 @@ The dictionary returned by ``design_experiment()`` is also kept on
 :attr:`~pydex.core.designer.Designer.oed_result`, and is what
 :meth:`~pydex.core.designer.Designer.load_oed_result` reads back. Its keys:
 
-``optimal_efforts``, ``criterion_value``, ``optimality_criterion``,
+``optimal_efforts``, ``criterion_value``, ``criterion_sense``, ``optimality_criterion``,
 ``solver``, ``ti_controls_candidates``, ``tv_controls_candidates``,
 ``sampling_times_candidates``, ``model_parameters``, ``prior_fim``,
 ``prior_fim_mp``, ``prior_n_exp``, ``pseudo_bayesian``,

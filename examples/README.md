@@ -528,11 +528,11 @@ values, via SLSQP). Type 0 comes out at or above type 1, as Jensen requires:
 Two things it demonstrates rather than describes, both of which cost real time
 to discover:
 
-- **Criterion values are not comparable between criteria.**
-  `_criterion_value` is the negated Pyomo objective for every criterion, so D
-  reports `16.78`, A reports `-0.000515` for a sum of variances that cannot be
-  negative, and E reports `2651.05`. Compare designs, or score every design
-  through one common criterion.
+- **Criterion values are not comparable between criteria.** Each is reported
+  in its natural form: D as log det(FIM), `16.78`, higher is better; A as
+  trace(FIM⁻¹), `0.000515`, lower is better; E as the smallest eigenvalue,
+  `2651.05`, higher is better. Compare designs, or score every design through
+  one common criterion.
 - **`pseudo_bayesian_type` is a `design_experiment()` keyword.** Setting
   `designer._pseudo_bayesian_type` on the instance is silently overwritten and
   the run reports the wrong type with no error. Omitting the keyword entirely

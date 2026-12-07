@@ -1271,6 +1271,7 @@ class Designer:
 
         # store current criterion value
         self._criterion_value = None
+        self._criterion_objective = None
 
         """ user saving options """
         self._save_sensitivities = False
@@ -2732,7 +2733,7 @@ class Designer:
         if self._verbose >= 1:
             self.print_optimal_candidates(tol=tol)
         iter_1_efforts = np.copy(self.efforts) / np.sum(self.efforts)
-        mean_ub = self._criterion_value
+        mean_ub = self._criterion_objective
         iter_1_phi = _phi_values()
         self._cvar_phi = iter_1_phi          # store for plot methods
         if self._verbose >= 1:
@@ -2743,7 +2744,7 @@ class Designer:
         self.design_experiment(criterion, beta=self.beta,
                                fix_effort=iter_1_efforts,
                                save_sensitivities=False, **_common_kwargs())
-        cvar_lb = self._criterion_value
+        cvar_lb = self._criterion_objective
         if self._verbose >= 2:
             print(f"Time elapsed: {self._sensitivity_analysis_time:.2f} seconds.")
 
@@ -2778,7 +2779,7 @@ class Designer:
         iter_2_efforts = np.copy(self.efforts) / np.sum(self.efforts)
         iter_2_phi = _phi_values()
         iter2_V    = float(np.percentile(iter_2_phi, (1 - beta) * 100))
-        cvar_ub    = self._criterion_value
+        cvar_ub    = self._criterion_objective
         if self._verbose >= 1:
             self.print_optimal_candidates(tol=tol)
             print("")
@@ -2788,7 +2789,7 @@ class Designer:
                                fix_effort=iter_2_efforts,
                                save_sensitivities=False, **_common_kwargs())
         self.beta = beta
-        mean_lb = self._criterion_value
+        mean_lb = self._criterion_objective
         if self._verbose >= 2:
             print(f"Time elapsed: {self._sensitivity_analysis_time:.2f} seconds.")
 
@@ -2829,7 +2830,7 @@ class Designer:
             self._cvar_V   = float(np.percentile(iter_phi, (1 - beta) * 100))
             self.cvar_optimal_candidates.append(self.optimal_candidates)
             self.cvar_solution_times.append([self._sensitivity_analysis_time, self._optimization_time])
-            self._biobjective_values[i + 2, :] = np.array([mean, self._criterion_value])
+            self._biobjective_values[i + 2, :] = np.array([mean, self._criterion_objective])
 
             if plot:
                 add_fig(
@@ -2838,7 +2839,7 @@ class Designer:
                 )
             if self._verbose >= 1:
                 self.print_optimal_candidates(tol=tol)
-                print(f"CVaR: {self._criterion_value}")
+                print(f"CVaR: {self._criterion_objective}")
                 print(f"MEAN: {iter_phi.mean():.6f}")
                 print(f"[Iteration {i + 3}/{reso} Completed]".center(100, "="))
                 print(f"")
@@ -4497,7 +4498,7 @@ class Designer:
         if self._verbose >= 1:
             self.print_optimal_candidates(tol=tol, write=False)
         iter_1_efforts = np.copy(self.efforts)
-        mean_ub = self._criterion_value
+        mean_ub = self._criterion_objective
         iter_1_phi = _phi_values()
         self._cvar_phi = iter_1_phi
         self._cvar_V   = float(np.percentile(iter_1_phi, (1 - beta) * 100))
@@ -4505,7 +4506,7 @@ class Designer:
         self.design_experiment(criterion, beta=beta,
                                fix_effort=iter_1_efforts / np.sum(iter_1_efforts),
                                save_sensitivities=False, **_common_kwargs())
-        cvar_lb = self._criterion_value
+        cvar_lb = self._criterion_objective
 
         self.cvar_optimal_candidates.append(self.optimal_candidates)
         self.cvar_solution_times.append([self._sensitivity_analysis_time, self._optimization_time])
@@ -4531,13 +4532,13 @@ class Designer:
         iter_2_efforts = np.copy(self.efforts)
         iter_2_phi = _phi_values()
         iter2_V    = float(np.percentile(iter_2_phi, (1 - beta) * 100))
-        cvar_ub    = self._criterion_value
+        cvar_ub    = self._criterion_objective
         if self._verbose >= 1:
             self.print_optimal_candidates(tol=tol, write=False)
         self.design_experiment(criterion, beta=0.00,
                                fix_effort=iter_2_efforts / np.sum(iter_2_efforts),
                                save_sensitivities=False, **_common_kwargs())
-        mean_lb = self._criterion_value
+        mean_lb = self._criterion_objective
 
         self.cvar_optimal_candidates.append(self.optimal_candidates)
         self.cvar_solution_times.append([self._sensitivity_analysis_time, self._optimization_time])
@@ -4574,7 +4575,7 @@ class Designer:
             self._cvar_V   = float(np.percentile(iter_phi, (1 - beta) * 100))
             self.cvar_optimal_candidates.append(self.optimal_candidates)
             self.cvar_solution_times.append([self._sensitivity_analysis_time, self._optimization_time])
-            self._biobjective_values[i + 2, :] = np.array([self._criterion_value, cvar_min])
+            self._biobjective_values[i + 2, :] = np.array([self._criterion_objective, cvar_min])
             if plot:
                 add_fig(
                     self.plot_criterion_cdf(write=False, iteration=i+3),
@@ -4582,7 +4583,7 @@ class Designer:
                 )
             if self._verbose >= 1:
                 self.print_optimal_candidates(tol=tol, write=False)
-                print(f"Mean: {self._criterion_value:.6f}  CVaR constraint: {cvar_min:.6f}")
+                print(f"Mean: {self._criterion_objective:.6f}  CVaR constraint: {cvar_min:.6f}")
                 print(f"[Iteration {i + 3}/{reso} Completed]".center(100, "="))
 
         if plot:
@@ -5021,7 +5022,14 @@ class Designer:
             print("".center(100, "#"))
 
         """ storing and writing result """
-        self._criterion_value = opt_fun
+        # opt_fun is the optimiser's objective, negated, and the CVaR solvers
+        # compare those raw values; keep it. The REPORTED value is the
+        # criterion in its natural form: for a criterion that is naturally
+        # minimised (A, V, I, the prediction-variance family) the negated
+        # objective is a negative variance, so it is flipped back.
+        self._criterion_objective = opt_fun
+        sense = self._criterion_sense(criterion)
+        self._criterion_value = -opt_fun if sense == "minimise" else opt_fun
         self.oed_result = {
             "solution_time": finish - start,
             "optimization_time": self._optimization_time,
@@ -5033,6 +5041,7 @@ class Designer:
             "sampling_times_candidates": self.sampling_times_candidates,
             "optimal_efforts": self.efforts,
             "criterion_value": self._criterion_value,
+            "criterion_sense": sense,
             "solver": self._solver,
             "pseudo_bayesian": self._pseudo_bayesian,
             "pseudo_bayesian_type": self._pseudo_bayesian_type,
@@ -5099,7 +5108,7 @@ class Designer:
                 label=f"VaR {self.beta}",
             )
             axes.axvline(
-                x=getattr(self, "_criterion_value", float("nan")),
+                x=getattr(self, "_criterion_objective", float("nan")),
                 ymin=0,
                 ymax=1,
                 c="tab:green",
@@ -5155,7 +5164,7 @@ class Designer:
                         "edgecolor": "k",
                     },
                 )
-                cvar = getattr(self, "_criterion_value", float("nan"))
+                cvar = getattr(self, "_criterion_objective", float("nan"))
                 axes.annotate(
                     "CVaR",
                     xy=(cvar, 0.50),
@@ -5219,7 +5228,7 @@ class Designer:
             V_val = getattr(self, '_cvar_V',   float('nan'))
             axes.hist(x, bins=n_bins)
             axes.axvline(V_val, 0, 1, c="tab:red",   label=f"VaR {self.beta}")
-            axes.axvline(self._criterion_value, 0, 1, c="tab:green", label=f"CVaR {self.beta}")
+            axes.axvline(self._criterion_objective, 0, 1, c="tab:green", label=f"CVaR {self.beta}")
             axes.set_xlabel(f"{self._current_criterion}")
             axes.set_ylabel("Frequency")
             axes.legend()
@@ -5237,6 +5246,30 @@ class Designer:
 
         return fig
 
+    # Criteria whose natural quantity is MINIMISED: a trace or a prediction
+    # variance. Every other criterion -- D, Ds, E, B, U, CVaR-D -- is naturally
+    # maximised (a log determinant, an eigenvalue, a coverage). The criterion
+    # methods all return the minimised form; this set says how to undo that.
+    _MINIMISED_CRITERIA = frozenset({
+        "a_opt_criterion", "v_opt_criterion", "i_opt_criterion",
+        "dg_opt_criterion", "di_opt_criterion", "ag_opt_criterion",
+        "ai_opt_criterion", "eg_opt_criterion", "ei_opt_criterion",
+        "vdi_criterion",
+    })
+
+    def _criterion_sense(self, criterion):
+        """"minimise" or "maximise": the direction of the criterion's natural
+        quantity. Accepts a criterion method or its name."""
+        name = criterion if isinstance(criterion, str) else criterion.__name__
+        return "minimise" if name in self._MINIMISED_CRITERIA else "maximise"
+
+    def _criterion_value_label(self):
+        """The reported criterion value, with which direction is better."""
+        sense = (getattr(self, "oed_result", None) or {}).get("criterion_sense")
+        hint = {"minimise": " (lower is better)",
+                "maximise": " (higher is better)"}.get(sense, "")
+        return f"{self._criterion_value}{hint}"
+
     def compute_criterion_value(self, criterion, decimal_places=3):
         """Evaluate a criterion at the design currently held in :attr:`efforts`.
 
@@ -5250,14 +5283,22 @@ class Designer:
             decimal_places (int): Rounding for the printed value.
 
         Returns:
-            float: The criterion value. Note criteria are MINIMISED, so lower is
-            better and ``+inf`` marks an unusable information matrix.
+            float: The criterion in its natural form, as design_experiment()
+            reports it: log det FIM for D-optimality and the smallest
+            eigenvalue for E-optimality (higher is better), trace(FIM^-1) for
+            A-optimality and the prediction variance for V- and I-optimality
+            (lower is better). An unusable information matrix gives the worst
+            value: ``-inf`` where higher is better, ``+inf`` where lower is.
         """
         criterion = self._resolve_criterion(criterion)
         crit_val = criterion(self.efforts)
         if isinstance(crit_val, tuple):
             crit_val = crit_val[0]
         crit_val = float(np.squeeze(crit_val))
+        # the criterion methods return the minimised form; undo it where the
+        # natural quantity is maximised
+        if self._criterion_sense(criterion) == "maximise":
+            crit_val = -crit_val
         if self._verbose >= 1:
             print(f"{criterion.__name__}: {crit_val:.{decimal_places}E}")
         return crit_val
@@ -5384,7 +5425,7 @@ class Designer:
                 print(f" Optimal Experiment for {n_exp:d} Runs ".center(100, "#"))
                 print(f"{'Obtained on':<40}: {datetime.now()}")
                 print(f"{'Criterion':<40}: {self._current_criterion}")
-                print(f"{'Criterion Value':<40}: {self._criterion_value}")
+                print(f"{'Criterion Value':<40}: {self._criterion_value_label()}")
                 print(f"{'Dynamic':<40}: {self._dynamic_system}")
                 print(f"{'Number of Candidates':<40}: {self.n_c}")
                 print(f"{'Number of Optimal Candidates':<40}: {self.n_opt_c}")
@@ -5503,7 +5544,7 @@ class Designer:
             print(f" Optimal Experiment for {n_exp:d} Runs ".center(100, "#"))
             print(f"{'Obtained on':<40}: {datetime.now()}")
             print(f"{'Criterion':<40}: {self._current_criterion}")
-            print(f"{'Criterion Value':<40}: {self._criterion_value}")
+            print(f"{'Criterion Value':<40}: {self._criterion_value_label()}")
             print(f"{'Pseudo-bayesian':<40}: {self._pseudo_bayesian}")
             if self._pseudo_bayesian:
                 print(f"{'Pseudo-bayesian Criterion Type':<40}: {self._pseudo_bayesian_type}")
@@ -6725,7 +6766,7 @@ class Designer:
         print(f"{' Optimal Candidates ':#^100}")
         print(f"{'Obtained on':<40}: {datetime.now()}")
         print(f"{'Criterion':<40}: {self._current_criterion}")
-        print(f"{'Criterion Value':<40}: {self._criterion_value}")
+        print(f"{'Criterion Value':<40}: {self._criterion_value_label()}")
         print(f"{'Pseudo-bayesian':<40}: {self._pseudo_bayesian}")
         if self._pseudo_bayesian:
             print(f"{'Pseudo-bayesian Criterion Type':<40}: {self._pseudo_bayesian_type}")
@@ -7147,7 +7188,20 @@ class Designer:
         self._optimization_time = oed_result["optimization_time"]
         self._sensitivity_analysis_time = oed_result["sensitivity_analysis_time"]
         self._current_criterion = oed_result["optimality_criterion"]
+        sense = self._criterion_sense(oed_result["optimality_criterion"])
+        if "criterion_sense" not in oed_result:
+            # Written before criterion values were reported in their natural
+            # form: the stored value is the negated objective, which for a
+            # naturally minimised criterion is a negative variance.
+            if sense == "minimise" and oed_result["criterion_value"] is not None:
+                oed_result["criterion_value"] = -oed_result["criterion_value"]
+            oed_result["criterion_sense"] = sense
+        self.oed_result = oed_result
         self._criterion_value = oed_result["criterion_value"]
+        if self._criterion_value is not None:
+            self._criterion_objective = (-self._criterion_value
+                                         if sense == "minimise"
+                                         else self._criterion_value)
         self.ti_controls_candidates = oed_result["ti_controls_candidates"]
         self.tv_controls_candidates = oed_result["tv_controls_candidates"]
         self.model_parameters = oed_result["model_parameters"]
@@ -8153,7 +8207,7 @@ class Designer:
 
         region = self._prediction_region_info or {}
         self.i_optimal_result = {
-            "average_prediction_variance": abs(result["criterion_value"]),
+            "average_prediction_variance": result["criterion_value"],
             "n_locations": int(np.asarray(self.dw_weights).size),
             "n_points": len(np.atleast_2d(self.dw_tic)),
             "n_times": len(np.atleast_1d(self.dw_spt)),

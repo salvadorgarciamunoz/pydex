@@ -34,13 +34,12 @@ out side by side is the lesson.
 TWO TRAPS THIS SCRIPT DEMONSTRATES RATHER THAN DESCRIBES
 --------------------------------------------------------
 1. CRITERION VALUES ARE NOT COMPARABLE BETWEEN CRITERIA.
-   `designer._criterion_value` is the NEGATED Pyomo objective, for every
-   criterion. For D-optimality that gives a natural +log det(FIM); for a
-   minimised-positive criterion like A it gives a NEGATIVE number for a
-   quantity that cannot be negative. Measured here: D reports 16.78, A
-   reports -5.1e-04, E reports 2651.05. Three different quantities on three
-   different scales. Compare DESIGNS (Section 4), or score every design
-   through one common criterion (Section 8).
+   Each criterion is reported in its natural form, and says which direction
+   is better: D as log det(FIM), higher is better; A as trace(FIM^-1), lower
+   is better; E as the smallest eigenvalue, higher is better. Measured here:
+   D reports 16.78, A reports 5.1e-04, E reports 2651.05. Three different
+   quantities on three different scales. Compare DESIGNS (Section 4), or
+   score every design through one common criterion (Section 8).
 
 2. `pseudo_bayesian_type` IS A `design_experiment()` KEYWORD.
    Setting `designer._pseudo_bayesian_type` on the instance is silently
@@ -81,15 +80,16 @@ Pseudo-Bayesian designs, 40 scenarios drawn about the nominals:
 Type 0 at or above type 1 is the expected direction, since
 log det(mean FIM) >= mean(log det FIM).
 
-Section 8's cross-scoring. All three criteria are MINIMISED, so lower is
-better DOWN a column; '<-' marks the winner:
+Section 8's cross-scoring, each criterion in its natural form. log det FIM
+and the smallest eigenvalue are higher-is-better, trace(FIM^-1) is
+lower-is-better; '<-' marks the winner DOWN a column:
 
-    design                 d_opt_criterion   a_opt_criterion   e_opt_criterion
-    D-optimal               -1.678268e+01 <-   5.175329e-04     -2.608845e+03
-    A-optimal               -1.677700e+01      5.146692e-04 <-  -2.647850e+03
-    E-optimal               -1.677221e+01      5.150384e-04     -2.651046e+03 <-
-    D-optimal, pb type 0    -1.678243e+01      5.164482e-04     -2.620637e+03
-    D-optimal, pb type 1    -1.678260e+01      5.168728e-04     -2.615905e+03
+    design                   D: log det FIM   A: trace FIM^-1     E: min eigval
+    D-optimal                 1.678268e+01 <-    5.175329e-04      2.608845e+03
+    A-optimal                 1.677700e+01       5.146692e-04 <-   2.647850e+03
+    E-optimal                 1.677221e+01       5.150384e-04      2.651046e+03 <-
+    D-optimal, pb type 0      1.678243e+01       5.164482e-04      2.620637e+03
+    D-optimal, pb type 1      1.678260e+01       5.168728e-04      2.615905e+03
 
 Each local design is best on EXACTLY the criterion it was optimised for and
 worse on the other two, by 0.03% to 1.59%. On this problem the criterion is a
@@ -250,14 +250,13 @@ designer_a.design_experiment(
 )
 
 # --- RETRIEVE ----------------------------------------------------------------
-a_criterion_value = float(designer_a._criterion_value)
+a_criterion_value = float(designer_a.oed_result["criterion_value"])
 a_efforts = np.array(designer_a.efforts, copy=True)
 a_fim = np.array(designer_a.fim, copy=True)
 
 print(f"\n  criterion value : {a_criterion_value:.6e}")
-print("  ^ NEGATIVE, for a sum of variances that cannot be negative.")
-print("    _criterion_value negates the Pyomo objective for every criterion,")
-print("    which reads naturally for D and not at all for A. Trap 1.")
+print("  ^ trace(FIM^-1), a sum of parameter variances: lower is better.")
+print("    D reports log det(FIM) instead, where higher is better. Trap 1.")
 print()
 designer_a.print_optimal_candidates_table()
 
@@ -536,8 +535,9 @@ designer_pb1.print_optimal_candidates_table()
 #     compute_criterion_value(crit)     evaluate a criterion on it
 #
 # There is nothing to reimplement here: no determinant, no trace, no
-# eigenvalues. All three criteria are MINIMISED, so lower is better DOWN a
-# column. Values are still not comparable ACROSS columns.
+# eigenvalues. Each value is in its criterion's natural form -- higher is
+# better for D and E, lower for A -- and values are still not comparable
+# ACROSS columns.
 #
 # Note this reuses designer_d rather than building a scorer -- see below.
 # =============================================================================
@@ -577,13 +577,15 @@ for label, efforts in all_designs:
         np.array(scorer.fim, copy=True),
     )
 
-print("\n  All three criteria are MINIMISED: LOWER IS BETTER down a column.")
+print("\n  Each criterion in its natural form: log det FIM and the smallest")
+print("  eigenvalue are HIGHER-is-better, trace(FIM^-1) is LOWER-is-better.")
 print("  '<-' marks the winner. Columns are not comparable with each other.")
 print()
-print(f"  {'design':<22s}{'d_opt_criterion':>18s}{'a_opt_criterion':>18s}"
-      f"{'e_opt_criterion':>18s}")
+print(f"  {'design':<22s}{'D: log det FIM':>18s}{'A: trace FIM^-1':>18s}"
+      f"{'E: min eigval':>18s}")
 
-best = [min(scores[label][j] for label in scores) for j in range(3)]
+pick = (max, min, max)          # D and E: higher is better; A: lower is better
+best = [pick[j](scores[label][j] for label in scores) for j in range(3)]
 for label in scores:
     row = f"  {label:<22s}"
     for j in range(3):
@@ -591,7 +593,7 @@ for label in scores:
         row += f"{value:>16.6e}" + ("  <-" if value == best[j] else "    ")
     print(row)
 
-winners = [min(scores, key=lambda k: scores[k][j]) for j in range(3)]
+winners = [pick[j](scores, key=lambda k: scores[k][j]) for j in range(3)]
 print(f"\n  best by d_opt -> {winners[0]}")
 print(f"  best by a_opt -> {winners[1]}")
 print(f"  best by e_opt -> {winners[2]}")
