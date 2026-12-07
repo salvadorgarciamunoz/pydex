@@ -7305,13 +7305,24 @@
 <div class="viewcode-block" id="Designer.save_state">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.save_state">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">save_state</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Serialise the whole designer to disk with dill.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Save the designer&#39;s problem definition to disk with dill.</span>
 
-<span class="sd">        Captures candidates, parameters, sensitivities and the current design,</span>
-<span class="sd">        so a session can be resumed without recomputing sensitivities — usually</span>
-<span class="sd">        the dominant cost. Function attributes such as :attr:`simulate` are</span>
-<span class="sd">        stored BY REFERENCE, so the defining module must be importable when</span>
-<span class="sd">        loading.</span>
+<span class="sd">        Saves the definition, not the work done on it: the candidate grids</span>
+<span class="sd">        (time-invariant controls, time-varying controls and sampling times) and</span>
+<span class="sd">        their sizes, the measured responses, the model parameters, and the</span>
+<span class="sd">        error model (``error_variance``, or ``error_cov`` when it was set</span>
+<span class="sd">        explicitly). The file is ``state.pkl`` in the run&#39;s result directory;</span>
+<span class="sd">        restore it with :meth:`load_state`.</span>
+
+<span class="sd">        It does NOT save:</span>
+
+<span class="sd">        * the sensitivities -- design with ``save_sensitivities=True`` and</span>
+<span class="sd">          reload them with :meth:`load_sensitivity`, since recomputing them is</span>
+<span class="sd">          usually the dominant cost;</span>
+<span class="sd">        * the design -- use :meth:`write_oed_result` and</span>
+<span class="sd">          :meth:`load_oed_result`;</span>
+<span class="sd">        * :attr:`simulate` or any other function, which must be assigned again</span>
+<span class="sd">          after loading.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># pre-process the designer before saving</span>
         <span class="n">state</span> <span class="o">=</span> <span class="p">[</span>
@@ -7341,6 +7352,10 @@
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.load_state">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">load_state</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">designer_path</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Restore a designer previously written by :meth:`save_state`.</span>
+
+<span class="sd">        Restores the problem definition only. Assign :attr:`simulate` again,</span>
+<span class="sd">        and recompute the sensitivities or reload them with</span>
+<span class="sd">        :meth:`load_sensitivity`, before designing.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            designer_path (str): Path relative to the current working directory.</span>

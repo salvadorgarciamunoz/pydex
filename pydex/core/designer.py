@@ -7119,13 +7119,24 @@ class Designer:
         dump(self.oed_result, open(fp, "wb"))
 
     def save_state(self):
-        """Serialise the whole designer to disk with dill.
+        """Save the designer's problem definition to disk with dill.
 
-        Captures candidates, parameters, sensitivities and the current design,
-        so a session can be resumed without recomputing sensitivities — usually
-        the dominant cost. Function attributes such as :attr:`simulate` are
-        stored BY REFERENCE, so the defining module must be importable when
-        loading.
+        Saves the definition, not the work done on it: the candidate grids
+        (time-invariant controls, time-varying controls and sampling times) and
+        their sizes, the measured responses, the model parameters, and the
+        error model (``error_variance``, or ``error_cov`` when it was set
+        explicitly). The file is ``state.pkl`` in the run's result directory;
+        restore it with :meth:`load_state`.
+
+        It does NOT save:
+
+        * the sensitivities -- design with ``save_sensitivities=True`` and
+          reload them with :meth:`load_sensitivity`, since recomputing them is
+          usually the dominant cost;
+        * the design -- use :meth:`write_oed_result` and
+          :meth:`load_oed_result`;
+        * :attr:`simulate` or any other function, which must be assigned again
+          after loading.
         """
         # pre-process the designer before saving
         state = [
@@ -7152,6 +7163,10 @@ class Designer:
 
     def load_state(self, designer_path):
         """Restore a designer previously written by :meth:`save_state`.
+
+        Restores the problem definition only. Assign :attr:`simulate` again,
+        and recompute the sensitivities or reload them with
+        :meth:`load_sensitivity`, before designing.
 
         Args:
             designer_path (str): Path relative to the current working directory.

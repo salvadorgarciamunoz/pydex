@@ -1905,18 +1905,32 @@ the sensitivities.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.save_state">
 <span class="sig-name descname"><span class="pre">save_state</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.save_state"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.save_state" title="Link to this definition"></a></dt>
-<dd><p>Serialise the whole designer to disk with dill.</p>
-<p>Captures candidates, parameters, sensitivities and the current design,
-so a session can be resumed without recomputing sensitivities — usually
-the dominant cost. Function attributes such as <a class="reference internal" href="#pydex.core.designer.Designer.simulate" title="pydex.core.designer.Designer.simulate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">simulate</span></code></a> are
-stored BY REFERENCE, so the defining module must be importable when
-loading.</p>
+<dd><p>Save the designer’s problem definition to disk with dill.</p>
+<p>Saves the definition, not the work done on it: the candidate grids
+(time-invariant controls, time-varying controls and sampling times) and
+their sizes, the measured responses, the model parameters, and the
+error model (<code class="docutils literal notranslate"><span class="pre">error_variance</span></code>, or <code class="docutils literal notranslate"><span class="pre">error_cov</span></code> when it was set
+explicitly). The file is <code class="docutils literal notranslate"><span class="pre">state.pkl</span></code> in the run’s result directory;
+restore it with <a class="reference internal" href="#pydex.core.designer.Designer.load_state" title="pydex.core.designer.Designer.load_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_state()</span></code></a>.</p>
+<p>It does NOT save:</p>
+<ul class="simple">
+<li><p>the sensitivities – design with <code class="docutils literal notranslate"><span class="pre">save_sensitivities=True</span></code> and
+reload them with <a class="reference internal" href="#pydex.core.designer.Designer.load_sensitivity" title="pydex.core.designer.Designer.load_sensitivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_sensitivity()</span></code></a>, since recomputing them is
+usually the dominant cost;</p></li>
+<li><p>the design – use <a class="reference internal" href="#pydex.core.designer.Designer.write_oed_result" title="pydex.core.designer.Designer.write_oed_result"><code class="xref py py-meth docutils literal notranslate"><span class="pre">write_oed_result()</span></code></a> and
+<a class="reference internal" href="#pydex.core.designer.Designer.load_oed_result" title="pydex.core.designer.Designer.load_oed_result"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_oed_result()</span></code></a>;</p></li>
+<li><p><a class="reference internal" href="#pydex.core.designer.Designer.simulate" title="pydex.core.designer.Designer.simulate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">simulate</span></code></a> or any other function, which must be assigned again
+after loading.</p></li>
+</ul>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.load_state">
 <span class="sig-name descname"><span class="pre">load_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">designer_path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.load_state"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.load_state" title="Link to this definition"></a></dt>
 <dd><p>Restore a designer previously written by <a class="reference internal" href="#pydex.core.designer.Designer.save_state" title="pydex.core.designer.Designer.save_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_state()</span></code></a>.</p>
+<p>Restores the problem definition only. Assign <a class="reference internal" href="#pydex.core.designer.Designer.simulate" title="pydex.core.designer.Designer.simulate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">simulate</span></code></a> again,
+and recompute the sensitivities or reload them with
+<a class="reference internal" href="#pydex.core.designer.Designer.load_sensitivity" title="pydex.core.designer.Designer.load_sensitivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_sensitivity()</span></code></a>, before designing.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>designer_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Path relative to the current working directory.</p>
