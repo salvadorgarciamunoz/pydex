@@ -2830,6 +2830,9 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">design_experiment</span><span class="p">(</span><span class="n">criterion</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.00</span><span class="p">,</span> <span class="o">**</span><span class="n">_common_kwargs</span><span class="p">())</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">beta</span> <span class="o">=</span> <span class="n">beta</span>
+        <span class="c1"># CVaR seeds its next iteration from the TRIMMED design, an</span>
+        <span class="c1"># algorithmic step rather than a report, so it trims explicitly.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trimmed_efforts</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">get_optimal_candidates</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbose</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">print_optimal_candidates</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span>
@@ -2873,6 +2876,9 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">design_experiment</span><span class="p">(</span><span class="n">criterion</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">beta</span><span class="p">,</span>
                                <span class="n">save_sensitivities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">_common_kwargs</span><span class="p">())</span>
+        <span class="c1"># CVaR seeds its next iteration from the TRIMMED design, an</span>
+        <span class="c1"># algorithmic step rather than a report, so it trims explicitly.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trimmed_efforts</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">get_optimal_candidates</span><span class="p">()</span>
         <span class="n">iter_2_efforts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">)</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">)</span>
         <span class="n">iter_2_phi</span> <span class="o">=</span> <span class="n">_phi_values</span><span class="p">()</span>
@@ -2919,6 +2925,9 @@
                 <span class="n">save_sensitivities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
                 <span class="o">**</span><span class="n">_common_kwargs</span><span class="p">(),</span>
             <span class="p">)</span>
+            <span class="c1"># CVaR seeds its next iteration from the TRIMMED design, an</span>
+            <span class="c1"># algorithmic step rather than a report, so it trims explicitly.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trimmed_efforts</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">get_optimal_candidates</span><span class="p">()</span>
             <span class="n">iter_phi</span> <span class="o">=</span> <span class="n">_phi_values</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_cvar_phi</span> <span class="o">=</span> <span class="n">iter_phi</span>
@@ -4592,6 +4601,9 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot; CVaR Problem (Alt) &quot;</span><span class="o">.</span><span class="n">center</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">&quot;*&quot;</span><span class="p">))</span>
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[Iteration 1/</span><span class="si">{</span><span class="n">reso</span><span class="si">}</span><span class="s2">]&quot;</span><span class="o">.</span><span class="n">center</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">&quot;=&quot;</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">design_experiment</span><span class="p">(</span><span class="n">criterion</span><span class="p">,</span> <span class="n">min_expected_value</span><span class="o">=-</span><span class="mi">1000</span><span class="p">,</span> <span class="o">**</span><span class="n">_common_kwargs</span><span class="p">())</span>
+        <span class="c1"># CVaR seeds its next iteration from the TRIMMED design, an</span>
+        <span class="c1"># algorithmic step rather than a report, so it trims explicitly.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trimmed_efforts</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">get_optimal_candidates</span><span class="p">()</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbose</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">print_optimal_candidates</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">,</span> <span class="n">write</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -4623,6 +4635,9 @@
             <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;[Iteration 2/</span><span class="si">{</span><span class="n">reso</span><span class="si">}</span><span class="s2">]&quot;</span><span class="o">.</span><span class="n">center</span><span class="p">(</span><span class="mi">100</span><span class="p">,</span> <span class="s2">&quot;=&quot;</span><span class="p">))</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">design_experiment</span><span class="p">(</span><span class="n">criterion</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="n">beta</span><span class="p">,</span>
                                <span class="n">save_sensitivities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">_common_kwargs</span><span class="p">())</span>
+        <span class="c1"># CVaR seeds its next iteration from the TRIMMED design, an</span>
+        <span class="c1"># algorithmic step rather than a report, so it trims explicitly.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trimmed_efforts</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">get_optimal_candidates</span><span class="p">()</span>
         <span class="n">iter_2_efforts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">)</span>
         <span class="n">iter_2_phi</span> <span class="o">=</span> <span class="n">_phi_values</span><span class="p">()</span>
@@ -4661,6 +4676,9 @@
                 <span class="n">save_sensitivities</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
                 <span class="o">**</span><span class="n">_common_kwargs</span><span class="p">(),</span>
             <span class="p">)</span>
+            <span class="c1"># CVaR seeds its next iteration from the TRIMMED design, an</span>
+            <span class="c1"># algorithmic step rather than a report, so it trims explicitly.</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trimmed_efforts</span><span class="p">(</span><span class="mf">1e-4</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">get_optimal_candidates</span><span class="p">()</span>
             <span class="n">iter_phi</span> <span class="o">=</span> <span class="n">_phi_values</span><span class="p">()</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_cvar_phi</span> <span class="o">=</span> <span class="n">iter_phi</span>
@@ -5756,10 +5774,10 @@
             <span class="c1"># returned log det, so a design that was EXACTLY 100% efficient</span>
             <span class="c1"># (rounded efforts bit-identical to continuous) was reported as</span>
             <span class="c1"># 871%, and a_opt reported ~0% for the same reason. Even where the</span>
-            <span class="c1"># scales do agree the two numbers describe slightly DIFFERENT</span>
-            <span class="c1"># designs, because get_optimal_candidates() -&gt;</span>
-            <span class="c1"># _remove_zero_effort_candidates() trims and renormalises</span>
-            <span class="c1"># self.efforts in place before we get here.</span>
+            <span class="c1"># scales do agree, the continuous value used to be taken at a</span>
+            <span class="c1"># trimmed design, because get_optimal_candidates() trimmed and</span>
+            <span class="c1"># renormalised self.efforts in place before we got here. It now</span>
+            <span class="c1"># trims a copy, so the continuous value is the solved design&#39;s.</span>
             <span class="c1">#</span>
             <span class="c1"># Comparing like with like makes the ratio correct by construction</span>
             <span class="c1"># instead of correct-if-two-subsystems-happen-to-match. The</span>
@@ -11078,6 +11096,9 @@
 <span class="sd">            list: One entry per supported candidate, holding its index, control</span>
 <span class="sd">            values, sampling times, sampling schedules and efforts. Also stored</span>
 <span class="sd">            on :attr:`optimal_candidates`.</span>
+
+<span class="sd">        The efforts in the result are trimmed and renormalised; the design</span>
+<span class="sd">        itself, :attr:`efforts`, is left unchanged.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">SyntaxError</span><span class="p">(</span>
@@ -11085,10 +11106,10 @@
                 <span class="s1">&#39;candidates.&#39;</span>
             <span class="p">)</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">_remove_zero_effort_candidates</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="n">tol</span><span class="p">)</span>
+        <span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_trimmed_efforts</span><span class="p">(</span><span class="n">tol</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">optimal_candidates</span> <span class="o">=</span> <span class="p">[]</span>
 
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">eff_sp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">eff_sp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">efforts</span><span class="p">):</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_opt_sampling_times</span><span class="p">:</span>
                 <span class="n">optimal</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">any</span><span class="p">(</span><span class="n">eff_sp</span> <span class="o">&gt;</span> <span class="n">tol</span><span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
@@ -13802,10 +13823,13 @@
                 <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">n_tvc</span><span class="p">)</span>
             <span class="p">])</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_remove_zero_effort_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tol</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span></div>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_trimmed_efforts</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tol</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;A copy of the design with efforts below ``tol`` set to zero and the</span>
+<span class="sd">        rest renormalised. Never modifies :attr:`efforts`: reports, plots and</span>
+<span class="sd">        apportionment all trim, and looking at a design must not change it.&quot;&quot;&quot;</span>
+        <span class="n">eff</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">copy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">eff</span><span class="p">[</span><span class="n">eff</span> <span class="o">&lt;</span> <span class="n">tol</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="k">return</span> <span class="n">eff</span> <span class="o">/</span> <span class="n">eff</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span></div>
 
 </pre></div>
 

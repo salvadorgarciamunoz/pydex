@@ -5368,19 +5368,11 @@ def test_59_v_optimal_guards():
        the SAME J_V functional, which is the only way the numbers are
        comparable.
 
-    ORDERING TRAP -- do not reorder the calls below.
-    `print_optimal_candidates(tol)` -> `get_optimal_candidates(tol)` ->
-    `_remove_zero_effort_candidates(tol)`, whose body is
-
-        self.efforts[self.efforts < tol] = 0
-        self.efforts = self.efforts / self.efforts.sum()
-
-    i.e. printing the design MUTATES `self.efforts` in place. Section 13
-    prints between the solve and its `compute_criterion_value()` call, which
-    is why the two numbers it reports differ by 0.78% -- they are evaluated at
-    two different designs, before and after trimming. Both are legitimate;
-    they are not the same quantity. Every criterion value below is therefore
-    captured BEFORE any printing.
+    Every criterion value below is captured before any printing. Until the
+    reports were made read-only, printing a design trimmed `self.efforts` in
+    place, so section 13's solve value and its later
+    `compute_criterion_value()` differed by 0.78%: two different designs.
+    Printing no longer changes the design; capturing first is kept anyway.
     """
     section("59 — V-optimal: W accuracy, criterion value, and V vs A vs D")
 
@@ -5605,9 +5597,7 @@ def test_60_v_optimal_fim_path_agreement():
             f"{tag}: expected use_pyomo_ift={use_ift}, got {d.use_pyomo_ift}"
         d.design_v_optimal(solver="ipopt", solver_options=solver_opts,
                            regularize_fim=False)
-        # Captured BEFORE any printing: print_optimal_candidates() ->
-        # get_optimal_candidates() -> _remove_zero_effort_candidates() mutates
-        # self.efforts in place. See section 59's docstring.
+        # Captured before any printing (see section 59's docstring).
         results[tag] = (
             np.asarray(d.W, dtype=float).copy(),
             np.array(d.efforts, copy=True),

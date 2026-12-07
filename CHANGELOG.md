@@ -33,6 +33,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Looking at a design no longer changes it.** `get_optimal_candidates()`
+  trimmed efforts below its tolerance to zero and renormalised the rest in
+  place, on `designer.efforts`, and every report, effort plot, the design
+  table and `apportion()` go through it. So printing a design altered it:
+  a criterion value computed after printing could differ from one computed
+  before (by 0.78% in capability-suite section 13). Reports still show the
+  trimmed design, and `apportion()` rounds it as before, but
+  `designer.efforts` now stays exactly as solved. `apportion()`'s efficiency
+  is therefore measured against the solved design rather than its trimmed
+  copy. The CVaR solvers, which seed each iteration from the trimmed design,
+  still trim deliberately, so their results are unchanged.
 - **V-optimal design is no longer described as a two-stage workflow.** A
   V-optimal design needs only the operating point `dw`, which can be set
   directly; finding it by process optimisation is optional. Docstrings, the

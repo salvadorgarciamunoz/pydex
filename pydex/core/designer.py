@@ -2725,6 +2725,9 @@ class Designer:
             print(f"")
         self.design_experiment(criterion, beta=0.00, **_common_kwargs())
         self.beta = beta
+        # CVaR seeds its next iteration from the TRIMMED design, an
+        # algorithmic step rather than a report, so it trims explicitly.
+        self.efforts = self._trimmed_efforts(1e-4)
         self.get_optimal_candidates()
         if self._verbose >= 1:
             self.print_optimal_candidates(tol=tol)
@@ -2768,6 +2771,9 @@ class Designer:
             print(f"")
         self.design_experiment(criterion, beta=self.beta,
                                save_sensitivities=False, **_common_kwargs())
+        # CVaR seeds its next iteration from the TRIMMED design, an
+        # algorithmic step rather than a report, so it trims explicitly.
+        self.efforts = self._trimmed_efforts(1e-4)
         self.get_optimal_candidates()
         iter_2_efforts = np.copy(self.efforts) / np.sum(self.efforts)
         iter_2_phi = _phi_values()
@@ -2814,6 +2820,9 @@ class Designer:
                 save_sensitivities=False,
                 **_common_kwargs(),
             )
+            # CVaR seeds its next iteration from the TRIMMED design, an
+            # algorithmic step rather than a report, so it trims explicitly.
+            self.efforts = self._trimmed_efforts(1e-4)
             self.get_optimal_candidates()
             iter_phi = _phi_values()
             self._cvar_phi = iter_phi
@@ -4481,6 +4490,9 @@ class Designer:
             print(f" CVaR Problem (Alt) ".center(100, "*"))
             print(f"[Iteration 1/{reso}]".center(100, "="))
         self.design_experiment(criterion, min_expected_value=-1000, **_common_kwargs())
+        # CVaR seeds its next iteration from the TRIMMED design, an
+        # algorithmic step rather than a report, so it trims explicitly.
+        self.efforts = self._trimmed_efforts(1e-4)
         self.get_optimal_candidates()
         if self._verbose >= 1:
             self.print_optimal_candidates(tol=tol, write=False)
@@ -4512,6 +4524,9 @@ class Designer:
             print(f"[Iteration 2/{reso}]".center(100, "="))
         self.design_experiment(criterion, beta=beta,
                                save_sensitivities=False, **_common_kwargs())
+        # CVaR seeds its next iteration from the TRIMMED design, an
+        # algorithmic step rather than a report, so it trims explicitly.
+        self.efforts = self._trimmed_efforts(1e-4)
         self.get_optimal_candidates()
         iter_2_efforts = np.copy(self.efforts)
         iter_2_phi = _phi_values()
@@ -4550,6 +4565,9 @@ class Designer:
                 save_sensitivities=False,
                 **_common_kwargs(),
             )
+            # CVaR seeds its next iteration from the TRIMMED design, an
+            # algorithmic step rather than a report, so it trims explicitly.
+            self.efforts = self._trimmed_efforts(1e-4)
             self.get_optimal_candidates()
             iter_phi = _phi_values()
             self._cvar_phi = iter_phi
@@ -5630,10 +5648,10 @@ class Designer:
             # returned log det, so a design that was EXACTLY 100% efficient
             # (rounded efforts bit-identical to continuous) was reported as
             # 871%, and a_opt reported ~0% for the same reason. Even where the
-            # scales do agree the two numbers describe slightly DIFFERENT
-            # designs, because get_optimal_candidates() ->
-            # _remove_zero_effort_candidates() trims and renormalises
-            # self.efforts in place before we get here.
+            # scales do agree, the continuous value used to be taken at a
+            # trimmed design, because get_optimal_candidates() trimmed and
+            # renormalised self.efforts in place before we got here. It now
+            # trims a copy, so the continuous value is the solved design's.
             #
             # Comparing like with like makes the ratio correct by construction
             # instead of correct-if-two-subsystems-happen-to-match. The
@@ -10796,6 +10814,9 @@ class Designer:
             list: One entry per supported candidate, holding its index, control
             values, sampling times, sampling schedules and efforts. Also stored
             on :attr:`optimal_candidates`.
+
+        The efforts in the result are trimmed and renormalised; the design
+        itself, :attr:`efforts`, is left unchanged.
         """
         if self.efforts is None:
             raise SyntaxError(
@@ -10803,10 +10824,10 @@ class Designer:
                 'candidates.'
             )
 
-        self._remove_zero_effort_candidates(tol=tol)
+        efforts = self._trimmed_efforts(tol)
         self.optimal_candidates = []
 
-        for i, eff_sp in enumerate(self.efforts):
+        for i, eff_sp in enumerate(efforts):
             if self._dynamic_system and self._opt_sampling_times:
                 optimal = np.any(eff_sp > tol)
             else:
@@ -13513,7 +13534,10 @@ class Designer:
                 for _ in range(self.n_tvc)
             ])
 
-    def _remove_zero_effort_candidates(self, tol):
-        self.efforts[self.efforts < tol] = 0
-        self.efforts = self.efforts / self.efforts.sum()
-        return self.efforts
+    def _trimmed_efforts(self, tol):
+        """A copy of the design with efforts below ``tol`` set to zero and the
+        rest renormalised. Never modifies :attr:`efforts`: reports, plots and
+        apportionment all trim, and looking at a design must not change it."""
+        eff = np.array(self.efforts, dtype=float, copy=True)
+        eff[eff < tol] = 0
+        return eff / eff.sum()
