@@ -148,17 +148,13 @@ Other quantities on the designer
 ``designer.response``             predicted responses, after ``simulate_candidates()``
 ``designer.apportionments``       the last ``apportion()`` result
 ``designer.optimal_candidates``   the last ``get_optimal_candidates()`` result
+``designer.n_c``                  number of candidates
+``designer.n_spt``                sampling times per candidate in the grid (not ``n_spt=`` of ``design_experiment()``, which is samples per run)
+``designer.n_tic``                time-invariant controls
+``designer.n_mp``                 model parameters
+``designer.n_r``                  responses ``simulate`` returns
+``designer.n_m_r``                responses measured
 ================================  ==========================================
 
-One trap: printing changes the design
--------------------------------------
-
-:meth:`~pydex.core.designer.Designer.print_optimal_candidates` goes through
-``get_optimal_candidates()``, which zeroes efforts below ``tol`` and
-renormalises what remains. So the printing call has a side effect on
-``designer.efforts``, and a criterion value computed before and after the
-same print need not agree.
-
-**Capture any value you intend to quote before printing anything.** If you
-only ever read the table or the dictionary this does not arise; it matters
-when you read ``designer.efforts`` yourself.
+Printing a design does not change it: the reports work on a copy, so a value
+computed before and after a print agrees.

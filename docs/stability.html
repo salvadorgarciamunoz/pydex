@@ -1,0 +1,191 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stability &mdash; pydex 0.10.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+
+  
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=82662543"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="API Reference" href="api.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            pydex
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reading_the_design.html">Reading the design</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api.html">API Reference</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Stability</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#what-is-stable">What is stable</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#what-is-not">What is not</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#experimental">Experimental</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#deprecation">Deprecation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#supported-python">Supported Python</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">pydex</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Stability</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/stability.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="stability">
+<h1>Stability<a class="headerlink" href="#stability" title="Link to this heading"></a></h1>
+<p>From version 1.0, pydex follows semantic versioning: what this page calls
+<em>stable</em> changes only in a major release. Until 1.0, minor releases may still
+break things, and <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> says when they do.</p>
+<section id="what-is-stable">
+<h2>What is stable<a class="headerlink" href="#what-is-stable" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Every public method and property of
+<a class="reference internal" href="api.html#pydex.core.designer.Designer" title="pydex.core.designer.Designer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Designer</span></code></a> documented on the <a class="reference internal" href="api.html"><span class="doc">API Reference</span></a> page —
+its name, its arguments and what it returns — except those listed below as
+experimental or deprecated.</p></li>
+<li><p>The attributes documented there and on <a class="reference internal" href="reading_the_design.html"><span class="doc">Reading the design</span></a>: the
+inputs you set, such as <code class="docutils literal notranslate"><span class="pre">model_parameter_names</span></code> or <code class="docutils literal notranslate"><span class="pre">error_variance</span></code>, and
+the results you read, such as <code class="docutils literal notranslate"><span class="pre">efforts</span></code>, <code class="docutils literal notranslate"><span class="pre">fim</span></code> and <code class="docutils literal notranslate"><span class="pre">oed_result</span></code>.</p></li>
+<li><p>The keys of <code class="docutils literal notranslate"><span class="pre">oed_result</span></code>.</p></li>
+<li><p>The criterion names accepted by <code class="docutils literal notranslate"><span class="pre">design_experiment()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">compute_criterion_value()</span></code>: <code class="docutils literal notranslate"><span class="pre">&quot;D-optimal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;Ds-optimal&quot;</span></code>,
+<code class="docutils literal notranslate"><span class="pre">&quot;A-optimal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;E-optimal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;V-optimal&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;I-optimal&quot;</span></code> and
+<code class="docutils literal notranslate"><span class="pre">&quot;B-optimal&quot;</span></code>.</p></li>
+</ul>
+</section>
+<section id="what-is-not">
+<h2>What is not<a class="headerlink" href="#what-is-not" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Printed reports and plots.</strong> Their content and layout are for people and
+may improve in any release. Read results from <code class="docutils literal notranslate"><span class="pre">oed_result</span></code> and the methods
+above, not by parsing printed text.</p></li>
+<li><p><strong>Anything whose name starts with an underscore.</strong></p></li>
+<li><p><strong>Attributes that are not documented.</strong> <code class="docutils literal notranslate"><span class="pre">Designer</span></code> carries many internal
+attributes with public-looking names; only documented ones are promised.</p></li>
+<li><p><strong>The experimental features</strong> listed below.</p></li>
+<li><p><strong>The last digits of numerical results.</strong> Designs and criterion values are
+reproducible to the solver’s tolerance, but digits beyond about the eighth
+can change with the versions of numpy, scipy, numdifftools or the solver.</p></li>
+</ul>
+</section>
+<section id="experimental">
+<h2>Experimental<a class="headerlink" href="#experimental" title="Link to this heading"></a></h2>
+<p>These are public but outside the promise: they may change, or be removed,
+without a deprecation period. Each says so in its docstring.</p>
+<ul class="simple">
+<li><p><strong>Prediction-variance criteria</strong>, tested only at fixed efforts:
+<code class="docutils literal notranslate"><span class="pre">dg_opt_criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">di_opt_criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">ag_opt_criterion</span></code>,
+<code class="docutils literal notranslate"><span class="pre">ai_opt_criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">eg_opt_criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">ei_opt_criterion</span></code>,
+<code class="docutils literal notranslate"><span class="pre">vdi_criterion</span></code> and <code class="docutils literal notranslate"><span class="pre">reset_pvar_logdet_mode</span></code>, with the <code class="docutils literal notranslate"><span class="pre">pvars</span></code> they
+leave on the designer.</p></li>
+<li><p><strong>CVaR design</strong>, which has no reference value or worked example yet:
+<code class="docutils literal notranslate"><span class="pre">solve_cvar_problem</span></code>, <code class="docutils literal notranslate"><span class="pre">cvar_d_opt_criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">plot_criterion_cdf</span></code>,
+<code class="docutils literal notranslate"><span class="pre">plot_criterion_pdf</span></code> and <code class="docutils literal notranslate"><span class="pre">plot_pareto_frontier</span></code>, with <code class="docutils literal notranslate"><span class="pre">beta</span></code>.</p></li>
+</ul>
+</section>
+<section id="deprecation">
+<h2>Deprecation<a class="headerlink" href="#deprecation" title="Link to this heading"></a></h2>
+<p>Before anything stable is removed or changed incompatibly, it emits a
+<code class="docutils literal notranslate"><span class="pre">FutureWarning</span></code> for at least one minor release, saying what to use instead.
+pydex uses <code class="docutils literal notranslate"><span class="pre">FutureWarning</span></code> rather than <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> because Python
+hides the latter unless your own script made the call, and criteria are called
+from inside pydex.</p>
+<p>Deprecated now, and removed in 1.0:</p>
+<ul class="simple">
+<li><p><strong>Unused</strong>: <code class="docutils literal notranslate"><span class="pre">simulate_optimal_candidates</span></code>, <code class="docutils literal notranslate"><span class="pre">solve_cvar_problem_alt</span></code>,
+<code class="docutils literal notranslate"><span class="pre">u_opt_criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">plot_prediction_variance</span></code>, <code class="docutils literal notranslate"><span class="pre">save_responses</span></code>,
+<code class="docutils literal notranslate"><span class="pre">load_atomics</span></code>, <code class="docutils literal notranslate"><span class="pre">start_logging</span></code> and <code class="docutils literal notranslate"><span class="pre">stop_logging</span></code>.</p></li>
+<li><p><strong>Internal helpers</strong>, which already live on as private methods with a
+leading underscore: <code class="docutils literal notranslate"><span class="pre">create_grid</span></code>, <code class="docutils literal notranslate"><span class="pre">detect_sensitivity_analysis_function</span></code>,
+<code class="docutils literal notranslate"><span class="pre">eval_pim_for_v_opt</span></code>, <code class="docutils literal notranslate"><span class="pre">eval_pim</span></code>, <code class="docutils literal notranslate"><span class="pre">eval_atom_fims</span></code> and
+<code class="docutils literal notranslate"><span class="pre">create_result_dir</span></code>.</p></li>
+</ul>
+</section>
+<section id="supported-python">
+<h2>Supported Python<a class="headerlink" href="#supported-python" title="Link to this heading"></a></h2>
+<p>Python 3.12 and later, as declared in <code class="docutils literal notranslate"><span class="pre">pyproject.toml</span></code>. The floor follows
+SPEC 0, dropping a Python version about three years after its release.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="api.html" class="btn btn-neutral float-left" title="API Reference" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2026, Kennedy Putra Kusumo, Salvador Garcia-Munoz, and contributors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -21,6 +21,7 @@ Yao/McAuley orthogonalisation.
    reading_the_design
    examples
    api
+   stability
 
 Indices and tables
 ===================

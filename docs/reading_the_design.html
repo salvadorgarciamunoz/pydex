@@ -52,11 +52,11 @@
 <li class="toctree-l2"><a class="reference internal" href="#the-whole-result-designer-oed-result">The whole result: <code class="docutils literal notranslate"><span class="pre">designer.oed_result</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#whole-runs-apportion">Whole runs: <code class="docutils literal notranslate"><span class="pre">apportion()</span></code></a></li>
 <li class="toctree-l2"><a class="reference internal" href="#other-quantities-on-the-designer">Other quantities on the designer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#one-trap-printing-changes-the-design">One trap: printing changes the design</a></li>
 </ul>
 </li>
 <li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="stability.html">Stability</a></li>
 </ul>
 
         </div>
@@ -223,19 +223,28 @@ when it would be reported. At <code class="docutils literal notranslate"><span c
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">designer.optimal_candidates</span></code></p></td>
 <td><p>the last <code class="docutils literal notranslate"><span class="pre">get_optimal_candidates()</span></code> result</p></td>
 </tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">designer.n_c</span></code></p></td>
+<td><p>number of candidates</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">designer.n_spt</span></code></p></td>
+<td><p>sampling times per candidate in the grid (not <code class="docutils literal notranslate"><span class="pre">n_spt=</span></code> of <code class="docutils literal notranslate"><span class="pre">design_experiment()</span></code>, which is samples per run)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">designer.n_tic</span></code></p></td>
+<td><p>time-invariant controls</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">designer.n_mp</span></code></p></td>
+<td><p>model parameters</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">designer.n_r</span></code></p></td>
+<td><p>responses <code class="docutils literal notranslate"><span class="pre">simulate</span></code> returns</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">designer.n_m_r</span></code></p></td>
+<td><p>responses measured</p></td>
+</tr>
 </tbody>
 </table>
-</section>
-<section id="one-trap-printing-changes-the-design">
-<h2>One trap: printing changes the design<a class="headerlink" href="#one-trap-printing-changes-the-design" title="Link to this heading"></a></h2>
-<p><a class="reference internal" href="api.html#pydex.core.designer.Designer.print_optimal_candidates" title="pydex.core.designer.Designer.print_optimal_candidates"><code class="xref py py-meth docutils literal notranslate"><span class="pre">print_optimal_candidates()</span></code></a> goes through
-<code class="docutils literal notranslate"><span class="pre">get_optimal_candidates()</span></code>, which zeroes efforts below <code class="docutils literal notranslate"><span class="pre">tol</span></code> and
-renormalises what remains. So the printing call has a side effect on
-<code class="docutils literal notranslate"><span class="pre">designer.efforts</span></code>, and a criterion value computed before and after the
-same print need not agree.</p>
-<p><strong>Capture any value you intend to quote before printing anything.</strong> If you
-only ever read the table or the dictionary this does not arise; it matters
-when you read <code class="docutils literal notranslate"><span class="pre">designer.efforts</span></code> yourself.</p>
+<p>Printing a design does not change it: the reports work on a copy, so a value
+computed before and after a print agrees.</p>
 </section>
 </section>
 

@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A stability page** in the documentation: what pydex promises from 1.0,
+  what it does not (printed reports, plots, underscored and undocumented
+  names, the last digits of numerical results), the experimental features, the
+  deprecation policy and the deprecations due in 1.0. A test keeps its lists
+  identical to what the code labels and warns about. The six problem sizes
+  (`n_c`, `n_spt`, `n_tic`, `n_mp`, `n_r`, `n_m_r`) are now documented.
+
 - **`dw_objective_values`, `prior_fim` and `fd_num_steps`**: public names for
   values and an option the examples could only reach through private
   attributes. The first two are read-only: the process objective at each
@@ -46,6 +53,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gone.
 
 ### Fixed
+
+- **"Reading the design" still warned that printing changes the design**,
+  after reports had been made read-only. The section is gone.
 
 - **`set_prediction_region()` checks the region against the candidates'
   convex hull.** It checked each control's range separately, so a region
