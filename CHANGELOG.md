@@ -47,6 +47,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`set_prediction_region()` checks the region against the candidates'
+  convex hull.** It checked each control's range separately, so a region
+  inside the candidates' bounding box but outside an irregular candidate set
+  was accepted: candidates filling a disk passed the square around it,
+  corners and all. Every corner of the region must now be a weighted average
+  of candidates, tested by a small linear program. A full factorial grid is
+  unaffected, since its hull is its bounding box. `allow_extrapolation=True`
+  still turns the refusal into a warning.
+- **`dw_spt` on a static model.** A static model has no time axis, yet
+  V-optimal and I-optimal design refused to run without `dw_spt` -- and then
+  silently collapsed whatever was supplied to a single placeholder. It is no
+  longer needed there, and more than one entry raises instead of being
+  dropped.
+
 - **The documentation no longer says candidate names appear in the reports.**
   The class docstring and `examples/README.md` said `candidate_names` labelled
   the reports' candidate column; nothing ever read it there. It labels

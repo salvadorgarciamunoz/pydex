@@ -5583,9 +5583,7 @@ def test_60_v_optimal_fim_path_agreement():
             d.n_jobs         = 1
         d.initialize(verbose=0)
         d.dw_tic = dw_tic
-        # Static model: dw_spt is required by design_v_optimal() but carries
-        # no time information here.
-        d.dw_spt = np.array([0.0])
+        # Static model: no dw_spt needed -- there is no time axis.
         return d
 
     solver_opts = {"linear_solver": LINEAR_SOLVER, "tol": 1e-8,

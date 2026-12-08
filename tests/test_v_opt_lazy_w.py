@@ -83,11 +83,52 @@ def test_missing_dw_tic_still_raises_and_names_it():
         d.design_experiment(criterion=d.v_opt_criterion, solver="pounce")
 
 
-def test_missing_dw_spt_still_raises_and_names_it():
-    d = _designer()
-    d.dw_tic = REGION
+def _dynamic_designer():
+    """A dynamic model, where the prediction times dw_spt genuinely matter."""
+    d = Designer()
+    d.simulate = lambda ti_controls, sampling_times, model_parameters: np.array(
+        [[model_parameters[0] * np.exp(-model_parameters[1] * ti_controls[0] * t)]
+         for t in sampling_times])
+    d.model_parameters = np.array([1.0, 0.5])
+    d.ti_controls_candidates = np.array([[0.5], [1.0], [1.5]])
+    d.sampling_times_candidates = np.array([1.0, 2.0, 3.0])
+    d.initialize(verbose=0)
+    return d
+
+
+def test_missing_dw_spt_still_raises_and_names_it_on_a_dynamic_model():
+    d = _dynamic_designer()
+    d.dw_tic = np.array([[1.0]])
     with pytest.raises((RuntimeError, SyntaxError), match="dw_spt"):
         d.design_experiment(criterion=d.v_opt_criterion, solver="pounce")
+
+
+def test_a_static_model_needs_no_dw_spt():
+    """A static model has no time axis. dw_spt used to be required there, and
+    then silently collapsed to a placeholder (Open Item 41)."""
+    d = _designer()
+    d.dw_tic = REGION
+    d._eval_W_matrix()
+    assert np.asarray(d.W).shape == (len(REGION), 6)
+    efforts = np.full(d.n_c, 1.0 / d.n_c)
+    assert np.isfinite(_criterion_at(d, efforts))
+
+
+def test_a_static_model_refuses_several_prediction_times():
+    d = _designer()
+    d.dw_tic = REGION
+    d.dw_spt = np.array([0.0, 5.0, 10.0])
+    with pytest.raises(SyntaxError, match="static model"):
+        d._eval_W_matrix()
+
+
+def test_a_single_placeholder_time_is_still_accepted_on_a_static_model():
+    """Scripts written while dw_spt was required set it to [0.0]: keep working."""
+    d = _designer()
+    d.dw_tic = REGION
+    d.dw_spt = np.array([0.0])
+    d._eval_W_matrix()
+    assert np.asarray(d.W).shape == (len(REGION), 6)
 
 
 def test_the_message_points_at_both_ways_of_setting_a_region():

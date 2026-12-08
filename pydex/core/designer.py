@@ -3619,13 +3619,14 @@ class Designer:
                 # with dw_tic and dw_spt correctly set, telling the user to do
                 # what they had just done. design_v_optimal() worked only
                 # because it builds W itself beforehand.
-                if self.dw_tic is not None and self.dw_spt is not None:
+                if self.dw_tic is not None and (self.dw_spt is not None
+                                                or not self._dynamic_system):
                     self._eval_W_matrix()
                 else:
                     missing = []
                     if self.dw_tic is None:
                         missing.append("designer.dw_tic")
-                    if self.dw_spt is None:
+                    if self.dw_spt is None and self._dynamic_system:
                         missing.append("designer.dw_spt")
                     raise RuntimeError(
                         "The V-optimal criterion needs the prediction "
@@ -7916,7 +7917,7 @@ class Designer:
                 "dw_tic is not set. Assign designer.dw_tic directly, or call "
                 "find_optimal_operating_point() first."
             )
-        if self.dw_spt is None:
+        if self.dw_spt is None and self._dynamic_system:
             raise SyntaxError(
                 "dw_spt must be set before calling _eval_W_matrix(). "
                 "Specify the sampling times at which prediction accuracy matters, "
@@ -7930,7 +7931,16 @@ class Designer:
         else:
             dw_tvc = self.dw_tvc
 
-        dw_spt = np.atleast_1d(self.dw_spt)
+        # A static model has no time axis: dw_spt is not needed, and more than
+        # one entry would be silently meaningless -- it used to be collapsed
+        # to a single placeholder without a word.
+        if not self._dynamic_system and self.dw_spt is not None \
+                and np.atleast_1d(self.dw_spt).size > 1:
+            raise SyntaxError(
+                f"dw_spt has {np.atleast_1d(self.dw_spt).size} entries, but this "
+                f"is a static model, which has no time axis. Leave dw_spt unset "
+                f"for a static model.")
+        dw_spt = np.atleast_1d(self.dw_spt if self.dw_spt is not None else 0.0)
 
         # for non-dynamic systems sampling times are irrelevant — force a single
         # dummy spt so the loop runs once and shape arithmetic stays consistent
@@ -8105,15 +8115,49 @@ class Designer:
         pts = lo + sample * (hi - lo)
         return pts, np.full(len(pts), 1.0 / len(pts))
 
-    def _check_region_is_covered(self, bounds, allow_extrapolation):
-        """Refuse a prediction region wider than the candidate grid.
+    def _region_corners_outside_hull(self, cand, bounds):
+        """The corners of the box ``bounds`` lying outside the convex hull of
+        ``cand``, in the controls' own units. See _check_region_is_covered."""
+        from scipy.optimize import linprog
+        lo_c, hi_c = cand.min(axis=0), cand.max(axis=0)
+        span = np.where(hi_c > lo_c, hi_c - lo_c, 1.0)
+        C = (cand - lo_c) / span
+        n_c = C.shape[0]
+        A_eq = np.vstack([C.T, np.ones((1, n_c))])
+        corners = np.unique(np.array(list(itertools.product(*bounds)), dtype=float), axis=0)
+        outside = []
+        for corner in corners:
+            b_eq = np.append((corner - lo_c) / span, 1.0)
+            res = linprog(np.zeros(n_c), A_eq=A_eq, b_eq=b_eq,
+                          bounds=(0, None), method="highs")
+            if res.status != 0:
+                outside.append(corner)
+        return outside
 
-        Per control, the candidates must reach at or beyond both ends of the
-        requested region. This is a MARGINAL check, one axis at a time, so it
-        is necessary but not sufficient: candidates lying only along a
-        diagonal span both axes while leaving the corners of the box
-        unvisited. It is a cheap guard against asking the model to predict
-        where nothing was measured, not a convex-hull test.
+    def _check_region_is_covered(self, bounds, allow_extrapolation):
+        """Refuse a prediction region that reaches outside the candidates.
+
+        Two checks. First, per control, the candidates must reach at or beyond
+        both ends of the region. Then the region must lie inside the
+        candidates' CONVEX HULL: inside it a prediction interpolates between
+        candidates, outside it extrapolates. The per-axis check alone is
+        necessary but not sufficient -- candidates filling a disk span both
+        axes of the square around it while leaving its corners unvisited, and
+        a constrained feasible region is usually far smaller than its bounding
+        box.
+
+        The region is a box, and a hull is convex, so the box lies inside the
+        hull exactly when all 2**n of its corners do. Each corner is tested
+        with a small linear program: it is in the hull when it is a weighted
+        average of the candidates, with non-negative weights summing to one.
+        That works in any dimension, including for a flat candidate set where
+        a triangulation would fail. Controls are scaled to [0, 1] by the
+        candidates' range first, so the tolerance means the same on every
+        axis. For a full factorial grid the hull is the bounding box, so only
+        irregular candidate sets can fail the second check.
+
+        Containment means "no extrapolation", not "well supported": a few
+        widely spaced candidates can enclose a region they cover thinly.
         """
         cand = np.atleast_2d(np.asarray(self.ti_controls_candidates, float))
         offenders = []
@@ -8127,7 +8171,30 @@ class Designer:
                     f"  {name}: region [{lo:g}, {hi:g}] is not covered by "
                     f"candidates spanning [{c_lo:g}, {c_hi:g}]")
         if not offenders:
-            return
+            corners = self._region_corners_outside_hull(cand, bounds)
+            if not corners:
+                return
+            names = (list(self.ti_controls_names) if self.ti_controls_names is not None
+                     else [f"Time-invariant Control {j}" for j in range(cand.shape[1])])
+            shown = [", ".join(f"{n}={v:g}" for n, v in zip(names, c)) for c in corners[:5]]
+            more = (f"\n  ... and {len(corners) - 5} more" if len(corners) > 5 else "")
+            detail = ("Each control's range is covered, but the region's corners\n"
+                      + "\n".join(f"  ({s})" for s in shown) + more
+                      + "\nlie outside the convex hull of the candidates: no "
+                        "weighted average of candidates reaches them.")
+            if allow_extrapolation:
+                import warnings as _w
+                _w.warn("The prediction region reaches outside the candidates, so "
+                        "the design is being optimised for predictions at "
+                        "conditions no candidate brackets:\n" + detail,
+                        RuntimeWarning, stacklevel=3)
+                return
+            raise SyntaxError(
+                "The prediction region reaches outside the candidates. " + detail
+                + "\nThe candidates are the conditions you have declared you can "
+                  "actually run, so a region outside them asks the model to "
+                  "extrapolate. Narrow the bounds, add candidates, or pass "
+                  "allow_extrapolation=True if that is deliberate.")
         detail = "\n".join(offenders)
         if allow_extrapolation:
             import warnings as _w
@@ -8183,7 +8250,9 @@ class Designer:
             points, weights (array, optional): an explicit rule, bypassing
                 generation. ``weights`` defaults to uniform.
             allow_extrapolation (bool): downgrade the coverage refusal to a
-                warning. A gate, not a remedy.
+                warning. The region must lie inside the convex hull of the
+                candidates -- every corner a weighted average of candidates --
+                not merely inside each control's range. A gate, not a remedy.
             seed (int): Sobol seed. Fixed by default so a design is
                 reproducible.
 
@@ -8417,7 +8486,7 @@ class Designer:
                 "find_optimal_operating_point() first."
             )
 
-        if self.dw_spt is None:
+        if self.dw_spt is None and self._dynamic_system:
             raise SyntaxError(
                 "dw_spt must be set before calling design_v_optimal(). "
                 "e.g. designer.dw_spt = np.array([t_final])"

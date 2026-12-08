@@ -615,9 +615,11 @@ average stops changing. Three rules a user will meet:
 
 - `bounds` is required. It is not taken from the candidate grid, because the
   region you need predictions over is your decision.
-- A region wider than the candidate grid is refused: it asks the model to
-  predict where nothing will be measured. `allow_extrapolation=True` turns the
-  refusal into a warning.
+- A region reaching outside the candidates is refused: it asks the model to
+  predict where nothing will be measured. The test is against the candidates'
+  convex hull, not just each control's range, so an irregular candidate set —
+  a constrained feasible region, say — is held to its actual shape.
+  `allow_extrapolation=True` turns the refusal into a warning.
 - On a dynamic model, `times` is required.
 
 The criterion value is an average over the region: comparable between designs

@@ -3740,13 +3740,14 @@
                 <span class="c1"># with dw_tic and dw_spt correctly set, telling the user to do</span>
                 <span class="c1"># what they had just done. design_v_optimal() worked only</span>
                 <span class="c1"># because it builds W itself beforehand.</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_tic</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_tic</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                                                <span class="ow">or</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span><span class="p">):</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_eval_W_matrix</span><span class="p">()</span>
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">missing</span> <span class="o">=</span> <span class="p">[]</span>
                     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_tic</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                         <span class="n">missing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;designer.dw_tic&quot;</span><span class="p">)</span>
-                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span><span class="p">:</span>
                         <span class="n">missing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;designer.dw_spt&quot;</span><span class="p">)</span>
                     <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
                         <span class="s2">&quot;The V-optimal criterion needs the prediction &quot;</span>
@@ -8160,7 +8161,7 @@
                 <span class="s2">&quot;dw_tic is not set. Assign designer.dw_tic directly, or call &quot;</span>
                 <span class="s2">&quot;find_optimal_operating_point() first.&quot;</span>
             <span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">SyntaxError</span><span class="p">(</span>
                 <span class="s2">&quot;dw_spt must be set before calling _eval_W_matrix(). &quot;</span>
                 <span class="s2">&quot;Specify the sampling times at which prediction accuracy matters, &quot;</span>
@@ -8174,7 +8175,16 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">dw_tvc</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_tvc</span>
 
-        <span class="n">dw_spt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span><span class="p">)</span>
+        <span class="c1"># A static model has no time axis: dw_spt is not needed, and more than</span>
+        <span class="c1"># one entry would be silently meaningless -- it used to be collapsed</span>
+        <span class="c1"># to a single placeholder without a word.</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> \
+                <span class="ow">and</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span><span class="p">)</span><span class="o">.</span><span class="n">size</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">SyntaxError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;dw_spt has </span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="si">}</span><span class="s2"> entries, but this &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;is a static model, which has no time axis. Leave dw_spt unset &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;for a static model.&quot;</span><span class="p">)</span>
+        <span class="n">dw_spt</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_1d</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span>
 
         <span class="c1"># for non-dynamic systems sampling times are irrelevant — force a single</span>
         <span class="c1"># dummy spt so the loop runs once and shape arithmetic stays consistent</span>
@@ -8349,15 +8359,49 @@
         <span class="n">pts</span> <span class="o">=</span> <span class="n">lo</span> <span class="o">+</span> <span class="n">sample</span> <span class="o">*</span> <span class="p">(</span><span class="n">hi</span> <span class="o">-</span> <span class="n">lo</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">pts</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">pts</span><span class="p">),</span> <span class="mf">1.0</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="n">pts</span><span class="p">))</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_check_region_is_covered</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">allow_extrapolation</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Refuse a prediction region wider than the candidate grid.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_region_corners_outside_hull</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cand</span><span class="p">,</span> <span class="n">bounds</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;The corners of the box ``bounds`` lying outside the convex hull of</span>
+<span class="sd">        ``cand``, in the controls&#39; own units. See _check_region_is_covered.&quot;&quot;&quot;</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">scipy.optimize</span><span class="w"> </span><span class="kn">import</span> <span class="n">linprog</span>
+        <span class="n">lo_c</span><span class="p">,</span> <span class="n">hi_c</span> <span class="o">=</span> <span class="n">cand</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">cand</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">span</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">hi_c</span> <span class="o">&gt;</span> <span class="n">lo_c</span><span class="p">,</span> <span class="n">hi_c</span> <span class="o">-</span> <span class="n">lo_c</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+        <span class="n">C</span> <span class="o">=</span> <span class="p">(</span><span class="n">cand</span> <span class="o">-</span> <span class="n">lo_c</span><span class="p">)</span> <span class="o">/</span> <span class="n">span</span>
+        <span class="n">n_c</span> <span class="o">=</span> <span class="n">C</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">A_eq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">([</span><span class="n">C</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">((</span><span class="mi">1</span><span class="p">,</span> <span class="n">n_c</span><span class="p">))])</span>
+        <span class="n">corners</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">product</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">)),</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">outside</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">corner</span> <span class="ow">in</span> <span class="n">corners</span><span class="p">:</span>
+            <span class="n">b_eq</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">corner</span> <span class="o">-</span> <span class="n">lo_c</span><span class="p">)</span> <span class="o">/</span> <span class="n">span</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
+            <span class="n">res</span> <span class="o">=</span> <span class="n">linprog</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">n_c</span><span class="p">),</span> <span class="n">A_eq</span><span class="o">=</span><span class="n">A_eq</span><span class="p">,</span> <span class="n">b_eq</span><span class="o">=</span><span class="n">b_eq</span><span class="p">,</span>
+                          <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span> <span class="n">method</span><span class="o">=</span><span class="s2">&quot;highs&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">outside</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">corner</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">outside</span>
 
-<span class="sd">        Per control, the candidates must reach at or beyond both ends of the</span>
-<span class="sd">        requested region. This is a MARGINAL check, one axis at a time, so it</span>
-<span class="sd">        is necessary but not sufficient: candidates lying only along a</span>
-<span class="sd">        diagonal span both axes while leaving the corners of the box</span>
-<span class="sd">        unvisited. It is a cheap guard against asking the model to predict</span>
-<span class="sd">        where nothing was measured, not a convex-hull test.</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_check_region_is_covered</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">allow_extrapolation</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Refuse a prediction region that reaches outside the candidates.</span>
+
+<span class="sd">        Two checks. First, per control, the candidates must reach at or beyond</span>
+<span class="sd">        both ends of the region. Then the region must lie inside the</span>
+<span class="sd">        candidates&#39; CONVEX HULL: inside it a prediction interpolates between</span>
+<span class="sd">        candidates, outside it extrapolates. The per-axis check alone is</span>
+<span class="sd">        necessary but not sufficient -- candidates filling a disk span both</span>
+<span class="sd">        axes of the square around it while leaving its corners unvisited, and</span>
+<span class="sd">        a constrained feasible region is usually far smaller than its bounding</span>
+<span class="sd">        box.</span>
+
+<span class="sd">        The region is a box, and a hull is convex, so the box lies inside the</span>
+<span class="sd">        hull exactly when all 2**n of its corners do. Each corner is tested</span>
+<span class="sd">        with a small linear program: it is in the hull when it is a weighted</span>
+<span class="sd">        average of the candidates, with non-negative weights summing to one.</span>
+<span class="sd">        That works in any dimension, including for a flat candidate set where</span>
+<span class="sd">        a triangulation would fail. Controls are scaled to [0, 1] by the</span>
+<span class="sd">        candidates&#39; range first, so the tolerance means the same on every</span>
+<span class="sd">        axis. For a full factorial grid the hull is the bounding box, so only</span>
+<span class="sd">        irregular candidate sets can fail the second check.</span>
+
+<span class="sd">        Containment means &quot;no extrapolation&quot;, not &quot;well supported&quot;: a few</span>
+<span class="sd">        widely spaced candidates can enclose a region they cover thinly.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="n">cand</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ti_controls_candidates</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span>
         <span class="n">offenders</span> <span class="o">=</span> <span class="p">[]</span>
@@ -8371,7 +8415,30 @@
                     <span class="sa">f</span><span class="s2">&quot;  </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: region [</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">] is not covered by &quot;</span>
                     <span class="sa">f</span><span class="s2">&quot;candidates spanning [</span><span class="si">{</span><span class="n">c_lo</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">c_hi</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">]&quot;</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">offenders</span><span class="p">:</span>
-            <span class="k">return</span>
+            <span class="n">corners</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_region_corners_outside_hull</span><span class="p">(</span><span class="n">cand</span><span class="p">,</span> <span class="n">bounds</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">corners</span><span class="p">:</span>
+                <span class="k">return</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">ti_controls_names</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">ti_controls_names</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+                     <span class="k">else</span> <span class="p">[</span><span class="sa">f</span><span class="s2">&quot;Time-invariant Control </span><span class="si">{</span><span class="n">j</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">cand</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])])</span>
+            <span class="n">shown</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;, &quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">v</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">c</span><span class="p">))</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">corners</span><span class="p">[:</span><span class="mi">5</span><span class="p">]]</span>
+            <span class="n">more</span> <span class="o">=</span> <span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="se">\n</span><span class="s2">  ... and </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">corners</span><span class="p">)</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">5</span><span class="si">}</span><span class="s2"> more&quot;</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">corners</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">5</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="n">detail</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;Each control&#39;s range is covered, but the region&#39;s corners</span><span class="se">\n</span><span class="s2">&quot;</span>
+                      <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;  (</span><span class="si">{</span><span class="n">s</span><span class="si">}</span><span class="s2">)&quot;</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">shown</span><span class="p">)</span> <span class="o">+</span> <span class="n">more</span>
+                      <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">lie outside the convex hull of the candidates: no &quot;</span>
+                        <span class="s2">&quot;weighted average of candidates reaches them.&quot;</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">allow_extrapolation</span><span class="p">:</span>
+                <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_w</span>
+                <span class="n">_w</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="s2">&quot;The prediction region reaches outside the candidates, so &quot;</span>
+                        <span class="s2">&quot;the design is being optimised for predictions at &quot;</span>
+                        <span class="s2">&quot;conditions no candidate brackets:</span><span class="se">\n</span><span class="s2">&quot;</span> <span class="o">+</span> <span class="n">detail</span><span class="p">,</span>
+                        <span class="ne">RuntimeWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+                <span class="k">return</span>
+            <span class="k">raise</span> <span class="ne">SyntaxError</span><span class="p">(</span>
+                <span class="s2">&quot;The prediction region reaches outside the candidates. &quot;</span> <span class="o">+</span> <span class="n">detail</span>
+                <span class="o">+</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">The candidates are the conditions you have declared you can &quot;</span>
+                  <span class="s2">&quot;actually run, so a region outside them asks the model to &quot;</span>
+                  <span class="s2">&quot;extrapolate. Narrow the bounds, add candidates, or pass &quot;</span>
+                  <span class="s2">&quot;allow_extrapolation=True if that is deliberate.&quot;</span><span class="p">)</span>
         <span class="n">detail</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">offenders</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">allow_extrapolation</span><span class="p">:</span>
             <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">_w</span>
@@ -8429,7 +8496,9 @@
 <span class="sd">            points, weights (array, optional): an explicit rule, bypassing</span>
 <span class="sd">                generation. ``weights`` defaults to uniform.</span>
 <span class="sd">            allow_extrapolation (bool): downgrade the coverage refusal to a</span>
-<span class="sd">                warning. A gate, not a remedy.</span>
+<span class="sd">                warning. The region must lie inside the convex hull of the</span>
+<span class="sd">                candidates -- every corner a weighted average of candidates --</span>
+<span class="sd">                not merely inside each control&#39;s range. A gate, not a remedy.</span>
 <span class="sd">            seed (int): Sobol seed. Fixed by default so a design is</span>
 <span class="sd">                reproducible.</span>
 
@@ -8669,7 +8738,7 @@
                 <span class="s2">&quot;find_optimal_operating_point() first.&quot;</span>
             <span class="p">)</span>
 
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">dw_spt</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">SyntaxError</span><span class="p">(</span>
                 <span class="s2">&quot;dw_spt must be set before calling design_v_optimal(). &quot;</span>
                 <span class="s2">&quot;e.g. designer.dw_spt = np.array([t_final])&quot;</span>
