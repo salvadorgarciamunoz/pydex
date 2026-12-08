@@ -71,6 +71,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Experimental features are labelled.** The prediction-variance criteria (dg,
+  di, ag, ai, eg, ei, vdi) and `reset_pvar_logdet_mode()`, and CVaR design
+  (`solve_cvar_problem()`, `cvar_d_opt_criterion`, its three plots and `beta`),
+  open their docstrings with the same sentence: they are outside pydex's
+  stability promise and may change or be removed without a deprecation period.
+  The criteria are tested only at fixed efforts, and `di` does not converge in
+  capability-suite section 29; CVaR has no reference value or example.
+
 - **Criterion values are reported in their natural form — a breaking change.**
   The reported value was the negated optimiser objective. That reads
   naturally for a maximised criterion (D: log det FIM) but not for a

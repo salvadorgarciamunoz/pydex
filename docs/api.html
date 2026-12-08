@@ -406,6 +406,9 @@ operating profile at which prediction accuracy is required — then call
 </section>
 <section id="prediction-variance-family-dg-di-ag-ai-eg-ei-vdi">
 <h3>Prediction-variance family (dg, di, ag, ai, eg, ei, vdi)<a class="headerlink" href="#prediction-variance-family-dg-di-ag-ai-eg-ei-vdi" title="Link to this heading"></a></h3>
+<p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period. That covers the seven criteria,
+<code class="docutils literal notranslate"><span class="pre">reset_pvar_logdet_mode()</span></code> and the <code class="docutils literal notranslate"><span class="pre">pvars</span></code> they leave behind.</p>
 <p>These act on the prediction-variance block <code class="docutils literal notranslate"><span class="pre">PVAR</span> <span class="pre">=</span> <span class="pre">f·FIM^-1·f^T</span></code> formed per
 candidate and sampling time, rather than on the FIM directly. The first
 letter is the aggregation over PVAR and the second is the aggregation over
@@ -487,6 +490,9 @@ the average.</p>
 </section>
 <section id="cvar-d-risk-averse">
 <h3>CVaR-D (risk-averse)<a class="headerlink" href="#cvar-d-risk-averse" title="Link to this heading"></a></h3>
+<p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period. That covers <a class="reference internal" href="#pydex.core.designer.Designer.solve_cvar_problem" title="pydex.core.designer.Designer.solve_cvar_problem"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve_cvar_problem()</span></code></a>,
+<code class="docutils literal notranslate"><span class="pre">cvar_d_opt_criterion</span></code>, its three plots and <code class="docutils literal notranslate"><span class="pre">beta</span></code>.</p>
 <p><code class="docutils literal notranslate"><span class="pre">cvar_d_opt_criterion</span></code>, driven by <a class="reference internal" href="#pydex.core.designer.Designer.solve_cvar_problem" title="pydex.core.designer.Designer.solve_cvar_problem"><code class="xref py py-meth docutils literal notranslate"><span class="pre">solve_cvar_problem()</span></code></a> rather than
 <a class="reference internal" href="#pydex.core.designer.Designer.design_experiment" title="pydex.core.designer.Designer.design_experiment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">design_experiment()</span></code></a>. Where a pseudo-Bayesian design optimises the
 AVERAGE over scenarios, a CVaR design optimises the average over the WORST
@@ -499,6 +505,7 @@ criterion whose name does not contain <code class="docutils literal notranslate"
 </section>
 <section id="u-optimal">
 <h3>U-optimal<a class="headerlink" href="#u-optimal" title="Link to this heading"></a></h3>
+<p>Deprecated: <code class="docutils literal notranslate"><span class="pre">u_opt_criterion</span></code> warns that it will be removed in pydex 1.0.</p>
 <p><code class="docutils literal notranslate"><span class="pre">u_opt_criterion</span></code> — maximises the squared Frobenius norm of the FIM,
 <code class="docutils literal notranslate"><span class="pre">sum(FIM</span> <span class="pre">*</span> <span class="pre">FIM)</span></code>. It uses no inverse and no decomposition, so unlike D, A
 and E it stays finite for a singular FIM. That robustness is also its
@@ -1378,7 +1385,9 @@ or parameter set.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.solve_cvar_problem">
 <span class="sig-name descname"><span class="pre">solve_cvar_problem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">criterion</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">beta</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_spt</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_exp</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'ipopt'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_sensitivities</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trim_fim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pseudo_bayesian_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regularize_fim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reso</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_bins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.solve_cvar_problem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.solve_cvar_problem" title="Link to this definition"></a></dt>
-<dd><p>Solve the bi-objective average-CVaR experimental design problem via the
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Solve the bi-objective average-CVaR experimental design problem via the
 epsilon-constraint method using Pyomo.</p>
 </dd></dl>
 
@@ -1549,7 +1558,9 @@ for that case and checks its own Schur complement instead.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.plot_criterion_cdf">
 <span class="sig-name descname"><span class="pre">plot_criterion_cdf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">write</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iteration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(4.5,</span> <span class="pre">3.5)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">annotate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minor_ticks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">legend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.plot_criterion_cdf"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.plot_criterion_cdf" title="Link to this definition"></a></dt>
-<dd><p>Plot the cumulative distribution of the criterion across scenarios.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Plot the cumulative distribution of the criterion across scenarios.</p>
 <p>Pseudo-Bayesian only. Shows how the design performs over the parameter
 prior rather than at a single nominal — what a CVaR design targets.</p>
 <dl class="field-list simple">
@@ -1568,7 +1579,9 @@ prior rather than at a single nominal — what a CVaR design targets.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.plot_criterion_pdf">
 <span class="sig-name descname"><span class="pre">plot_criterion_pdf</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n_bins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iteration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">360</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.plot_criterion_pdf"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.plot_criterion_pdf" title="Link to this definition"></a></dt>
-<dd><p>Plot the criterion distribution across scenarios as a histogram.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Plot the criterion distribution across scenarios as a histogram.</p>
 <p>Pseudo-Bayesian counterpart of <a class="reference internal" href="#pydex.core.designer.Designer.plot_criterion_cdf" title="pydex.core.designer.Designer.plot_criterion_cdf"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plot_criterion_cdf()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1819,7 +1832,9 @@ sampling at different times.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.plot_pareto_frontier">
 <span class="sig-name descname"><span class="pre">plot_pareto_frontier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">write</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dpi</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">720</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.plot_pareto_frontier"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.plot_pareto_frontier" title="Link to this definition"></a></dt>
-<dd><p>Plot the CVaR bi-objective Pareto frontier.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Plot the CVaR bi-objective Pareto frontier.</p>
 <p>Meaningful only after a CVaR problem has been solved across several
 confidence levels.</p>
 <dl class="field-list simple">
@@ -2108,7 +2123,9 @@ section of the class docstring.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.dg_opt_criterion">
 <span class="sig-name descname"><span class="pre">dg_opt_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.dg_opt_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.dg_opt_criterion" title="Link to this definition"></a></dt>
-<dd><p>dg-optimality: minimises the WORST (maximum) determinant of the
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>dg-optimality: minimises the WORST (maximum) determinant of the
 prediction variance matrix PVAR over all candidate / sampling-time pairs.</p>
 <p>If the determinant form proves unusable — a near-null direction in the
 sensitivity blocks collapses det(PVAR) to numerical noise, or blocks are
@@ -2122,7 +2139,9 @@ which are immune to that failure mode.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.di_opt_criterion">
 <span class="sig-name descname"><span class="pre">di_opt_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.di_opt_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.di_opt_criterion" title="Link to this definition"></a></dt>
-<dd><p>di-optimality: minimises the SUM of log-determinants of the prediction
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>di-optimality: minimises the SUM of log-determinants of the prediction
 variance matrix PVAR over all candidate / sampling-time pairs.</p>
 <p>Carries the same determinant caveat as dg_opt_criterion: previously a
 single non-positive-definite block forced the sum to +inf and destroyed
@@ -2134,7 +2153,9 @@ ei_opt_criterion are immune to that failure mode.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.ag_opt_criterion">
 <span class="sig-name descname"><span class="pre">ag_opt_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.ag_opt_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.ag_opt_criterion" title="Link to this definition"></a></dt>
-<dd><p>Prediction-variance criterion: worst (maximum) trace of PVAR, minimised.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Prediction-variance criterion: worst (maximum) trace of PVAR, minimised.</p>
 <p>Works on <code class="docutils literal notranslate"><span class="pre">PVAR</span> <span class="pre">=</span> <span class="pre">f</span> <span class="pre">&#64;</span> <span class="pre">FIM^-1</span> <span class="pre">&#64;</span> <span class="pre">f.T</span></code>, the predicted-response covariance
 at each candidate and sampling time, and minimises the worst-case total prediction variance over the
 experimental candidates.</p>
@@ -2160,7 +2181,9 @@ unusable FIM.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.ai_opt_criterion">
 <span class="sig-name descname"><span class="pre">ai_opt_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.ai_opt_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.ai_opt_criterion" title="Link to this definition"></a></dt>
-<dd><p>Prediction-variance criterion: sum trace of PVAR, minimised.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Prediction-variance criterion: sum trace of PVAR, minimised.</p>
 <p>Works on <code class="docutils literal notranslate"><span class="pre">PVAR</span> <span class="pre">=</span> <span class="pre">f</span> <span class="pre">&#64;</span> <span class="pre">FIM^-1</span> <span class="pre">&#64;</span> <span class="pre">f.T</span></code>, the predicted-response covariance
 at each candidate and sampling time, and minimises the total prediction variance summed over the
 experimental candidates.</p>
@@ -2186,7 +2209,9 @@ unusable FIM.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.eg_opt_criterion">
 <span class="sig-name descname"><span class="pre">eg_opt_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eg_opt_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eg_opt_criterion" title="Link to this definition"></a></dt>
-<dd><p>Prediction-variance criterion: worst (maximum) largest eigenvalue of PVAR, minimised.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Prediction-variance criterion: worst (maximum) largest eigenvalue of PVAR, minimised.</p>
 <p>Works on <code class="docutils literal notranslate"><span class="pre">PVAR</span> <span class="pre">=</span> <span class="pre">f</span> <span class="pre">&#64;</span> <span class="pre">FIM^-1</span> <span class="pre">&#64;</span> <span class="pre">f.T</span></code>, the predicted-response covariance
 at each candidate and sampling time, and minimises the worst-case largest prediction variance over the
 experimental candidates.</p>
@@ -2212,7 +2237,9 @@ unusable FIM.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.ei_opt_criterion">
 <span class="sig-name descname"><span class="pre">ei_opt_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.ei_opt_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.ei_opt_criterion" title="Link to this definition"></a></dt>
-<dd><p>Prediction-variance criterion: sum largest eigenvalue of PVAR, minimised.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Prediction-variance criterion: sum largest eigenvalue of PVAR, minimised.</p>
 <p>Works on <code class="docutils literal notranslate"><span class="pre">PVAR</span> <span class="pre">=</span> <span class="pre">f</span> <span class="pre">&#64;</span> <span class="pre">FIM^-1</span> <span class="pre">&#64;</span> <span class="pre">f.T</span></code>, the predicted-response covariance
 at each candidate and sampling time, and minimises the largest prediction variance summed over the
 experimental candidates.</p>
@@ -2407,7 +2434,9 @@ reporting a sum as though it were an average.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.vdi_criterion">
 <span class="sig-name descname"><span class="pre">vdi_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.vdi_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.vdi_criterion" title="Link to this definition"></a></dt>
-<dd><p>vdi-optimality: summed log-determinant of PVAR over the GOAL-ORIENTED
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>vdi-optimality: summed log-determinant of PVAR over the GOAL-ORIENTED
 grid.</p>
 <p>The determinant analogue of V-optimality. <a class="reference internal" href="#pydex.core.designer.Designer.v_opt_criterion" title="pydex.core.designer.Designer.v_opt_criterion"><code class="xref py py-meth docutils literal notranslate"><span class="pre">v_opt_criterion()</span></code></a>
 minimises <code class="docutils literal notranslate"><span class="pre">trace(W</span> <span class="pre">FIM^-1</span> <span class="pre">W^T)</span></code>, the summed prediction variance, which
@@ -2470,7 +2499,9 @@ scoring well here can still leave a parameter combination undetermined.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.cvar_d_opt_criterion">
 <span class="sig-name descname"><span class="pre">cvar_d_opt_criterion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fim</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.cvar_d_opt_criterion"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.cvar_d_opt_criterion" title="Link to this definition"></a></dt>
-<dd><p>D-optimal CVaR criterion.  Called by the CVaR solver with a per-scenario
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>D-optimal CVaR criterion.  Called by the CVaR solver with a per-scenario
 FIM (plain numpy array).  Returns -log-det(fim).</p>
 </dd></dl>
 
@@ -3018,7 +3049,9 @@ too nearly collinear, to enclose a volume in that dimension.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.reset_pvar_logdet_mode">
 <span class="sig-name descname"><span class="pre">reset_pvar_logdet_mode</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.reset_pvar_logdet_mode"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.reset_pvar_logdet_mode" title="Link to this definition"></a></dt>
-<dd><p>Clear the latched det/pseudo-det decision for dg / di / vdi.</p>
+<dd><p>Experimental: outside pydex’s stability promise, and may change or be
+removed without a deprecation period.</p>
+<p>Clear the latched det/pseudo-det decision for dg / di / vdi.</p>
 <p>Called automatically at the start of design_experiment(). Call it
 manually if you change model_parameters, candidates or measurable
 responses and then re-evaluate a determinant-based prediction-variance

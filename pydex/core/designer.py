@@ -453,6 +453,10 @@ class Designer:
 
     Prediction-variance family (dg, di, ag, ai, eg, ei, vdi)
     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    Experimental: outside pydex's stability promise, and may change or be
+    removed without a deprecation period. That covers the seven criteria,
+    ``reset_pvar_logdet_mode()`` and the ``pvars`` they leave behind.
+
     These act on the prediction-variance block ``PVAR = f·FIM^-1·f^T`` formed per
     candidate and sampling time, rather than on the FIM directly. The first
     letter is the aggregation over PVAR and the second is the aggregation over
@@ -538,6 +542,10 @@ class Designer:
 
     CVaR-D (risk-averse)
     ^^^^^^^^^^^^^^^^^^^^
+    Experimental: outside pydex's stability promise, and may change or be
+    removed without a deprecation period. That covers :meth:`solve_cvar_problem`,
+    ``cvar_d_opt_criterion``, its three plots and ``beta``.
+
     ``cvar_d_opt_criterion``, driven by :meth:`solve_cvar_problem` rather than
     :meth:`design_experiment`. Where a pseudo-Bayesian design optimises the
     AVERAGE over scenarios, a CVaR design optimises the average over the WORST
@@ -551,6 +559,8 @@ class Designer:
 
     U-optimal
     ^^^^^^^^^
+    Deprecated: ``u_opt_criterion`` warns that it will be removed in pydex 1.0.
+
     ``u_opt_criterion`` — maximises the squared Frobenius norm of the FIM,
     ``sum(FIM * FIM)``. It uses no inverse and no decomposition, so unlike D, A
     and E it stays finite for a singular FIM. That robustness is also its
@@ -2749,6 +2759,9 @@ class Designer:
                            reso=5, plot=False, n_bins=20, tol=1e-4, dpi=360,
                            **kwargs):
         """
+        Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
         Solve the bi-objective average-CVaR experimental design problem via the
         epsilon-constraint method using Pyomo.
         """
@@ -5174,7 +5187,10 @@ class Designer:
         return self.oed_result
 
     def plot_criterion_cdf(self, write=False, iteration=None, dpi=360, figsize=(4.5, 3.5), annotate=False, minor_ticks=False, legend=False, grid=False):
-        """Plot the cumulative distribution of the criterion across scenarios.
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        Plot the cumulative distribution of the criterion across scenarios.
 
         Pseudo-Bayesian only. Shows how the design performs over the parameter
         prior rather than at a single nominal — what a CVaR design targets.
@@ -5305,7 +5321,10 @@ class Designer:
         return fig
 
     def plot_criterion_pdf(self, n_bins=20, write=False, iteration=None, dpi=360):
-        """Plot the criterion distribution across scenarios as a histogram.
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        Plot the criterion distribution across scenarios as a histogram.
 
         Pseudo-Bayesian counterpart of :meth:`plot_criterion_cdf`.
 
@@ -6809,7 +6828,10 @@ class Designer:
             )
 
     def plot_pareto_frontier(self, write=False, dpi=720):
-        """Plot the CVaR bi-objective Pareto frontier.
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        Plot the CVaR bi-objective Pareto frontier.
 
         Meaningful only after a CVaR problem has been solved across several
         confidence levels.
@@ -7584,6 +7606,9 @@ class Designer:
     # prediction-oriented
     def dg_opt_criterion(self, efforts):
         """
+        Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
         dg-optimality: minimises the WORST (maximum) determinant of the
         prediction variance matrix PVAR over all candidate / sampling-time pairs.
 
@@ -7602,6 +7627,9 @@ class Designer:
 
     def di_opt_criterion(self, efforts):
         """
+        Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
         di-optimality: minimises the SUM of log-determinants of the prediction
         variance matrix PVAR over all candidate / sampling-time pairs.
 
@@ -7617,7 +7645,10 @@ class Designer:
             return self._di_opt_criterion(efforts)
 
     def ag_opt_criterion(self, efforts):
-        """Prediction-variance criterion: worst (maximum) trace of PVAR, minimised.
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        Prediction-variance criterion: worst (maximum) trace of PVAR, minimised.
 
         Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance
         at each candidate and sampling time, and minimises the worst-case total prediction variance over the
@@ -7642,7 +7673,10 @@ class Designer:
             return self._ag_opt_criterion(efforts)
 
     def ai_opt_criterion(self, efforts):
-        """Prediction-variance criterion: sum trace of PVAR, minimised.
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        Prediction-variance criterion: sum trace of PVAR, minimised.
 
         Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance
         at each candidate and sampling time, and minimises the total prediction variance summed over the
@@ -7667,7 +7701,10 @@ class Designer:
             return self._ai_opt_criterion(efforts)
 
     def eg_opt_criterion(self, efforts):
-        """Prediction-variance criterion: worst (maximum) largest eigenvalue of PVAR, minimised.
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        Prediction-variance criterion: worst (maximum) largest eigenvalue of PVAR, minimised.
 
         Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance
         at each candidate and sampling time, and minimises the worst-case largest prediction variance over the
@@ -7692,7 +7729,10 @@ class Designer:
             return self._eg_opt_criterion(efforts)
 
     def ei_opt_criterion(self, efforts):
-        """Prediction-variance criterion: sum largest eigenvalue of PVAR, minimised.
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        Prediction-variance criterion: sum largest eigenvalue of PVAR, minimised.
 
         Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance
         at each candidate and sampling time, and minimises the largest prediction variance summed over the
@@ -8517,7 +8557,10 @@ class Designer:
         return self.v_opt_criterion(efforts)
 
     def vdi_criterion(self, efforts):
-        """vdi-optimality: summed log-determinant of PVAR over the GOAL-ORIENTED
+        """Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
+        vdi-optimality: summed log-determinant of PVAR over the GOAL-ORIENTED
         grid.
 
         The determinant analogue of V-optimality. :meth:`v_opt_criterion`
@@ -8704,6 +8747,9 @@ class Designer:
     # risk-averse
     def cvar_d_opt_criterion(self, fim):
         """
+        Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
         D-optimal CVaR criterion.  Called by the CVaR solver with a per-scenario
         FIM (plain numpy array).  Returns -log-det(fim).
         """
@@ -11656,6 +11702,9 @@ class Designer:
 
     def reset_pvar_logdet_mode(self):
         """
+        Experimental: outside pydex's stability promise, and may change or be
+        removed without a deprecation period.
+
         Clear the latched det/pseudo-det decision for dg / di / vdi.
 
         Called automatically at the start of design_experiment(). Call it

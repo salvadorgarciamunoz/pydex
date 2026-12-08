@@ -529,6 +529,10 @@
 
 <span class="sd">    Prediction-variance family (dg, di, ag, ai, eg, ei, vdi)</span>
 <span class="sd">    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^</span>
+<span class="sd">    Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">    removed without a deprecation period. That covers the seven criteria,</span>
+<span class="sd">    ``reset_pvar_logdet_mode()`` and the ``pvars`` they leave behind.</span>
+
 <span class="sd">    These act on the prediction-variance block ``PVAR = f·FIM^-1·f^T`` formed per</span>
 <span class="sd">    candidate and sampling time, rather than on the FIM directly. The first</span>
 <span class="sd">    letter is the aggregation over PVAR and the second is the aggregation over</span>
@@ -614,6 +618,10 @@
 
 <span class="sd">    CVaR-D (risk-averse)</span>
 <span class="sd">    ^^^^^^^^^^^^^^^^^^^^</span>
+<span class="sd">    Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">    removed without a deprecation period. That covers :meth:`solve_cvar_problem`,</span>
+<span class="sd">    ``cvar_d_opt_criterion``, its three plots and ``beta``.</span>
+
 <span class="sd">    ``cvar_d_opt_criterion``, driven by :meth:`solve_cvar_problem` rather than</span>
 <span class="sd">    :meth:`design_experiment`. Where a pseudo-Bayesian design optimises the</span>
 <span class="sd">    AVERAGE over scenarios, a CVaR design optimises the average over the WORST</span>
@@ -627,6 +635,8 @@
 
 <span class="sd">    U-optimal</span>
 <span class="sd">    ^^^^^^^^^</span>
+<span class="sd">    Deprecated: ``u_opt_criterion`` warns that it will be removed in pydex 1.0.</span>
+
 <span class="sd">    ``u_opt_criterion`` — maximises the squared Frobenius norm of the FIM,</span>
 <span class="sd">    ``sum(FIM * FIM)``. It uses no inverse and no decomposition, so unlike D, A</span>
 <span class="sd">    and E it stays finite for a singular FIM. That robustness is also its</span>
@@ -2869,6 +2879,9 @@
                            <span class="n">reso</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">plot</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">n_bins</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">360</span><span class="p">,</span>
                            <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
 <span class="sd">        Solve the bi-objective average-CVaR experimental design problem via the</span>
 <span class="sd">        epsilon-constraint method using Pyomo.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
@@ -5306,7 +5319,10 @@
 <div class="viewcode-block" id="Designer.plot_criterion_cdf">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.plot_criterion_cdf">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_criterion_cdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">write</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">iteration</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">360</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mf">4.5</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">),</span> <span class="n">annotate</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">minor_ticks</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">legend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">grid</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Plot the cumulative distribution of the criterion across scenarios.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        Plot the cumulative distribution of the criterion across scenarios.</span>
 
 <span class="sd">        Pseudo-Bayesian only. Shows how the design performs over the parameter</span>
 <span class="sd">        prior rather than at a single nominal — what a CVaR design targets.</span>
@@ -5440,7 +5456,10 @@
 <div class="viewcode-block" id="Designer.plot_criterion_pdf">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.plot_criterion_pdf">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_criterion_pdf</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n_bins</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">write</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">iteration</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">360</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Plot the criterion distribution across scenarios as a histogram.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        Plot the criterion distribution across scenarios as a histogram.</span>
 
 <span class="sd">        Pseudo-Bayesian counterpart of :meth:`plot_criterion_cdf`.</span>
 
@@ -6974,7 +6993,10 @@
 <div class="viewcode-block" id="Designer.plot_pareto_frontier">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.plot_pareto_frontier">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">plot_pareto_frontier</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">write</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">720</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Plot the CVaR bi-objective Pareto frontier.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        Plot the CVaR bi-objective Pareto frontier.</span>
 
 <span class="sd">        Meaningful only after a CVaR problem has been solved across several</span>
 <span class="sd">        confidence levels.</span>
@@ -7809,6 +7831,9 @@
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.dg_opt_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">dg_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
 <span class="sd">        dg-optimality: minimises the WORST (maximum) determinant of the</span>
 <span class="sd">        prediction variance matrix PVAR over all candidate / sampling-time pairs.</span>
 
@@ -7830,6 +7855,9 @@
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.di_opt_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">di_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
 <span class="sd">        di-optimality: minimises the SUM of log-determinants of the prediction</span>
 <span class="sd">        variance matrix PVAR over all candidate / sampling-time pairs.</span>
 
@@ -7848,7 +7876,10 @@
 <div class="viewcode-block" id="Designer.ag_opt_criterion">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.ag_opt_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">ag_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Prediction-variance criterion: worst (maximum) trace of PVAR, minimised.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        Prediction-variance criterion: worst (maximum) trace of PVAR, minimised.</span>
 
 <span class="sd">        Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance</span>
 <span class="sd">        at each candidate and sampling time, and minimises the worst-case total prediction variance over the</span>
@@ -7876,7 +7907,10 @@
 <div class="viewcode-block" id="Designer.ai_opt_criterion">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.ai_opt_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">ai_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Prediction-variance criterion: sum trace of PVAR, minimised.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        Prediction-variance criterion: sum trace of PVAR, minimised.</span>
 
 <span class="sd">        Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance</span>
 <span class="sd">        at each candidate and sampling time, and minimises the total prediction variance summed over the</span>
@@ -7904,7 +7938,10 @@
 <div class="viewcode-block" id="Designer.eg_opt_criterion">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.eg_opt_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">eg_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Prediction-variance criterion: worst (maximum) largest eigenvalue of PVAR, minimised.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        Prediction-variance criterion: worst (maximum) largest eigenvalue of PVAR, minimised.</span>
 
 <span class="sd">        Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance</span>
 <span class="sd">        at each candidate and sampling time, and minimises the worst-case largest prediction variance over the</span>
@@ -7932,7 +7969,10 @@
 <div class="viewcode-block" id="Designer.ei_opt_criterion">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.ei_opt_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">ei_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Prediction-variance criterion: sum largest eigenvalue of PVAR, minimised.</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        Prediction-variance criterion: sum largest eigenvalue of PVAR, minimised.</span>
 
 <span class="sd">        Works on ``PVAR = f @ FIM^-1 @ f.T``, the predicted-response covariance</span>
 <span class="sd">        at each candidate and sampling time, and minimises the largest prediction variance summed over the</span>
@@ -8775,7 +8815,10 @@
 <div class="viewcode-block" id="Designer.vdi_criterion">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.vdi_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">vdi_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;vdi-optimality: summed log-determinant of PVAR over the GOAL-ORIENTED</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
+<span class="sd">        vdi-optimality: summed log-determinant of PVAR over the GOAL-ORIENTED</span>
 <span class="sd">        grid.</span>
 
 <span class="sd">        The determinant analogue of V-optimality. :meth:`v_opt_criterion`</span>
@@ -8968,6 +9011,9 @@
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.cvar_d_opt_criterion">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">cvar_d_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">fim</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
 <span class="sd">        D-optimal CVaR criterion.  Called by the CVaR solver with a per-scenario</span>
 <span class="sd">        FIM (plain numpy array).  Returns -log-det(fim).</span>
 <span class="sd">        &quot;&quot;&quot;</span>
@@ -11944,6 +11990,9 @@
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.reset_pvar_logdet_mode">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">reset_pvar_logdet_mode</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">        Experimental: outside pydex&#39;s stability promise, and may change or be</span>
+<span class="sd">        removed without a deprecation period.</span>
+
 <span class="sd">        Clear the latched det/pseudo-det decision for dg / di / vdi.</span>
 
 <span class="sd">        Called automatically at the start of design_experiment(). Call it</span>
