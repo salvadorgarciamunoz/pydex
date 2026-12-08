@@ -259,7 +259,6 @@ print()
 # n_m_r responses measured at n_spt sampling times, so its information matrix
 # has rank well above 1 and the bound never binds.
 d_at = build_designer()
-d_at._compute_atomics = True
 d_at.eval_sensitivities(save_sensitivities=False)
 d_at.eval_fim(np.ones(d_at.n_c * d_at.n_spt) / (d_at.n_c * d_at.n_spt))
 A_at = np.asarray(d_at.atomic_fims)

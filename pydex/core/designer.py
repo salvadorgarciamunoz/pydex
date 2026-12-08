@@ -1545,6 +1545,43 @@ class Designer:
         """
         return self._dw_tvc
 
+    @property
+    def dw_objective_values(self):
+        """The process objective at each operating point found by
+        :meth:`find_optimal_operating_point`, in the order of :attr:`dw_tic`.
+
+        ``None`` until the search has run. Read-only.
+        """
+        return getattr(self, "_dw_obj_vals", None)
+
+    @property
+    def prior_fim(self):
+        """The prior information matrix set by :meth:`set_prior_fim` or
+        :meth:`set_prior_experiments`, or ``None`` when there is no prior.
+
+        Stored as pydex uses it: normalised by the model parameters, like
+        :attr:`fim`. Read-only; :meth:`clear_prior` removes it.
+        """
+        return self._prior_fim
+
+    @property
+    def fd_num_steps(self):
+        """Richardson-extrapolation steps used for finite-difference
+        sensitivities (default 5).
+
+        Applies wherever pydex takes finite differences, including inside
+        :meth:`design_experiment`. It has no effect on the exact IFT path.
+        """
+        return self._num_steps
+
+    @fd_num_steps.setter
+    def fd_num_steps(self, value):
+        if isinstance(value, bool) or int(value) != value or value < 1:
+            raise ValueError(
+                f"fd_num_steps must be a whole number of at least 1, got {value!r}."
+            )
+        self._num_steps = int(value)
+
     @dw_tvc.setter
     def dw_tvc(self, value):
         """

@@ -386,8 +386,7 @@ Scenarios:
   **not** from the paper: 5 inputs to 3 critical quality attributes, with
   real process constraints. This is the practitioner-oriented walkthrough
   Part A is a six-run study solved uncapped; Part B covers choosing a
-  design size across 6, 8 and 10 runs; Part C exercises the anti-clustering
-  control; Part D exercises the guards. An earlier version also checked
+  design size across 6, 8 and 10 runs; Part C exercises the guards. An earlier version also checked
   Part A against exhaustive enumeration of every subset; at six runs that
   would have quadrupled an already slow check, and the capability suite
   (section 55) already checks bonmin against enumeration on every run. The kinetics

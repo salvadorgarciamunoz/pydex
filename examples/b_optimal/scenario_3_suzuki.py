@@ -11,10 +11,7 @@ feature the paper's two case studies do not cover:
             uncapped.
   Part B -- choosing how many experiments to run: coverage across 6, 8 and
             10 runs, the practical question a chemist actually faces.
-  Part C -- the anti-clustering control (designer._b_opt_min_sep_frac),
-            the discrete analogue of Chen et al.'s log-barrier mu penalty
-            (their Table 4 / Figure 8 clustering problem).
-  Part D -- the guards: what happens if you forget simulate_candidates(),
+  Part C -- the guards: what happens if you forget simulate_candidates(),
             forget n_exp, or pass a pseudo-Bayesian parameter array.
 
 Chemistry: 5 inputs (T, t_rxn, cat_mol, boron_eq, base_eq) -> 3 outputs
@@ -190,66 +187,21 @@ print("Saved suzuki_design_size.png")
 
 
 # =====================================================================
-# PART C -- anti-clustering control
+# PART C -- the guards
 # =====================================================================
 print("\n" + "=" * 74)
-print("PART C: anti-clustering (designer._b_opt_min_sep_frac)")
-print("=" * 74)
-print("Chen et al. hit output-point CLUSTERING with the ellipsoid surrogate")
-print("(their Table 4 shows 6 of 8 points collapsing into 3 tight groups),")
-print("and handled it with a log-barrier penalty (mu). Because our candidates")
-print("are FIXED, pairwise output distances are precomputable constants, so")
-print("the same effect is achieved with linear mutual-exclusion constraints")
-print("-- no penalty parameter to tune, no added nonlinearity.\n")
-
-Ymean, Ystd = Y.mean(axis=0), Y.std(axis=0)
-Yz = (Y - Ymean) / Ystd
-
-
-def min_pairwise_sep(idx):
-    sub = Yz[idx]
-    dmin = np.inf
-    for a in range(len(idx)):
-        for b in range(a + 1, len(idx)):
-            dmin = min(dmin, np.sum((sub[a] - sub[b]) ** 2))
-    return dmin
-
-
-for frac in [0.0, 0.02, 0.05]:
-    d._b_opt_min_sep_frac = frac
-    idx = design_b_opt(d, n_exp=6, output_weight=0.8)
-    print(f"_b_opt_min_sep_frac={frac:<5} design={sorted(idx.tolist())}  "
-          f"min pairwise output sep (sq, z-scored) = {min_pairwise_sep(idx):.4f}")
-d._b_opt_min_sep_frac = 0.0   # reset
-
-print("\nNOTE, honestly: on THIS problem the setting makes no difference --")
-print("all three thresholds return the same design. The output-space term is")
-print("already spreading the selected points far apart (min separation ~3.07 in")
-print("squared z-scored units), so no candidate pair falls below the exclusion")
-print("threshold and no constraints are actually generated. The control is wired")
-print("in and functioning; this case simply does not exhibit the clustering")
-print("pathology it exists to fix. Chen et al.'s clustering arose from their")
-print("CONTINUOUS ellipsoid surrogate placing points at coincident extremities;")
-print("selecting from a fixed, pre-filtered candidate pool is largely immune to")
-print("that failure mode, which is arguably the more interesting result here.")
-
-
-# =====================================================================
-# PART D -- the guards
-# =====================================================================
-print("\n" + "=" * 74)
-print("PART D: guards / error handling")
+print("PART C: guards / error handling")
 print("=" * 74)
 
-# D1: forgot n_exp
+# C1: forgot n_exp
 try:
     e0 = np.ones((N, 1)) / N
     d.design_experiment("B-optimal", solver="bonmin", e0=e0)
-    print("D1 [no n_exp]                 : NO ERROR -- unexpected")
+    print("C1 [no n_exp]                 : NO ERROR -- unexpected")
 except ValueError as exc:
-    print(f"D1 [no n_exp]                 : ValueError -- {str(exc)[:52]}...")
+    print(f"C1 [no n_exp]                 : ValueError -- {str(exc)[:52]}...")
 
-# D2: forgot simulate_candidates()
+# C2: forgot simulate_candidates()
 d2 = Designer()
 d2.simulate = simulate
 d2.model_parameters = np.array([1.0])
@@ -262,11 +214,11 @@ d2.initialize(verbose=0)
 try:
     e0 = np.ones((N, 1)) / N
     d2.design_experiment("B-optimal", n_exp=6, solver="bonmin", e0=e0)
-    print("D2 [no simulate_candidates()] : NO ERROR -- unexpected")
+    print("C2 [no simulate_candidates()] : NO ERROR -- unexpected")
 except RuntimeError as exc:
-    print(f"D2 [no simulate_candidates()] : RuntimeError -- {str(exc)[:48]}...")
+    print(f"C2 [no simulate_candidates()] : RuntimeError -- {str(exc)[:48]}...")
 
-# D3: pseudo-Bayesian parameter array
+# C3: pseudo-Bayesian parameter array
 d3 = Designer()
 d3.simulate = simulate
 d3.model_parameters = np.array([[1.0], [2.0]])   # 2 scenarios
@@ -280,9 +232,9 @@ d3.simulate_candidates()
 try:
     e0 = np.ones((N, 1)) / N
     d3.design_experiment("B-optimal", n_exp=6, solver="bonmin", e0=e0)
-    print("D3 [pseudo-Bayesian]          : NO ERROR -- unexpected")
+    print("C3 [pseudo-Bayesian]          : NO ERROR -- unexpected")
 except ValueError as exc:
-    print(f"D3 [pseudo-Bayesian]          : ValueError -- {str(exc)[:52]}...")
+    print(f"C3 [pseudo-Bayesian]          : ValueError -- {str(exc)[:52]}...")
 
 print("\n" + "=" * 74)
 print("Suzuki scenario complete.")

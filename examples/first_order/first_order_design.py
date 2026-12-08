@@ -185,7 +185,7 @@ def build_pyomo_model(ti_controls, model_parameters, sampling_times=None, nfe=20
     t_sorted_full = sorted(m.t)
 
     # Return only t_f as the "sampling time" — for signature-1 models pydex
-    # passes self._current_spt=[0.0] as a placeholder, and the designer snaps
+    # passes a placeholder sampling time of [0.0], and the designer snaps
     # to the nearest time in t_sorted. By returning [t_f] as t_sorted, the
     # snap always lands on A[t_f], which is the correct output variable.
     t_sorted = [t_sorted_full[-1]]   # only the endpoint matters for output extraction

@@ -73,7 +73,7 @@ designer_1.sampling_times_candidates = np.array([
     np.linspace(0, 50, 101)
     for _ in tic
 ])
-designer_1._num_steps = 15
+designer_1.fd_num_steps = 15
 designer_1.initialize(verbose=2)
 
 """

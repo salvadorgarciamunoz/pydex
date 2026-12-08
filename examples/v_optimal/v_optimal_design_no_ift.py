@@ -1086,7 +1086,7 @@ if __name__ == "__main__":
     # rounding is fragile: copies straddling a rounding boundary survive as
     # "different" points, and W then counts the same prediction target twice,
     # doubling J_V.
-    best_idx = np.argmax(designer._dw_obj_vals)
+    best_idx = np.argmax(designer.dw_objective_values)
     dw_tic = dw_tic[[best_idx]]
     designer.dw_tic = dw_tic
     T0_opt, Tj_opt, cat_opt = dw_tic[0]

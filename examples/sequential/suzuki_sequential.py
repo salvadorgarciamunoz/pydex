@@ -332,7 +332,7 @@ designer.set_prior_experiments(
     ti_controls=SCREEN,
     model_parameters=np.array([round1_fit[name] for name in free_names]),
 )
-print(f"  prior FIM rank: {np.linalg.matrix_rank(designer._prior_fim)}"
+print(f"  prior FIM rank: {np.linalg.matrix_rank(designer.prior_fim)}"
       f" of {designer.n_mp}")
 
 designer.design_experiment("D-optimal", solver=SOLVER, write=False)

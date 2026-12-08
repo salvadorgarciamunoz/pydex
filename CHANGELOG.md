@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`dw_objective_values`, `prior_fim` and `fd_num_steps`**: public names for
+  values and an option the examples could only reach through private
+  attributes. The first two are read-only: the process objective at each
+  operating point `find_optimal_operating_point()` found, and the prior
+  information matrix. `fd_num_steps` sets the Richardson-extrapolation steps for
+  finite-difference sensitivities (default 5), wherever pydex takes them.
+
 ### Fixed
 
 - **Saving works in Jupyter notebooks, interactive sessions and `python -c`.**

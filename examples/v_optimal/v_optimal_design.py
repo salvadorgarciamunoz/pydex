@@ -1369,9 +1369,9 @@ if __name__ == "__main__":
     # includes the exact requested sampling time points — no snapping,
     # no interpolation error, perfect consistency with simulate().
     def pyomo_model_fn_with_spt(tic, theta, sampling_times=None):
-        # sampling_times is injected by the parallel worker for each candidate.
-        # In the sequential path, designer._current_spt is used instead.
-        spt = sampling_times if sampling_times is not None else designer._current_spt
+        # pydex passes the candidate's sampling times as sampling_times, on
+        # both the parallel and the sequential path.
+        spt = sampling_times
         if spt is None or len(spt) == 0:
             spt = [T_FINAL]
         return build_pyomo_model(tic, theta, sampling_times=spt)
@@ -1440,7 +1440,7 @@ if __name__ == "__main__":
     # Multi-start may find multiple local optima — we pass only the best
     # to the V-optimal design so the W matrix encodes a single prediction target,
     # which gives a cleaner, more interpretable V-optimal design.
-    best_idx = np.argmax(designer._dw_obj_vals)
+    best_idx = np.argmax(designer.dw_objective_values)
     dw_tic   = dw_tic[[best_idx]]
     designer.dw_tic = dw_tic
     T0_opt, Tj_opt, cat_opt = dw_tic[0]

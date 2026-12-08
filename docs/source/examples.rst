@@ -437,8 +437,7 @@ The scenarios:
   coupling, **not** from the paper: five inputs to three critical quality
   attributes under real process constraints. This is the practitioner-facing
   walkthrough. Part A is a six-run study solved uncapped; Part B covers
-  choosing a design size across 6, 8 and 10 runs; Part C exercises the
-  anti-clustering control; Part D exercises the guards. The kinetics are representative of a realistic system rather than
+  choosing a design size across 6, 8 and 10 runs; Part C exercises the guards. The kinetics are representative of a realistic system rather than
   fitted to a particular substrate.
 
 Running them

@@ -64,6 +64,9 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.tv_controls_candidates"><code class="docutils literal notranslate"><span class="pre">Designer.tv_controls_candidates</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.sampling_times_candidates"><code class="docutils literal notranslate"><span class="pre">Designer.sampling_times_candidates</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.dw_tic"><code class="docutils literal notranslate"><span class="pre">Designer.dw_tic</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.dw_objective_values"><code class="docutils literal notranslate"><span class="pre">Designer.dw_objective_values</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.prior_fim"><code class="docutils literal notranslate"><span class="pre">Designer.prior_fim</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.fd_num_steps"><code class="docutils literal notranslate"><span class="pre">Designer.fd_num_steps</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.dw_tvc"><code class="docutils literal notranslate"><span class="pre">Designer.dw_tvc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.interest_parameters"><code class="docutils literal notranslate"><span class="pre">Designer.interest_parameters</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.detect_sensitivity_analysis_function"><code class="docutils literal notranslate"><span class="pre">Designer.detect_sensitivity_analysis_function()</span></code></a></li>
@@ -1044,6 +1047,32 @@ rebuilt at the new point. Setting <code class="docutils literal notranslate"><sp
 <dd class="field-odd"><p><a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)">numpy.ndarray</a></p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.dw_objective_values">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dw_objective_values</span></span><a class="headerlink" href="#pydex.core.designer.Designer.dw_objective_values" title="Link to this definition"></a></dt>
+<dd><p>The process objective at each operating point found by
+<a class="reference internal" href="#pydex.core.designer.Designer.find_optimal_operating_point" title="pydex.core.designer.Designer.find_optimal_operating_point"><code class="xref py py-meth docutils literal notranslate"><span class="pre">find_optimal_operating_point()</span></code></a>, in the order of <a class="reference internal" href="#pydex.core.designer.Designer.dw_tic" title="pydex.core.designer.Designer.dw_tic"><code class="xref py py-attr docutils literal notranslate"><span class="pre">dw_tic</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">None</span></code> until the search has run. Read-only.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.prior_fim">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">prior_fim</span></span><a class="headerlink" href="#pydex.core.designer.Designer.prior_fim" title="Link to this definition"></a></dt>
+<dd><p>The prior information matrix set by <a class="reference internal" href="#pydex.core.designer.Designer.set_prior_fim" title="pydex.core.designer.Designer.set_prior_fim"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_prior_fim()</span></code></a> or
+<a class="reference internal" href="#pydex.core.designer.Designer.set_prior_experiments" title="pydex.core.designer.Designer.set_prior_experiments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_prior_experiments()</span></code></a>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when there is no prior.</p>
+<p>Stored as pydex uses it: normalised by the model parameters, like
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">fim</span></code>. Read-only; <a class="reference internal" href="#pydex.core.designer.Designer.clear_prior" title="pydex.core.designer.Designer.clear_prior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clear_prior()</span></code></a> removes it.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.fd_num_steps">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">fd_num_steps</span></span><a class="headerlink" href="#pydex.core.designer.Designer.fd_num_steps" title="Link to this definition"></a></dt>
+<dd><p>Richardson-extrapolation steps used for finite-difference
+sensitivities (default 5).</p>
+<p>Applies wherever pydex takes finite differences, including inside
+<a class="reference internal" href="#pydex.core.designer.Designer.design_experiment" title="pydex.core.designer.Designer.design_experiment"><code class="xref py py-meth docutils literal notranslate"><span class="pre">design_experiment()</span></code></a>. It has no effect on the exact IFT path.</p>
 </dd></dl>
 
 <dl class="py property">

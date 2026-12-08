@@ -57,7 +57,6 @@ theta_nom = np.array([1.0, 1.0])   # [k1, k2]
 designer.model_parameters = theta_nom
 
 designer.error_cov = np.diag([0.01, 0.01, 0.01])
-designer._norm_sens_by_params = True   # already the default; kept for clarity
 designer.initialize(verbose=2)
 designer.sens_report_freq = 2
 
