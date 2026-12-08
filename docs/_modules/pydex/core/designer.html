@@ -923,6 +923,11 @@
 <span class="sd">        response_unit_names         units, for axis labels</span>
 <span class="sd">        time_unit_name              units, for axis labels</span>
 
+<span class="sd">    `candidate_names` labels the plot titles of :meth:`plot_predictions` and is</span>
+<span class="sd">    returned by :meth:`diagnose_sensitivity`; the reports and the design table</span>
+<span class="sd">    identify candidates by position, counting from 1, so a report&#39;s candidate</span>
+<span class="sd">    ``N`` is ``candidate_names[N - 1]``.</span>
+
 <span class="sd">    `model_parameter_names` is the only one that is more than cosmetic:</span>
 <span class="sd">    `interest_parameters` is matched against it by exact string equality, so</span>
 <span class="sd">    Ds-optimal design needs it (see `interest_parameters`).</span>
@@ -7155,8 +7160,8 @@
 <span class="sd">          it does not correspond to anything in the original candidate pool.</span>
 <span class="sd">        * ``Candidate`` -- 1-indexed position in the original candidate</span>
 <span class="sd">          pool. Kept purely for cross-reference with plot legends, solver</span>
-<span class="sd">          progress logs, and ``candidate_names`` in exported results -- not</span>
-<span class="sd">          needed to run the protocol itself.</span>
+<span class="sd">          progress logs and ``candidate_names``, where this column&#39;s ``N`` is</span>
+<span class="sd">          ``candidate_names[N - 1]`` -- not needed to run the protocol itself.</span>
 <span class="sd">        * one column per entry of ``ti_controls_names``, if any are defined.</span>
 <span class="sd">        * ``Schedule`` -- present ONLY when sampling times were optimised</span>
 <span class="sd">          with a fixed ``n_spt``. Two schedules on the same candidate are</span>

@@ -847,6 +847,11 @@ class Designer:
         response_unit_names         units, for axis labels
         time_unit_name              units, for axis labels
 
+    `candidate_names` labels the plot titles of :meth:`plot_predictions` and is
+    returned by :meth:`diagnose_sensitivity`; the reports and the design table
+    identify candidates by position, counting from 1, so a report's candidate
+    ``N`` is ``candidate_names[N - 1]``.
+
     `model_parameter_names` is the only one that is more than cosmetic:
     `interest_parameters` is matched against it by exact string equality, so
     Ds-optimal design needs it (see `interest_parameters`).
@@ -6984,8 +6989,8 @@ class Designer:
           it does not correspond to anything in the original candidate pool.
         * ``Candidate`` -- 1-indexed position in the original candidate
           pool. Kept purely for cross-reference with plot legends, solver
-          progress logs, and ``candidate_names`` in exported results -- not
-          needed to run the protocol itself.
+          progress logs and ``candidate_names``, where this column's ``N`` is
+          ``candidate_names[N - 1]`` -- not needed to run the protocol itself.
         * one column per entry of ``ti_controls_names``, if any are defined.
         * ``Schedule`` -- present ONLY when sampling times were optimised
           with a fixed ``n_spt``. Two schedules on the same candidate are

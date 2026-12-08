@@ -47,6 +47,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The documentation no longer says candidate names appear in the reports.**
+  The class docstring and `examples/README.md` said `candidate_names` labelled
+  the reports' candidate column; nothing ever read it there. It labels
+  `plot_predictions()` titles and is returned by `diagnose_sensitivity()`. The
+  docs now say so, and how to map a report's candidate N to its name:
+  `candidate_names[N - 1]`.
+
 - **Saving works in Jupyter notebooks, interactive sessions and `python -c`.**
   The result directory was named after the running script, read from
   `__main__.__file__`, which does not exist there — so `save_state()`,

@@ -806,6 +806,10 @@ response_unit_names         units, for axis labels
 time_unit_name              units, for axis labels
 </pre></div>
 </div>
+<p><cite>candidate_names</cite> labels the plot titles of <a class="reference internal" href="#pydex.core.designer.Designer.plot_predictions" title="pydex.core.designer.Designer.plot_predictions"><code class="xref py py-meth docutils literal notranslate"><span class="pre">plot_predictions()</span></code></a> and is
+returned by <a class="reference internal" href="#pydex.core.designer.Designer.diagnose_sensitivity" title="pydex.core.designer.Designer.diagnose_sensitivity"><code class="xref py py-meth docutils literal notranslate"><span class="pre">diagnose_sensitivity()</span></code></a>; the reports and the design table
+identify candidates by position, counting from 1, so a report’s candidate
+<code class="docutils literal notranslate"><span class="pre">N</span></code> is <code class="docutils literal notranslate"><span class="pre">candidate_names[N</span> <span class="pre">-</span> <span class="pre">1]</span></code>.</p>
 <p><cite>model_parameter_names</cite> is the only one that is more than cosmetic:
 <cite>interest_parameters</cite> is matched against it by exact string equality, so
 Ds-optimal design needs it (see <cite>interest_parameters</cite>).</p>
@@ -1878,8 +1882,8 @@ actually run. The number to use when communicating the protocol;
 it does not correspond to anything in the original candidate pool.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Candidate</span></code> – 1-indexed position in the original candidate
 pool. Kept purely for cross-reference with plot legends, solver
-progress logs, and <code class="docutils literal notranslate"><span class="pre">candidate_names</span></code> in exported results – not
-needed to run the protocol itself.</p></li>
+progress logs and <code class="docutils literal notranslate"><span class="pre">candidate_names</span></code>, where this column’s <code class="docutils literal notranslate"><span class="pre">N</span></code> is
+<code class="docutils literal notranslate"><span class="pre">candidate_names[N</span> <span class="pre">-</span> <span class="pre">1]</span></code> – not needed to run the protocol itself.</p></li>
 <li><p>one column per entry of <code class="docutils literal notranslate"><span class="pre">ti_controls_names</span></code>, if any are defined.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">Schedule</span></code> – present ONLY when sampling times were optimised
 with a fixed <code class="docutils literal notranslate"><span class="pre">n_spt</span></code>. Two schedules on the same candidate are

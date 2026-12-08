@@ -23,7 +23,7 @@ mathematics and they change what you can read:
 | `model_parameter_names` | reports, plot axes, the estimability ranking — and `interest_parameters` is matched against it BY NAME, so Ds-optimal needs it |
 | `ti_controls_names` | design-table column headings and effort-plot axes |
 | `response_names` | predicted-response and sensitivity plot axes |
-| `candidate_names` | plot titles and the candidate column; useful when candidates are named lots or formulations rather than grid points |
+| `candidate_names` | `plot_predictions()` titles. The reports identify candidates by position, counting from 1, so report candidate N is `candidate_names[N - 1]` |
 | `tv_controls_names` | time-varying control plots (no example here uses time-varying controls) |
 | `model_parameter_unit_names`, `response_unit_names`, `time_unit_name` | units appended to axis labels |
 
