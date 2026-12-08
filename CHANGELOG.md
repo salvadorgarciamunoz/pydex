@@ -16,6 +16,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   information matrix. `fd_num_steps` sets the Richardson-extrapolation steps for
   finite-difference sensitivities (default 5), wherever pydex takes them.
 
+### Deprecated
+
+- **Eight unused public methods warn that they will be removed in pydex 1.0**:
+  `simulate_optimal_candidates`, `solve_cvar_problem_alt`, `u_opt_criterion`,
+  `plot_prediction_variance`, `save_responses`, `load_atomics`, `start_logging`
+  and `stop_logging`. Nothing in pydex, its examples or its tests uses them, and
+  `u_opt_criterion` is untested and not a standard criterion. The warning is a
+  `FutureWarning`, because a `DeprecationWarning` from a criterion called inside
+  `design_experiment()` would be hidden.
+
+### Removed
+
+- **Eighteen attributes that were set but never read**: `F`,
+  `bayesian_pe_samples`, `cand_cost`, `cost`, `do_sensitivity_analysis`,
+  `mp_covar`, `n_exp`, `normalized_sensitivity`, `opt_eff`, `opt_spt`,
+  `opt_spt_combs`, `opt_tic`, `opt_tvc`, `p_var`, `run_no`, `scr_criterion_val`,
+  `spt_binary` and `spt_cost`. None was documented. Assigning one now raises,
+  like a renamed attribute, rather than being silently accepted. (`n_exp` the
+  argument of `design_experiment()` and `apportion()` is unaffected.)
+- **A second, dead definition of `eval_fim`**: `Designer` defined it twice, the
+  second silently replacing the first. The code was identical; the dead copy is
+  gone.
+
 ### Fixed
 
 - **Saving works in Jupyter notebooks, interactive sessions and `python -c`.**

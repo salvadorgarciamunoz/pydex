@@ -910,10 +910,47 @@ class Designer:
         "responses_names": "response_names",
     }
 
+    # Attributes that were set but never read, removed before 1.0. Assigning one
+    # is refused, like a renamed attribute, because Python would otherwise
+    # accept the assignment and do nothing with it.
+    _REMOVED_ATTRIBUTES = frozenset({
+        "F",
+        "bayesian_pe_samples",
+        "cand_cost",
+        "cost",
+        "do_sensitivity_analysis",
+        "mp_covar",
+        "n_exp",
+        "normalized_sensitivity",
+        "opt_eff",
+        "opt_spt",
+        "opt_spt_combs",
+        "opt_tic",
+        "opt_tvc",
+        "p_var",
+        "run_no",
+        "scr_criterion_val",
+        "spt_binary",
+        "spt_cost",
+    })
+
+    def _warn_deprecated(self, name, reason):
+        """Warn that a public method is deprecated and goes in pydex 1.0.
+
+        FutureWarning, not DeprecationWarning: Python hides the latter unless
+        the call comes from the user's own script, and a criterion such as
+        u_opt_criterion is called from inside design_experiment(), so its
+        warning would never be seen. FutureWarning is shown once per location.
+        """
+        warnings.warn(
+            f"Designer.{name}() is deprecated and will be removed in pydex 1.0: "
+            f"{reason}.", FutureWarning, stacklevel=3)
+
     def __setattr__(self, name, value):
         """Set an attribute, refusing names that were renamed by the refactor.
 
-        Only the handful of names in :attr:`_RENAMED_ATTRIBUTES` are refused;
+        Only the handful of names in :attr:`_RENAMED_ATTRIBUTES` and
+        :attr:`_REMOVED_ATTRIBUTES` are refused;
         every other attribute is set normally, so this does not restrict adding
         your own attributes to a Designer.
 
@@ -921,6 +958,12 @@ class Designer:
             AttributeError: If ``name`` is a superseded attribute name, naming
                 the attribute to use instead.
         """
+        if name in type(self)._REMOVED_ATTRIBUTES:
+            raise AttributeError(
+                f"'{name}' was removed from Designer: pydex never read it, so "
+                f"assigning to it had no effect. It is refused rather than "
+                f"silently ignored."
+            )
         replacement = type(self)._RENAMED_ATTRIBUTES.get(name)
         if replacement is not None:
             raise AttributeError(
@@ -948,7 +991,6 @@ class Designer:
 
         """ In Silico Experiments """
         self._bayes_pe_time = None
-        self.bayesian_pe_samples = None
 
         """ Prior experimental information (sequential MBDoE) """
         self._prior_fim          = None   # stored prior FIM (n_mp x n_mp, normalized)
@@ -1025,7 +1067,6 @@ class Designer:
         self._current_scr = None
         self._pseudo_bayesian_type = None
         self.scr_fims = None
-        self.scr_criterion_val = None
         self._current_scr_mp = None
 
         """ Ds-optimality exclusive """
@@ -1088,24 +1129,14 @@ class Designer:
         self._sensitivity_analysis_done = False
 
         """ The current optimal experimental design """
-        self.opt_eff = None
-        self.opt_tic = None
         self.n_opt_c = None
-        self.mp_covar = None
 
         # exclusive to discrete designs
-        self.spt_binary = None
 
         # exclusive to dynamic systems
-        self.opt_tvc = None
-        self.opt_spt = None
-        self.opt_spt_combs = None
         self.spt_candidates_combs = None
 
         # experimental
-        self.cost = None
-        self.cand_cost = None
-        self.spt_cost = None
         self._norm_sens_by_params = True
 
         """" Type of Problem """
@@ -1117,7 +1148,6 @@ class Designer:
         self._current_criterion = None
         self._efforts_transformed = False
         self._unconstrained_form = False
-        self.normalized_sensitivity = None
         self._dynamic_controls = False
         self._dynamic_system = False
 
@@ -1147,7 +1177,6 @@ class Designer:
         self.model_parameter_names = None
         self.response_names = None
         self.use_finite_difference = True
-        self.do_sensitivity_analysis = False
 
         # ── Pyomo IFT exact-sensitivity ───────────────────────────────────────
         # Set use_pyomo_ift = True and assign pyomo_model_fn to enable exact
@@ -1175,7 +1204,6 @@ class Designer:
         self.atomic_fims = None
         self.apportionments = None
         self.non_trimmed_apportionments = None
-        self.n_exp = None
         self.epsilon = None
         # Actual (criterion-based) rounding efficiency from the last
         # apportion() call, or None when the active criterion has no standard
@@ -1226,13 +1254,10 @@ class Designer:
         """ continuous oed-related quantities """
         # sensitivities
         self.efforts = None
-        self.F = None  # overall regressor matrix
         self.fim = None  # the information matrix for current experimental design
-        self.p_var = None  # the prediction covariance matrix
 
         """ saving, loading attributes """
         # current oed result
-        self.run_no = 1
         self.oed_result = None
         # How the last design solve ended. Set by every solve path through
         # _check_solver_termination() (Pyomo) or from scipy's result (SLSQP).
@@ -2299,6 +2324,7 @@ class Designer:
         Cheaper than :meth:`simulate_candidates` once a design exists. Prompts
         before overwriting stored responses.
         """
+        self._warn_deprecated("simulate_optimal_candidates", "nothing in pydex, its examples or its tests uses it")
         if self.response is not None:
             overwrite = input("Previously stored responses data detected. "
                               "Running this will overwrite stored responses for the "
@@ -4459,6 +4485,7 @@ class Designer:
         Alternative formulation of the bi-objective average-CVaR design problem
         using Pyomo (maximize mean subject to CVaR constraint).
         """
+        self._warn_deprecated("solve_cvar_problem_alt", "nothing in pydex, its examples or its tests uses it; use solve_cvar_problem()")
         self._current_criterion = criterion.__name__
 
         if "cvar" not in self._current_criterion:
@@ -5393,7 +5420,6 @@ class Designer:
                 "but apportion() is redundant here; the design in "
                 "designer.efforts is already the final discrete design."
             )
-        self.n_exp = n_exp
 
         _original_save_atomics = np.copy(self._save_atomics)
         self._save_atomics = False
@@ -5543,7 +5569,6 @@ class Designer:
         # Now the FLAT vector of real supports: no NaN, and .size is the true
         # support count, so Pukelsheim's mu (n_exp - efforts.size / 2) is no
         # longer computed from a padded width.
-        self.opt_eff = flat_efforts
 
         if flat_efforts.size == 0:
             self.apportionments = np.zeros(0)
@@ -7016,12 +7041,14 @@ class Designer:
         Everything printed thereafter — solver output, reports — is captured.
         Pair with :meth:`stop_logging`.
         """
+        self._warn_deprecated("start_logging", "nothing in pydex, its examples or its tests uses it")
         fn = f"log"
         fp = self._generate_result_path(fn, "txt")
         sys.stdout = Logger(file_path=fp)
 
     def stop_logging(self):
         """Restore stdout after :meth:`start_logging`."""
+        self._warn_deprecated("stop_logging", "nothing in pydex, its examples or its tests uses it")
         sys.stdout = sys.__stdout__
 
     def plot_prediction_variance(self, reso=None, bounds=None, alpha=0.5):
@@ -7030,6 +7057,7 @@ class Designer:
         an optimal design is computed. Only supports time-invariant, static systems with
         less than or equal to two inputs and outputs.
         """
+        self._warn_deprecated("plot_prediction_variance", "nothing in pydex, its examples or its tests uses it")
         if self._dynamic_system:
             print(
                 "[WARNING]: dynamic systems are not supported for "
@@ -7373,6 +7401,7 @@ class Designer:
             Currently a no-op. Predicted responses are available on
             :attr:`response` after :meth:`simulate_candidates`.
         """
+        self._warn_deprecated("save_responses", "nothing in pydex, its examples or its tests uses it")
         # TODO: implement save responses
         pass
 
@@ -7404,6 +7433,7 @@ class Designer:
         Args:
             atomic_path (str): Path relative to the current working directory.
         """
+        self._warn_deprecated("load_atomics", "nothing in pydex, its examples or its tests uses it")
         with open(getcwd() + atomic_path, "rb") as file:
             if self._pseudo_bayesian:
                 self.pb_atomic_fims = load(file)
@@ -8628,6 +8658,7 @@ class Designer:
         Returns:
             float: The criterion value, to be MINIMISED.
         """
+        self._warn_deprecated("u_opt_criterion", "it is untested and not a standard design criterion")
         self.eval_fim(efforts, self.model_parameters)
         return -np.sum(np.multiply(self.fim, self.fim))
 
@@ -9126,41 +9157,6 @@ class Designer:
                     txt.write("".center(121, "-") + '\n')
                     np.savetxt(txt, self.sensitivities[ic, isa, :], fmt=fmt)
                 txt.write("".center(121, "=") + '\n')
-
-    def eval_fim(self, efforts, store_predictions=True):
-        """
-        Main evaluator for constructing the FIM from obtained sensitivities, stored in
-        self.fim. When problem does not require large memory, will store atomic FIMs. The
-        atomic FIMs for the c-th candidate is accessed through self.atomic_fims[c],
-        returning a symmetric n_mp x n_mp 2D numpy array.
-
-        When used for pseudo-Bayesian problems, the FIM is computed for each parameter
-        scenario, stored in self.scr_fims. The atomic FIMs are stored as a 4D np.array,
-        with dimensions (in order) n_scr, n_c, n_mp, n_mp i.e., the atomic FIM for the
-        s-th parameter scenario and c-th candidate is accessed through
-        self.pb_atomic_fims[s, c], returning a symmetric n_mp x n_mp 2D numpy array.
-
-        The function also performs a parameter estimability study based on the FIM by
-        summing the squares over the rows and columns of the FIM. Optionally, will trim
-        out rows and columns that have its sum of squares close to 0. This helps with
-        non-invertible FIMs.
-
-        An alternative for dealing with non-invertible FIMs is to use a simple Tikhonov
-        regularization, where a small scalar times the identity matrix is added to the
-        FIM to obtain an invertible matrix.
-        """
-        if self._pseudo_bayesian:
-            self._eval_pb_fims(
-                efforts=efforts,
-                store_predictions=store_predictions,
-            )
-            return self.scr_fims
-        else:
-            self._eval_fim(
-                efforts=efforts,
-                store_predictions=store_predictions,
-            )
-            return self.fim
 
     def run_estimability(self, tol=None, corr_tol=0.95, plot=True,
                          report=True):
@@ -12348,7 +12344,6 @@ class Designer:
             fn = f"sensitivity_plot_{self.oed_result['optimality_criterion']}"
             fp = self._generate_result_path(fn, "png")
             fig.savefig(fname=fp, dpi=dpi)
-            self.run_no = 1
 
         return fig
 
@@ -12941,10 +12936,8 @@ class Designer:
             response = self._simulate_internal(self._current_tic, self._current_tvc,
                                                theta_try, self._current_spt)
         else:
-            self.do_sensitivity_analysis = True
             response, sens = self._simulate_internal(self._current_tic, self._current_tvc,
                                                      theta_try, self._current_spt)
-            self.do_sensitivity_analysis = False
         self.feval_sensitivity += 1
         """ store responses whenever required, and model parameters are the same as 
         current model's """

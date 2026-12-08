@@ -986,10 +986,47 @@
         <span class="s2">&quot;responses_names&quot;</span><span class="p">:</span> <span class="s2">&quot;response_names&quot;</span><span class="p">,</span>
     <span class="p">}</span>
 
+    <span class="c1"># Attributes that were set but never read, removed before 1.0. Assigning one</span>
+    <span class="c1"># is refused, like a renamed attribute, because Python would otherwise</span>
+    <span class="c1"># accept the assignment and do nothing with it.</span>
+    <span class="n">_REMOVED_ATTRIBUTES</span> <span class="o">=</span> <span class="nb">frozenset</span><span class="p">({</span>
+        <span class="s2">&quot;F&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;bayesian_pe_samples&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;cand_cost&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;cost&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;do_sensitivity_analysis&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;mp_covar&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;n_exp&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;normalized_sensitivity&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;opt_eff&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;opt_spt&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;opt_spt_combs&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;opt_tic&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;opt_tvc&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;p_var&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;run_no&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;scr_criterion_val&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;spt_binary&quot;</span><span class="p">,</span>
+        <span class="s2">&quot;spt_cost&quot;</span><span class="p">,</span>
+    <span class="p">})</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_warn_deprecated</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">reason</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Warn that a public method is deprecated and goes in pydex 1.0.</span>
+
+<span class="sd">        FutureWarning, not DeprecationWarning: Python hides the latter unless</span>
+<span class="sd">        the call comes from the user&#39;s own script, and a criterion such as</span>
+<span class="sd">        u_opt_criterion is called from inside design_experiment(), so its</span>
+<span class="sd">        warning would never be seen. FutureWarning is shown once per location.</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">&quot;Designer.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">() is deprecated and will be removed in pydex 1.0: &quot;</span>
+            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">,</span> <span class="ne">FutureWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Set an attribute, refusing names that were renamed by the refactor.</span>
 
-<span class="sd">        Only the handful of names in :attr:`_RENAMED_ATTRIBUTES` are refused;</span>
+<span class="sd">        Only the handful of names in :attr:`_RENAMED_ATTRIBUTES` and</span>
+<span class="sd">        :attr:`_REMOVED_ATTRIBUTES` are refused;</span>
 <span class="sd">        every other attribute is set normally, so this does not restrict adding</span>
 <span class="sd">        your own attributes to a Designer.</span>
 
@@ -997,6 +1034,12 @@
 <span class="sd">            AttributeError: If ``name`` is a superseded attribute name, naming</span>
 <span class="sd">                the attribute to use instead.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_REMOVED_ATTRIBUTES</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">&quot;&#39;</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">&#39; was removed from Designer: pydex never read it, so &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;assigning to it had no effect. It is refused rather than &quot;</span>
+                <span class="sa">f</span><span class="s2">&quot;silently ignored.&quot;</span>
+            <span class="p">)</span>
         <span class="n">replacement</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">_RENAMED_ATTRIBUTES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">replacement</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span>
@@ -1026,7 +1069,6 @@
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; In Silico Experiments &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_bayes_pe_time</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">bayesian_pe_samples</span> <span class="o">=</span> <span class="kc">None</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; Prior experimental information (sequential MBDoE) &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_prior_fim</span>          <span class="o">=</span> <span class="kc">None</span>   <span class="c1"># stored prior FIM (n_mp x n_mp, normalized)</span>
@@ -1103,7 +1145,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_current_scr</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_pseudo_bayesian_type</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">scr_fims</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">scr_criterion_val</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_current_scr_mp</span> <span class="o">=</span> <span class="kc">None</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; Ds-optimality exclusive &quot;&quot;&quot;</span>
@@ -1166,24 +1207,14 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_sensitivity_analysis_done</span> <span class="o">=</span> <span class="kc">False</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; The current optimal experimental design &quot;&quot;&quot;</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">opt_eff</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">opt_tic</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">n_opt_c</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">mp_covar</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="c1"># exclusive to discrete designs</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">spt_binary</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="c1"># exclusive to dynamic systems</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">opt_tvc</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">opt_spt</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">opt_spt_combs</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">spt_candidates_combs</span> <span class="o">=</span> <span class="kc">None</span>
 
         <span class="c1"># experimental</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">cand_cost</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">spt_cost</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_norm_sens_by_params</span> <span class="o">=</span> <span class="kc">True</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;&quot; Type of Problem &quot;&quot;&quot;</span>
@@ -1195,7 +1226,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_current_criterion</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_efforts_transformed</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_unconstrained_form</span> <span class="o">=</span> <span class="kc">False</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">normalized_sensitivity</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_controls</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span> <span class="o">=</span> <span class="kc">False</span>
 
@@ -1225,7 +1255,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">model_parameter_names</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">response_names</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">use_finite_difference</span> <span class="o">=</span> <span class="kc">True</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">do_sensitivity_analysis</span> <span class="o">=</span> <span class="kc">False</span>
 
         <span class="c1"># ── Pyomo IFT exact-sensitivity ───────────────────────────────────────</span>
         <span class="c1"># Set use_pyomo_ift = True and assign pyomo_model_fn to enable exact</span>
@@ -1253,7 +1282,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">apportionments</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">non_trimmed_apportionments</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">n_exp</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">epsilon</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="c1"># Actual (criterion-based) rounding efficiency from the last</span>
         <span class="c1"># apportion() call, or None when the active criterion has no standard</span>
@@ -1304,13 +1332,10 @@
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; continuous oed-related quantities &quot;&quot;&quot;</span>
         <span class="c1"># sensitivities</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">efforts</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">F</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># overall regressor matrix</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">fim</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># the information matrix for current experimental design</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">p_var</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># the prediction covariance matrix</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; saving, loading attributes &quot;&quot;&quot;</span>
         <span class="c1"># current oed result</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">run_no</span> <span class="o">=</span> <span class="mi">1</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">oed_result</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="c1"># How the last design solve ended. Set by every solve path through</span>
         <span class="c1"># _check_solver_termination() (Pyomo) or from scipy&#39;s result (SLSQP).</span>
@@ -2392,6 +2417,7 @@
 <span class="sd">        Cheaper than :meth:`simulate_candidates` once a design exists. Prompts</span>
 <span class="sd">        before overwriting stored responses.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;simulate_optimal_candidates&quot;</span><span class="p">,</span> <span class="s2">&quot;nothing in pydex, its examples or its tests uses it&quot;</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">response</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">overwrite</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">&quot;Previously stored responses data detected. &quot;</span>
                               <span class="s2">&quot;Running this will overwrite stored responses for the &quot;</span>
@@ -4570,6 +4596,7 @@
 <span class="sd">        Alternative formulation of the bi-objective average-CVaR design problem</span>
 <span class="sd">        using Pyomo (maximize mean subject to CVaR constraint).</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;solve_cvar_problem_alt&quot;</span><span class="p">,</span> <span class="s2">&quot;nothing in pydex, its examples or its tests uses it; use solve_cvar_problem()&quot;</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_current_criterion</span> <span class="o">=</span> <span class="n">criterion</span><span class="o">.</span><span class="vm">__name__</span>
 
         <span class="k">if</span> <span class="s2">&quot;cvar&quot;</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_criterion</span><span class="p">:</span>
@@ -5519,7 +5546,6 @@
                 <span class="s2">&quot;but apportion() is redundant here; the design in &quot;</span>
                 <span class="s2">&quot;designer.efforts is already the final discrete design.&quot;</span>
             <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">n_exp</span> <span class="o">=</span> <span class="n">n_exp</span>
 
         <span class="n">_original_save_atomics</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_save_atomics</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_save_atomics</span> <span class="o">=</span> <span class="kc">False</span>
@@ -5669,7 +5695,6 @@
         <span class="c1"># Now the FLAT vector of real supports: no NaN, and .size is the true</span>
         <span class="c1"># support count, so Pukelsheim&#39;s mu (n_exp - efforts.size / 2) is no</span>
         <span class="c1"># longer computed from a padded width.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">opt_eff</span> <span class="o">=</span> <span class="n">flat_efforts</span>
 
         <span class="k">if</span> <span class="n">flat_efforts</span><span class="o">.</span><span class="n">size</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">apportionments</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
@@ -7181,6 +7206,7 @@
 <span class="sd">        Everything printed thereafter — solver output, reports — is captured.</span>
 <span class="sd">        Pair with :meth:`stop_logging`.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;start_logging&quot;</span><span class="p">,</span> <span class="s2">&quot;nothing in pydex, its examples or its tests uses it&quot;</span><span class="p">)</span>
         <span class="n">fn</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;log&quot;</span>
         <span class="n">fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_generate_result_path</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="s2">&quot;txt&quot;</span><span class="p">)</span>
         <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span> <span class="o">=</span> <span class="n">Logger</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="n">fp</span><span class="p">)</span></div>
@@ -7190,6 +7216,7 @@
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.stop_logging">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">stop_logging</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Restore stdout after :meth:`start_logging`.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;stop_logging&quot;</span><span class="p">,</span> <span class="s2">&quot;nothing in pydex, its examples or its tests uses it&quot;</span><span class="p">)</span>
         <span class="n">sys</span><span class="o">.</span><span class="n">stdout</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">__stdout__</span></div>
 
 
@@ -7201,6 +7228,7 @@
 <span class="sd">        an optimal design is computed. Only supports time-invariant, static systems with</span>
 <span class="sd">        less than or equal to two inputs and outputs.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;plot_prediction_variance&quot;</span><span class="p">,</span> <span class="s2">&quot;nothing in pydex, its examples or its tests uses it&quot;</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_dynamic_system</span><span class="p">:</span>
             <span class="nb">print</span><span class="p">(</span>
                 <span class="s2">&quot;[WARNING]: dynamic systems are not supported for &quot;</span>
@@ -7565,6 +7593,7 @@
 <span class="sd">            Currently a no-op. Predicted responses are available on</span>
 <span class="sd">            :attr:`response` after :meth:`simulate_candidates`.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;save_responses&quot;</span><span class="p">,</span> <span class="s2">&quot;nothing in pydex, its examples or its tests uses it&quot;</span><span class="p">)</span>
         <span class="c1"># TODO: implement save responses</span>
         <span class="k">pass</span></div>
 
@@ -7602,6 +7631,7 @@
 <span class="sd">        Args:</span>
 <span class="sd">            atomic_path (str): Path relative to the current working directory.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;load_atomics&quot;</span><span class="p">,</span> <span class="s2">&quot;nothing in pydex, its examples or its tests uses it&quot;</span><span class="p">)</span>
         <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">getcwd</span><span class="p">()</span> <span class="o">+</span> <span class="n">atomic_path</span><span class="p">,</span> <span class="s2">&quot;rb&quot;</span><span class="p">)</span> <span class="k">as</span> <span class="n">file</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pseudo_bayesian</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">pb_atomic_fims</span> <span class="o">=</span> <span class="n">load</span><span class="p">(</span><span class="n">file</span><span class="p">)</span>
@@ -8883,6 +8913,7 @@
 <span class="sd">        Returns:</span>
 <span class="sd">            float: The criterion value, to be MINIMISED.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;u_opt_criterion&quot;</span><span class="p">,</span> <span class="s2">&quot;it is untested and not a standard design criterion&quot;</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">eval_fim</span><span class="p">(</span><span class="n">efforts</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">model_parameters</span><span class="p">)</span>
         <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">multiply</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">fim</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">fim</span><span class="p">))</span></div>
 
@@ -9388,41 +9419,6 @@
                     <span class="n">txt</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">center</span><span class="p">(</span><span class="mi">121</span><span class="p">,</span> <span class="s2">&quot;-&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
                     <span class="n">np</span><span class="o">.</span><span class="n">savetxt</span><span class="p">(</span><span class="n">txt</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">sensitivities</span><span class="p">[</span><span class="n">ic</span><span class="p">,</span> <span class="n">isa</span><span class="p">,</span> <span class="p">:],</span> <span class="n">fmt</span><span class="o">=</span><span class="n">fmt</span><span class="p">)</span>
                 <span class="n">txt</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="o">.</span><span class="n">center</span><span class="p">(</span><span class="mi">121</span><span class="p">,</span> <span class="s2">&quot;=&quot;</span><span class="p">)</span> <span class="o">+</span> <span class="s1">&#39;</span><span class="se">\n</span><span class="s1">&#39;</span><span class="p">)</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">eval_fim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">,</span> <span class="n">store_predictions</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;</span>
-<span class="sd">        Main evaluator for constructing the FIM from obtained sensitivities, stored in</span>
-<span class="sd">        self.fim. When problem does not require large memory, will store atomic FIMs. The</span>
-<span class="sd">        atomic FIMs for the c-th candidate is accessed through self.atomic_fims[c],</span>
-<span class="sd">        returning a symmetric n_mp x n_mp 2D numpy array.</span>
-
-<span class="sd">        When used for pseudo-Bayesian problems, the FIM is computed for each parameter</span>
-<span class="sd">        scenario, stored in self.scr_fims. The atomic FIMs are stored as a 4D np.array,</span>
-<span class="sd">        with dimensions (in order) n_scr, n_c, n_mp, n_mp i.e., the atomic FIM for the</span>
-<span class="sd">        s-th parameter scenario and c-th candidate is accessed through</span>
-<span class="sd">        self.pb_atomic_fims[s, c], returning a symmetric n_mp x n_mp 2D numpy array.</span>
-
-<span class="sd">        The function also performs a parameter estimability study based on the FIM by</span>
-<span class="sd">        summing the squares over the rows and columns of the FIM. Optionally, will trim</span>
-<span class="sd">        out rows and columns that have its sum of squares close to 0. This helps with</span>
-<span class="sd">        non-invertible FIMs.</span>
-
-<span class="sd">        An alternative for dealing with non-invertible FIMs is to use a simple Tikhonov</span>
-<span class="sd">        regularization, where a small scalar times the identity matrix is added to the</span>
-<span class="sd">        FIM to obtain an invertible matrix.</span>
-<span class="sd">        &quot;&quot;&quot;</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_pseudo_bayesian</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pb_fims</span><span class="p">(</span>
-                <span class="n">efforts</span><span class="o">=</span><span class="n">efforts</span><span class="p">,</span>
-                <span class="n">store_predictions</span><span class="o">=</span><span class="n">store_predictions</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">scr_fims</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_eval_fim</span><span class="p">(</span>
-                <span class="n">efforts</span><span class="o">=</span><span class="n">efforts</span><span class="p">,</span>
-                <span class="n">store_predictions</span><span class="o">=</span><span class="n">store_predictions</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">fim</span>
 
 <div class="viewcode-block" id="Designer.run_estimability">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.run_estimability">[docs]</a>
@@ -12637,7 +12633,6 @@
             <span class="n">fn</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;sensitivity_plot_</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">oed_result</span><span class="p">[</span><span class="s1">&#39;optimality_criterion&#39;</span><span class="p">]</span><span class="si">}</span><span class="s2">&quot;</span>
             <span class="n">fp</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_generate_result_path</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="s2">&quot;png&quot;</span><span class="p">)</span>
             <span class="n">fig</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">fname</span><span class="o">=</span><span class="n">fp</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="n">dpi</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">run_no</span> <span class="o">=</span> <span class="mi">1</span>
 
         <span class="k">return</span> <span class="n">fig</span>
 
@@ -13230,10 +13225,8 @@
             <span class="n">response</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_simulate_internal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_current_tic</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_tvc</span><span class="p">,</span>
                                                <span class="n">theta_try</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_spt</span><span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">do_sensitivity_analysis</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="n">response</span><span class="p">,</span> <span class="n">sens</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_simulate_internal</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_current_tic</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_tvc</span><span class="p">,</span>
                                                      <span class="n">theta_try</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current_spt</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">do_sensitivity_analysis</span> <span class="o">=</span> <span class="kc">False</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">feval_sensitivity</span> <span class="o">+=</span> <span class="mi">1</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; store responses whenever required, and model parameters are the same as </span>
 <span class="sd">        current model&#39;s &quot;&quot;&quot;</span>

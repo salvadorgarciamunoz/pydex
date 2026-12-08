@@ -51,12 +51,11 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.error_variance"><code class="docutils literal notranslate"><span class="pre">Designer.error_variance</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.rounding_efficiency"><code class="docutils literal notranslate"><span class="pre">Designer.rounding_efficiency</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.__init__"><code class="docutils literal notranslate"><span class="pre">Designer.__init__()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.bayesian_pe_samples"><code class="docutils literal notranslate"><span class="pre">Designer.bayesian_pe_samples</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.measurable_responses"><code class="docutils literal notranslate"><span class="pre">Designer.measurable_responses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.n_jobs"><code class="docutils literal notranslate"><span class="pre">Designer.n_jobs</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.pvars"><code class="docutils literal notranslate"><span class="pre">Designer.pvars</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.n_factor_sups"><code class="docutils literal notranslate"><span class="pre">Designer.n_factor_sups</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.p_var"><code class="docutils literal notranslate"><span class="pre">Designer.p_var</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.fim"><code class="docutils literal notranslate"><span class="pre">Designer.fim</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.result_dir"><code class="docutils literal notranslate"><span class="pre">Designer.result_dir</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.grid"><code class="docutils literal notranslate"><span class="pre">Designer.grid</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.model_parameters"><code class="docutils literal notranslate"><span class="pre">Designer.model_parameters</span></code></a></li>
@@ -887,12 +886,6 @@ matplotlib’s plotting features.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.bayesian_pe_samples">
-<span class="sig-name descname"><span class="pre">bayesian_pe_samples</span></span><a class="headerlink" href="#pydex.core.designer.Designer.bayesian_pe_samples" title="Link to this definition"></a></dt>
-<dd><p>Prior experimental information (sequential MBDoE)</p>
-</dd></dl>
-
-<dl class="py attribute">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.measurable_responses">
 <span class="sig-name descname"><span class="pre">measurable_responses</span></span><a class="headerlink" href="#pydex.core.designer.Designer.measurable_responses" title="Link to this definition"></a></dt>
 <dd><p>Labelling</p>
@@ -917,8 +910,8 @@ matplotlib’s plotting features.</p>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.p_var">
-<span class="sig-name descname"><span class="pre">p_var</span></span><a class="headerlink" href="#pydex.core.designer.Designer.p_var" title="Link to this definition"></a></dt>
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.fim">
+<span class="sig-name descname"><span class="pre">fim</span></span><a class="headerlink" href="#pydex.core.designer.Designer.fim" title="Link to this definition"></a></dt>
 <dd><p>saving, loading attributes</p>
 </dd></dl>
 
@@ -1063,7 +1056,7 @@ rebuilt at the new point. Setting <code class="docutils literal notranslate"><sp
 <dd><p>The prior information matrix set by <a class="reference internal" href="#pydex.core.designer.Designer.set_prior_fim" title="pydex.core.designer.Designer.set_prior_fim"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_prior_fim()</span></code></a> or
 <a class="reference internal" href="#pydex.core.designer.Designer.set_prior_experiments" title="pydex.core.designer.Designer.set_prior_experiments"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_prior_experiments()</span></code></a>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when there is no prior.</p>
 <p>Stored as pydex uses it: normalised by the model parameters, like
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">fim</span></code>. Read-only; <a class="reference internal" href="#pydex.core.designer.Designer.clear_prior" title="pydex.core.designer.Designer.clear_prior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clear_prior()</span></code></a> removes it.</p>
+<a class="reference internal" href="#pydex.core.designer.Designer.fim" title="pydex.core.designer.Designer.fim"><code class="xref py py-attr docutils literal notranslate"><span class="pre">fim</span></code></a>. Read-only; <a class="reference internal" href="#pydex.core.designer.Designer.clear_prior" title="pydex.core.designer.Designer.clear_prior"><code class="xref py py-meth docutils literal notranslate"><span class="pre">clear_prior()</span></code></a> removes it.</p>
 </dd></dl>
 
 <dl class="py property">
