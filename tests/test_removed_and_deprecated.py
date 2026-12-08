@@ -83,3 +83,31 @@ def test_eval_fim_is_defined_once():
     a fixed path would check a different file from the one under test."""
     src = pathlib.Path(inspect.getsourcefile(Designer)).read_text()
     assert len(re.findall(r"\n    def eval_fim\(", src)) == 1
+
+
+# Six internal helpers made private before 1.0. Their public names stay for one
+# release as aliases that warn and forward, so a caller outside pydex gets a
+# warning rather than an AttributeError.
+MADE_PRIVATE = ["create_grid", "detect_sensitivity_analysis_function", "eval_pim_for_v_opt",
+                "eval_pim", "eval_atom_fims", "create_result_dir"]
+
+
+@pytest.mark.parametrize("name", MADE_PRIVATE)
+def test_a_made_private_method_exists_under_its_private_name(name):
+    assert callable(getattr(Designer, f"_{name}", None))
+
+
+@pytest.mark.parametrize("name", MADE_PRIVATE)
+def test_its_public_alias_warns_and_forwards(name, monkeypatch):
+    d = Designer()
+    seen = {}
+
+    def fake(*args, **kwargs):
+        seen["args"], seen["kwargs"] = args, kwargs
+        return "forwarded"
+
+    monkeypatch.setattr(d, f"_{name}", fake)
+    with pytest.warns(FutureWarning, match=rf"Designer\.{name}\(\) is deprecated"):
+        result = getattr(d, name)(1, key=2)
+    assert result == "forwarded"
+    assert seen == {"args": (1,), "kwargs": {"key": 2}}

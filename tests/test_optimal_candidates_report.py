@@ -282,9 +282,9 @@ if __name__ == "__main__":
 
 
 # --------------------------------------------------------------------------
-# eval_pim's None contract, honoured by the prediction-variance criteria.
+# _eval_pim's None contract, honoured by the prediction-variance criteria.
 #
-# eval_pim sets self.pvars = None when the FIM is not safely invertible, and
+# _eval_pim sets self.pvars = None when the FIM is not safely invertible, and
 # its own comment states the intent: "Setting pvars to None lets the consuming
 # criteria report an infeasible design (+inf) instead, which is what an
 # optimiser can actually act on."
@@ -315,14 +315,14 @@ def test_pvar_criteria_return_inf_when_pvars_is_none(criterion, monkeypatch):
     d.n_spt = 2
     d.n_r = 2
     d._fd_jac = True
-    # Stand in for eval_pim: report an un-invertible FIM, exactly as the real
+    # Stand in for _eval_pim: report an un-invertible FIM, exactly as the real
     # one does via _safe_fim_inverse returning None.
-    monkeypatch.setattr(d, "eval_pim", lambda efforts, **kw: setattr(d, "pvars", None))
+    monkeypatch.setattr(d, "_eval_pim", lambda efforts, **kw: setattr(d, "pvars", None))
     d.pvars = None
 
     value = getattr(d, criterion)(np.full((2, 2), 0.25))
 
     assert value == np.inf, (
-        f"{criterion} returned {value!r} for an infeasible design; eval_pim's "
+        f"{criterion} returned {value!r} for an infeasible design; _eval_pim's "
         f"contract is that a None pvars is reported as +inf"
     )

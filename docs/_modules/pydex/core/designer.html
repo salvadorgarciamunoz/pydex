@@ -1022,6 +1022,63 @@
             <span class="sa">f</span><span class="s2">&quot;Designer.</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">() is deprecated and will be removed in pydex 1.0: &quot;</span>
             <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">.&quot;</span><span class="p">,</span> <span class="ne">FutureWarning</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 
+
+    <span class="c1"># Public names kept until pydex 1.0 for anyone calling them; each warns.</span>
+
+<div class="viewcode-block" id="Designer.create_grid">
+<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.create_grid">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deprecated: an internal helper, to be removed from the public</span>
+<span class="sd">        interface in pydex 1.0. Forwards to the private ``_create_grid()``.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;create_grid&quot;</span><span class="p">,</span> <span class="s2">&quot;it is an internal helper, not part of the public interface&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_grid</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Designer.detect_sensitivity_analysis_function">
+<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.detect_sensitivity_analysis_function">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">detect_sensitivity_analysis_function</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deprecated: an internal helper, to be removed from the public</span>
+<span class="sd">        interface in pydex 1.0. Forwards to the private ``_detect_sensitivity_analysis_function()``.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;detect_sensitivity_analysis_function&quot;</span><span class="p">,</span> <span class="s2">&quot;it is an internal helper, not part of the public interface&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_detect_sensitivity_analysis_function</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Designer.eval_pim_for_v_opt">
+<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.eval_pim_for_v_opt">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">eval_pim_for_v_opt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deprecated: an internal helper, to be removed from the public</span>
+<span class="sd">        interface in pydex 1.0. Forwards to the private ``_eval_pim_for_v_opt()``.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;eval_pim_for_v_opt&quot;</span><span class="p">,</span> <span class="s2">&quot;it is an internal helper, not part of the public interface&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim_for_v_opt</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Designer.eval_pim">
+<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.eval_pim">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">eval_pim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deprecated: an internal helper, to be removed from the public</span>
+<span class="sd">        interface in pydex 1.0. Forwards to the private ``_eval_pim()``.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;eval_pim&quot;</span><span class="p">,</span> <span class="s2">&quot;it is an internal helper, not part of the public interface&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Designer.eval_atom_fims">
+<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.eval_atom_fims">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">eval_atom_fims</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deprecated: an internal helper, to be removed from the public</span>
+<span class="sd">        interface in pydex 1.0. Forwards to the private ``_eval_atom_fims()``.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;eval_atom_fims&quot;</span><span class="p">,</span> <span class="s2">&quot;it is an internal helper, not part of the public interface&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_eval_atom_fims</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="Designer.create_result_dir">
+<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.create_result_dir">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">create_result_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Deprecated: an internal helper, to be removed from the public</span>
+<span class="sd">        interface in pydex 1.0. Forwards to the private ``_create_result_dir()``.&quot;&quot;&quot;</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_warn_deprecated</span><span class="p">(</span><span class="s2">&quot;create_result_dir&quot;</span><span class="p">,</span> <span class="s2">&quot;it is an internal helper, not part of the public interface&quot;</span><span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_result_dir</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
+
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__setattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Set an attribute, refusing names that were renamed by the refactor.</span>
 
@@ -1787,10 +1844,8 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">ds_interest_idx</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">ds_nuisance_idx</span> <span class="o">=</span> <span class="kc">None</span>
 
-<div class="viewcode-block" id="Designer.detect_sensitivity_analysis_function">
-<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.detect_sensitivity_analysis_function">[docs]</a>
     <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">detect_sensitivity_analysis_function</span><span class="p">():</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_detect_sensitivity_analysis_function</span><span class="p">():</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Identify which sensitivity routine is on the call stack.</span>
 
 <span class="sd">        Walks the frames to find the caller, so warnings and diagnostics can</span>
@@ -1806,8 +1861,7 @@
             <span class="k">elif</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_code</span><span class="o">.</span><span class="n">co_name</span> <span class="o">==</span> <span class="s2">&quot;eval_sensitivities&quot;</span><span class="p">:</span>
                 <span class="k">return</span> <span class="kc">True</span>
             <span class="n">frame</span> <span class="o">=</span> <span class="n">frame</span><span class="o">.</span><span class="n">f_back</span>
-        <span class="k">return</span> <span class="kc">False</span></div>
-
+        <span class="k">return</span> <span class="kc">False</span>
 
 <span class="w">    </span><span class="sd">&quot;&quot;&quot; user-defined methods: must be overwritten by user to work &quot;&quot;&quot;</span>
 <div class="viewcode-block" id="Designer.simulate">
@@ -6083,9 +6137,7 @@
         <span class="k">return</span> <span class="n">min_lkhd_ratio</span>
 
     <span class="c1"># create grid</span>
-<div class="viewcode-block" id="Designer.create_grid">
-<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.create_grid">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">levels</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_create_grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">levels</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; returns points from a mesh-centered grid &quot;&quot;&quot;</span>
         <span class="n">bounds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">bounds</span><span class="p">)</span>
         <span class="n">levels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span>
@@ -6095,8 +6147,7 @@
         <span class="n">make_grid</span> <span class="o">=</span> <span class="s1">&#39;self.grid = np.mgrid[</span><span class="si">%s</span><span class="s1">]&#39;</span> <span class="o">%</span> <span class="n">grid_args</span>
         <span class="n">exec</span><span class="p">(</span><span class="n">make_grid</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">levels</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">levels</span><span class="p">))</span><span class="o">.</span><span class="n">T</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span></div>
-
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">grid</span>
 
 <div class="viewcode-block" id="Designer.enumerate_candidates">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.enumerate_candidates">[docs]</a>
@@ -6121,7 +6172,7 @@
 <span class="sd">        &quot;&quot;&quot;</span>
         <span class="c1"># use create_grid if only time-invariant controls</span>
         <span class="k">if</span> <span class="n">switching_times</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_grid</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">levels</span><span class="p">)</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_grid</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">levels</span><span class="p">)</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; check syntax of given bounds, levels, switching times &quot;&quot;&quot;</span>
         <span class="n">bounds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">bounds</span><span class="p">)</span>
@@ -6180,7 +6231,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">total_bounds</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">vstack</span><span class="p">((</span><span class="n">tic_bounds</span><span class="p">,</span> <span class="n">tvc_bounds</span><span class="p">))</span>
             <span class="n">total_levels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">tic_levels</span><span class="p">,</span> <span class="n">tvc_levels</span><span class="p">)</span>
-        <span class="n">candidates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">create_grid</span><span class="p">(</span><span class="n">total_bounds</span><span class="p">,</span> <span class="n">total_levels</span><span class="p">)</span>
+        <span class="n">candidates</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_create_grid</span><span class="p">(</span><span class="n">total_bounds</span><span class="p">,</span> <span class="n">total_levels</span><span class="p">)</span>
         <span class="n">tic</span> <span class="o">=</span> <span class="n">candidates</span><span class="p">[:,</span> <span class="p">:</span><span class="n">n_tic</span><span class="p">]</span>
         <span class="n">tvc_array</span> <span class="o">=</span> <span class="n">candidates</span><span class="p">[:,</span> <span class="n">n_tic</span><span class="p">:]</span>
 
@@ -7268,7 +7319,7 @@
         <span class="p">)</span>
 
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim_for_v_opt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim_for_v_opt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">efforts</span><span class="p">)</span>
 
         <span class="n">axes2</span> <span class="o">=</span> <span class="n">fig1</span><span class="o">.</span><span class="n">add_subplot</span><span class="p">(</span><span class="mi">122</span><span class="p">)</span>
         <span class="n">y1</span><span class="p">,</span> <span class="n">y2</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">mgrid</span><span class="p">[</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span><span class="n">reso</span><span class="p">,</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">0</span><span class="p">]:</span><span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">][</span><span class="mi">1</span><span class="p">]:</span><span class="n">reso</span><span class="p">]</span>
@@ -7467,9 +7518,7 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_model_parameters_changed</span> <span class="o">=</span> <span class="kc">False</span></div>
 
 
-<div class="viewcode-block" id="Designer.create_result_dir">
-<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.create_result_dir">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">create_result_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_create_result_dir</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Create the dated result directory used by the ``write=True`` options.</span>
 
 <span class="sd">        Results go under ``&lt;cwd&gt;/&lt;script&gt;_result/date_&lt;y&gt;-&lt;m&gt;-&lt;d&gt;/``, named after</span>
@@ -7487,13 +7536,12 @@
             <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="o">=</span> <span class="n">getcwd</span><span class="p">()</span> <span class="o">+</span> <span class="s2">&quot;/&quot;</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="o">+=</span> <span class="n">stem</span> <span class="o">+</span> <span class="s2">&quot;_result/&quot;</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span> <span class="o">+=</span> <span class="sa">f</span><span class="s1">&#39;date_</span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">year</span><span class="si">:</span><span class="s1">d</span><span class="si">}</span><span class="s1">-</span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">month</span><span class="si">:</span><span class="s1">d</span><span class="si">}</span><span class="s1">-</span><span class="si">{</span><span class="n">now</span><span class="o">.</span><span class="n">day</span><span class="si">:</span><span class="s1">d</span><span class="si">}</span><span class="s1">/&#39;</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">create_result_dir</span><span class="p">()</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_create_result_dir</span><span class="p">()</span>
         <span class="k">else</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">path</span><span class="o">.</span><span class="n">exists</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span><span class="p">):</span>
                 <span class="k">return</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="n">makedirs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span><span class="p">)</span></div>
-
+                <span class="n">makedirs</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">result_dir_daily</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Designer.write_oed_result">
 <a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.write_oed_result">[docs]</a>
@@ -8739,7 +8787,7 @@
 <span class="sd">        Requires the goal-oriented block to be populated by hand —</span>
 <span class="sd">        :attr:`go_simulate`, ``go_tic``, ``go_spt``, ``go_error_cov`` and the</span>
 <span class="sd">        matching ``n_*_go`` counts — because no library routine constructs it.</span>
-<span class="sd">        Without them :meth:`eval_pim_for_v_opt` swaps ``None`` into</span>
+<span class="sd">        Without them ``_eval_pim_for_v_opt()`` swaps ``None`` into</span>
 <span class="sd">        :attr:`simulate` and fails inside :meth:`initialize`.</span>
 
 <span class="sd">        Args:</span>
@@ -8777,7 +8825,7 @@
 <span class="sd">        unlike np.nansum does not even mask nan), destroying all design</span>
 <span class="sd">        information. See _pvar_decide_logdet_mode.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim_for_v_opt</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim_for_v_opt</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fd_jac</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
@@ -8813,9 +8861,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">&quot;Analytic Jacobian for ei_opt unavailable.&quot;</span><span class="p">)</span>
 
-<div class="viewcode-block" id="Designer.eval_pim_for_v_opt">
-<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.eval_pim_for_v_opt">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">eval_pim_for_v_opt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">,</span> <span class="n">vector</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_eval_pim_for_v_opt</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">,</span> <span class="n">vector</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; update mp, and efforts &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">eval_fim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
@@ -8841,8 +8887,7 @@
             <span class="k">for</span> <span class="n">c</span><span class="p">,</span> <span class="n">F</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">go_sensitivities</span><span class="p">):</span>
                 <span class="k">for</span> <span class="n">spt</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">F</span><span class="p">):</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">spt</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">f</span> <span class="o">@</span> <span class="n">fim_inv</span> <span class="o">@</span> <span class="n">f</span><span class="o">.</span><span class="n">T</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span></div>
-
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_swap_candidates</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_candidates_swapped</span> <span class="o">=</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_candidates_swapped</span>
@@ -11092,9 +11137,7 @@
 
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">scr_fims</span>
 
-<div class="viewcode-block" id="Designer.eval_pim">
-<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.eval_pim">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">eval_pim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">,</span> <span class="n">vector</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_eval_pim</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">,</span> <span class="n">vector</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
 
 <span class="w">        </span><span class="sd">&quot;&quot;&quot; update mp, and efforts &quot;&quot;&quot;</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">eval_fim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
@@ -11118,12 +11161,9 @@
                 <span class="k">for</span> <span class="n">spt</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">F</span><span class="p">):</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span><span class="p">[</span><span class="n">c</span><span class="p">,</span> <span class="n">spt</span><span class="p">,</span> <span class="p">:,</span> <span class="p">:]</span> <span class="o">=</span> <span class="n">f</span> <span class="o">@</span> <span class="n">fim_inv</span> <span class="o">@</span> <span class="n">f</span><span class="o">.</span><span class="n">T</span>
 
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span></div>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span>
 
-
-<div class="viewcode-block" id="Designer.eval_atom_fims">
-<a class="viewcode-back" href="../../../api.html#pydex.core.designer.Designer.eval_atom_fims">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">eval_atom_fims</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mp</span><span class="p">,</span> <span class="n">store_predictions</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_eval_atom_fims</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mp</span><span class="p">,</span> <span class="n">store_predictions</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">&quot;&quot;&quot;Evaluate the atomic FIM of every candidate at given parameter values.</span>
 
 <span class="sd">        The atomic FIM is one candidate&#39;s information contribution at unit</span>
@@ -11166,8 +11206,7 @@
         <span class="n">finish</span> <span class="o">=</span> <span class="n">time</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_fim_eval_time</span> <span class="o">=</span> <span class="n">finish</span> <span class="o">-</span> <span class="n">start</span>
 
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span></div>
-
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span>
 
 <span class="w">    </span><span class="sd">&quot;&quot;&quot; getters (filters) &quot;&quot;&quot;</span>
 
@@ -12071,7 +12110,7 @@
 <span class="sd">        Otherwise a log-pseudo-determinant is substituted; see</span>
 <span class="sd">        _pvar_decide_logdet_mode.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fd_jac</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
@@ -12123,7 +12162,7 @@
 <span class="sd">        exactly; otherwise a log-pseudo-determinant is substituted. See</span>
 <span class="sd">        _pvar_decide_logdet_mode.</span>
 <span class="sd">        &quot;&quot;&quot;</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">pvars</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fd_jac</span><span class="p">:</span>
                 <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
@@ -12157,7 +12196,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_ag_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
         <span class="c1"># eval_pim sets pvars to None when the FIM is not safely invertible;</span>
         <span class="c1"># its own comment states this is so &quot;the consuming criteria report an</span>
         <span class="c1"># infeasible design (+inf) instead&quot;. dg_opt/di_opt/vdi honour that</span>
@@ -12185,7 +12224,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_ai_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
         <span class="c1"># eval_pim sets pvars to None when the FIM is not safely invertible;</span>
         <span class="c1"># its own comment states this is so &quot;the consuming criteria report an</span>
         <span class="c1"># infeasible design (+inf) instead&quot;. dg_opt/di_opt/vdi honour that</span>
@@ -12213,7 +12252,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_eg_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
         <span class="c1"># eval_pim sets pvars to None when the FIM is not safely invertible;</span>
         <span class="c1"># its own comment states this is so &quot;the consuming criteria report an</span>
         <span class="c1"># infeasible design (+inf) instead&quot;. dg_opt/di_opt/vdi honour that</span>
@@ -12247,7 +12286,7 @@
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_ei_opt_criterion</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">efforts</span><span class="p">):</span>
 
-        <span class="bp">self</span><span class="o">.</span><span class="n">eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_eval_pim</span><span class="p">(</span><span class="n">efforts</span><span class="p">)</span>
         <span class="c1"># eval_pim sets pvars to None when the FIM is not safely invertible;</span>
         <span class="c1"># its own comment states this is so &quot;the consuming criteria report an</span>
         <span class="c1"># infeasible design (+inf) instead&quot;. dg_opt/di_opt/vdi honour that</span>
@@ -12476,7 +12515,7 @@
 <span class="w">    </span><span class="sd">&quot;&quot;&quot; private methods &quot;&quot;&quot;</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_generate_result_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">extension</span><span class="p">,</span> <span class="n">iteration</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">create_result_dir</span><span class="p">()</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_create_result_dir</span><span class="p">()</span>
 
         <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
             <span class="n">now</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>

@@ -216,7 +216,7 @@ class TestPbAOptSingularGuard:
 
 # =============================================================== _safe_fim_inverse
 class TestSafeFimInverseGuard:
-    """`_safe_fim_inverse` feeds eval_pim / eval_pim_for_v_opt, which in turn
+    """`_safe_fim_inverse` feeds _eval_pim / _eval_pim_for_v_opt, which in turn
     feed vdi/dg/di/ag/ai/eg/ei_opt_criterion and V-optimal. Same fragility,
     same fix, tested directly against the helper rather than through a
     consuming criterion."""

@@ -946,6 +946,45 @@ class Designer:
             f"Designer.{name}() is deprecated and will be removed in pydex 1.0: "
             f"{reason}.", FutureWarning, stacklevel=3)
 
+
+    # Public names kept until pydex 1.0 for anyone calling them; each warns.
+
+    def create_grid(self, *args, **kwargs):
+        """Deprecated: an internal helper, to be removed from the public
+        interface in pydex 1.0. Forwards to the private ``_create_grid()``."""
+        self._warn_deprecated("create_grid", "it is an internal helper, not part of the public interface")
+        return self._create_grid(*args, **kwargs)
+
+    def detect_sensitivity_analysis_function(self, *args, **kwargs):
+        """Deprecated: an internal helper, to be removed from the public
+        interface in pydex 1.0. Forwards to the private ``_detect_sensitivity_analysis_function()``."""
+        self._warn_deprecated("detect_sensitivity_analysis_function", "it is an internal helper, not part of the public interface")
+        return self._detect_sensitivity_analysis_function(*args, **kwargs)
+
+    def eval_pim_for_v_opt(self, *args, **kwargs):
+        """Deprecated: an internal helper, to be removed from the public
+        interface in pydex 1.0. Forwards to the private ``_eval_pim_for_v_opt()``."""
+        self._warn_deprecated("eval_pim_for_v_opt", "it is an internal helper, not part of the public interface")
+        return self._eval_pim_for_v_opt(*args, **kwargs)
+
+    def eval_pim(self, *args, **kwargs):
+        """Deprecated: an internal helper, to be removed from the public
+        interface in pydex 1.0. Forwards to the private ``_eval_pim()``."""
+        self._warn_deprecated("eval_pim", "it is an internal helper, not part of the public interface")
+        return self._eval_pim(*args, **kwargs)
+
+    def eval_atom_fims(self, *args, **kwargs):
+        """Deprecated: an internal helper, to be removed from the public
+        interface in pydex 1.0. Forwards to the private ``_eval_atom_fims()``."""
+        self._warn_deprecated("eval_atom_fims", "it is an internal helper, not part of the public interface")
+        return self._eval_atom_fims(*args, **kwargs)
+
+    def create_result_dir(self, *args, **kwargs):
+        """Deprecated: an internal helper, to be removed from the public
+        interface in pydex 1.0. Forwards to the private ``_create_result_dir()``."""
+        self._warn_deprecated("create_result_dir", "it is an internal helper, not part of the public interface")
+        return self._create_result_dir(*args, **kwargs)
+
     def __setattr__(self, name, value):
         """Set an attribute, refusing names that were renamed by the refactor.
 
@@ -1709,7 +1748,7 @@ class Designer:
         self.ds_nuisance_idx = None
 
     @staticmethod
-    def detect_sensitivity_analysis_function():
+    def _detect_sensitivity_analysis_function():
         """Identify which sensitivity routine is on the call stack.
 
         Walks the frames to find the caller, so warnings and diagnostics can
@@ -5956,7 +5995,7 @@ class Designer:
         return min_lkhd_ratio
 
     # create grid
-    def create_grid(self, bounds, levels):
+    def _create_grid(self, bounds, levels):
         """ returns points from a mesh-centered grid """
         bounds = np.asarray(bounds)
         levels = np.asarray(levels)
@@ -5989,7 +6028,7 @@ class Designer:
         """
         # use create_grid if only time-invariant controls
         if switching_times is None:
-            return self.create_grid(bounds, levels)
+            return self._create_grid(bounds, levels)
 
         """ check syntax of given bounds, levels, switching times """
         bounds = np.asarray(bounds)
@@ -6048,7 +6087,7 @@ class Designer:
         else:
             total_bounds = np.vstack((tic_bounds, tvc_bounds))
             total_levels = np.append(tic_levels, tvc_levels)
-        candidates = self.create_grid(total_bounds, total_levels)
+        candidates = self._create_grid(total_bounds, total_levels)
         tic = candidates[:, :n_tic]
         tvc_array = candidates[:, n_tic:]
 
@@ -7097,7 +7136,7 @@ class Designer:
         )
 
         if self.pvars is None:
-            self.eval_pim_for_v_opt(self.efforts)
+            self._eval_pim_for_v_opt(self.efforts)
 
         axes2 = fig1.add_subplot(122)
         y1, y2 = np.mgrid[bounds[0][0]:bounds[0][1]:reso, bounds[1][0]:bounds[1][1]:reso]
@@ -7289,7 +7328,7 @@ class Designer:
         self._candidates_changed = False
         self._model_parameters_changed = False
 
-    def create_result_dir(self):
+    def _create_result_dir(self):
         """Create the dated result directory used by the ``write=True`` options.
 
         Results go under ``<cwd>/<script>_result/date_<y>-<m>-<d>/``, named after
@@ -7307,7 +7346,7 @@ class Designer:
             self.result_dir_daily = getcwd() + "/"
             self.result_dir_daily += stem + "_result/"
             self.result_dir_daily += f'date_{now.year:d}-{now.month:d}-{now.day:d}/'
-            self.create_result_dir()
+            self._create_result_dir()
         else:
             if path.exists(self.result_dir_daily):
                 return
@@ -8490,7 +8529,7 @@ class Designer:
         Requires the goal-oriented block to be populated by hand —
         :attr:`go_simulate`, ``go_tic``, ``go_spt``, ``go_error_cov`` and the
         matching ``n_*_go`` counts — because no library routine constructs it.
-        Without them :meth:`eval_pim_for_v_opt` swaps ``None`` into
+        Without them ``_eval_pim_for_v_opt()`` swaps ``None`` into
         :attr:`simulate` and fails inside :meth:`initialize`.
 
         Args:
@@ -8527,7 +8566,7 @@ class Designer:
         unlike np.nansum does not even mask nan), destroying all design
         information. See _pvar_decide_logdet_mode.
         """
-        self.eval_pim_for_v_opt(efforts)
+        self._eval_pim_for_v_opt(efforts)
         if self.pvars is None:
             if self._fd_jac:
                 return np.inf
@@ -8563,7 +8602,7 @@ class Designer:
         else:
             raise NotImplementedError("Analytic Jacobian for ei_opt unavailable.")
 
-    def eval_pim_for_v_opt(self, efforts, vector=False):
+    def _eval_pim_for_v_opt(self, efforts, vector=False):
 
         """ update mp, and efforts """
         self.eval_fim(efforts)
@@ -10818,7 +10857,7 @@ class Designer:
 
         return self.scr_fims
 
-    def eval_pim(self, efforts, vector=False):
+    def _eval_pim(self, efforts, vector=False):
 
         """ update mp, and efforts """
         self.eval_fim(efforts)
@@ -10844,7 +10883,7 @@ class Designer:
 
         return self.pvars
 
-    def eval_atom_fims(self, mp, store_predictions=True):
+    def _eval_atom_fims(self, mp, store_predictions=True):
         """Evaluate the atomic FIM of every candidate at given parameter values.
 
         The atomic FIM is one candidate's information contribution at unit
@@ -11782,7 +11821,7 @@ class Designer:
         Otherwise a log-pseudo-determinant is substituted; see
         _pvar_decide_logdet_mode.
         """
-        self.eval_pim(efforts)
+        self._eval_pim(efforts)
         if self.pvars is None:
             if self._fd_jac:
                 return np.inf
@@ -11834,7 +11873,7 @@ class Designer:
         exactly; otherwise a log-pseudo-determinant is substituted. See
         _pvar_decide_logdet_mode.
         """
-        self.eval_pim(efforts)
+        self._eval_pim(efforts)
         if self.pvars is None:
             if self._fd_jac:
                 return np.inf
@@ -11868,7 +11907,7 @@ class Designer:
 
     def _ag_opt_criterion(self, efforts):
 
-        self.eval_pim(efforts)
+        self._eval_pim(efforts)
         # eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
@@ -11896,7 +11935,7 @@ class Designer:
 
     def _ai_opt_criterion(self, efforts):
 
-        self.eval_pim(efforts)
+        self._eval_pim(efforts)
         # eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
@@ -11924,7 +11963,7 @@ class Designer:
 
     def _eg_opt_criterion(self, efforts):
 
-        self.eval_pim(efforts)
+        self._eval_pim(efforts)
         # eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
@@ -11958,7 +11997,7 @@ class Designer:
 
     def _ei_opt_criterion(self, efforts):
 
-        self.eval_pim(efforts)
+        self._eval_pim(efforts)
         # eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
@@ -12187,7 +12226,7 @@ class Designer:
     """ private methods """
 
     def _generate_result_path(self, name, extension, iteration=None):
-        self.create_result_dir()
+        self._create_result_dir()
 
         while True:
             now = datetime.now()

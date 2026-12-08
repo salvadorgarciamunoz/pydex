@@ -50,6 +50,12 @@
 <li class="toctree-l2"><a class="reference internal" href="#pydex.core.designer.Designer"><code class="docutils literal notranslate"><span class="pre">Designer</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.error_variance"><code class="docutils literal notranslate"><span class="pre">Designer.error_variance</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.rounding_efficiency"><code class="docutils literal notranslate"><span class="pre">Designer.rounding_efficiency</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.create_grid"><code class="docutils literal notranslate"><span class="pre">Designer.create_grid()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.detect_sensitivity_analysis_function"><code class="docutils literal notranslate"><span class="pre">Designer.detect_sensitivity_analysis_function()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_pim_for_v_opt"><code class="docutils literal notranslate"><span class="pre">Designer.eval_pim_for_v_opt()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_pim"><code class="docutils literal notranslate"><span class="pre">Designer.eval_pim()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_atom_fims"><code class="docutils literal notranslate"><span class="pre">Designer.eval_atom_fims()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.create_result_dir"><code class="docutils literal notranslate"><span class="pre">Designer.create_result_dir()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.__init__"><code class="docutils literal notranslate"><span class="pre">Designer.__init__()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.measurable_responses"><code class="docutils literal notranslate"><span class="pre">Designer.measurable_responses</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.n_jobs"><code class="docutils literal notranslate"><span class="pre">Designer.n_jobs</span></code></a></li>
@@ -68,7 +74,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.fd_num_steps"><code class="docutils literal notranslate"><span class="pre">Designer.fd_num_steps</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.dw_tvc"><code class="docutils literal notranslate"><span class="pre">Designer.dw_tvc</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.interest_parameters"><code class="docutils literal notranslate"><span class="pre">Designer.interest_parameters</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.detect_sensitivity_analysis_function"><code class="docutils literal notranslate"><span class="pre">Designer.detect_sensitivity_analysis_function()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.simulate"><code class="docutils literal notranslate"><span class="pre">Designer.simulate()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.initialize"><code class="docutils literal notranslate"><span class="pre">Designer.initialize()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.simulate_candidates"><code class="docutils literal notranslate"><span class="pre">Designer.simulate_candidates()</span></code></a></li>
@@ -84,7 +89,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.plot_criterion_pdf"><code class="docutils literal notranslate"><span class="pre">Designer.plot_criterion_pdf()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.compute_criterion_value"><code class="docutils literal notranslate"><span class="pre">Designer.compute_criterion_value()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.apportion"><code class="docutils literal notranslate"><span class="pre">Designer.apportion()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.create_grid"><code class="docutils literal notranslate"><span class="pre">Designer.create_grid()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.enumerate_candidates"><code class="docutils literal notranslate"><span class="pre">Designer.enumerate_candidates()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.plot_optimal_efforts"><code class="docutils literal notranslate"><span class="pre">Designer.plot_optimal_efforts()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.plot_optimal_controls"><code class="docutils literal notranslate"><span class="pre">Designer.plot_optimal_controls()</span></code></a></li>
@@ -101,7 +105,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.plot_prediction_variance"><code class="docutils literal notranslate"><span class="pre">Designer.plot_prediction_variance()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.show_plots"><code class="docutils literal notranslate"><span class="pre">Designer.show_plots()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.load_oed_result"><code class="docutils literal notranslate"><span class="pre">Designer.load_oed_result()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.create_result_dir"><code class="docutils literal notranslate"><span class="pre">Designer.create_result_dir()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.write_oed_result"><code class="docutils literal notranslate"><span class="pre">Designer.write_oed_result()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.save_state"><code class="docutils literal notranslate"><span class="pre">Designer.save_state()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.load_state"><code class="docutils literal notranslate"><span class="pre">Designer.load_state()</span></code></a></li>
@@ -125,7 +128,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.design_v_optimal"><code class="docutils literal notranslate"><span class="pre">Designer.design_v_optimal()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.i_opt_criterion"><code class="docutils literal notranslate"><span class="pre">Designer.i_opt_criterion()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.vdi_criterion"><code class="docutils literal notranslate"><span class="pre">Designer.vdi_criterion()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_pim_for_v_opt"><code class="docutils literal notranslate"><span class="pre">Designer.eval_pim_for_v_opt()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.u_opt_criterion"><code class="docutils literal notranslate"><span class="pre">Designer.u_opt_criterion()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.cvar_d_opt_criterion"><code class="docutils literal notranslate"><span class="pre">Designer.cvar_d_opt_criterion()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_sensitivities"><code class="docutils literal notranslate"><span class="pre">Designer.eval_sensitivities()</span></code></a></li>
@@ -133,8 +135,6 @@
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.diagnose_fim_structure"><code class="docutils literal notranslate"><span class="pre">Designer.diagnose_fim_structure()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.diagnose_sensitivity"><code class="docutils literal notranslate"><span class="pre">Designer.diagnose_sensitivity()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_fim"><code class="docutils literal notranslate"><span class="pre">Designer.eval_fim()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_pim"><code class="docutils literal notranslate"><span class="pre">Designer.eval_pim()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.eval_atom_fims"><code class="docutils literal notranslate"><span class="pre">Designer.eval_atom_fims()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.get_optimal_candidates"><code class="docutils literal notranslate"><span class="pre">Designer.get_optimal_candidates()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.bracketing_coverage"><code class="docutils literal notranslate"><span class="pre">Designer.bracketing_coverage()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pydex.core.designer.Designer.reset_pvar_logdet_mode"><code class="docutils literal notranslate"><span class="pre">Designer.reset_pvar_logdet_mode()</span></code></a></li>
@@ -873,6 +873,48 @@ one, investigate rather than report it.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.create_grid">
+<span class="sig-name descname"><span class="pre">create_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.create_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.create_grid" title="Link to this definition"></a></dt>
+<dd><p>Deprecated: an internal helper, to be removed from the public
+interface in pydex 1.0. Forwards to the private <code class="docutils literal notranslate"><span class="pre">_create_grid()</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.detect_sensitivity_analysis_function">
+<span class="sig-name descname"><span class="pre">detect_sensitivity_analysis_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.detect_sensitivity_analysis_function"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.detect_sensitivity_analysis_function" title="Link to this definition"></a></dt>
+<dd><p>Deprecated: an internal helper, to be removed from the public
+interface in pydex 1.0. Forwards to the private <code class="docutils literal notranslate"><span class="pre">_detect_sensitivity_analysis_function()</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.eval_pim_for_v_opt">
+<span class="sig-name descname"><span class="pre">eval_pim_for_v_opt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eval_pim_for_v_opt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eval_pim_for_v_opt" title="Link to this definition"></a></dt>
+<dd><p>Deprecated: an internal helper, to be removed from the public
+interface in pydex 1.0. Forwards to the private <code class="docutils literal notranslate"><span class="pre">_eval_pim_for_v_opt()</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.eval_pim">
+<span class="sig-name descname"><span class="pre">eval_pim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eval_pim"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eval_pim" title="Link to this definition"></a></dt>
+<dd><p>Deprecated: an internal helper, to be removed from the public
+interface in pydex 1.0. Forwards to the private <code class="docutils literal notranslate"><span class="pre">_eval_pim()</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.eval_atom_fims">
+<span class="sig-name descname"><span class="pre">eval_atom_fims</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eval_atom_fims"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eval_atom_fims" title="Link to this definition"></a></dt>
+<dd><p>Deprecated: an internal helper, to be removed from the public
+interface in pydex 1.0. Forwards to the private <code class="docutils literal notranslate"><span class="pre">_eval_atom_fims()</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="pydex.core.designer.Designer.create_result_dir">
+<span class="sig-name descname"><span class="pre">create_result_dir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.create_result_dir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.create_result_dir" title="Link to this definition"></a></dt>
+<dd><p>Deprecated: an internal helper, to be removed from the public
+interface in pydex 1.0. Forwards to the private <code class="docutils literal notranslate"><span class="pre">_create_result_dir()</span></code>.</p>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.__init__"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.__init__" title="Link to this definition"></a></dt>
 <dd><p>Pydex’ main class to instantiate an experimental designer. The designer
@@ -1088,22 +1130,6 @@ for models without time-varying controls, which is the common case —
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.interest_parameters">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">interest_parameters</span></span><a class="headerlink" href="#pydex.core.designer.Designer.interest_parameters" title="Link to this definition"></a></dt>
 <dd><p>Names of the model parameters of interest for Ds-optimal design.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.detect_sensitivity_analysis_function">
-<em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">detect_sensitivity_analysis_function</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.detect_sensitivity_analysis_function"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.detect_sensitivity_analysis_function" title="Link to this definition"></a></dt>
-<dd><p>Identify which sensitivity routine is on the call stack.</p>
-<p>Walks the frames to find the caller, so warnings and diagnostics can
-name the routine they came from. Internal utility.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Name of the detected sensitivity function.</p>
-</dd>
-<dt class="field-even">Return type<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
-</dd>
-</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -1641,12 +1667,6 @@ rounding destroys — check <a class="reference internal" href="#pydex.core.desi
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.create_grid">
-<span class="sig-name descname"><span class="pre">create_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.create_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.create_grid" title="Link to this definition"></a></dt>
-<dd><p>returns points from a mesh-centered grid</p>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="pydex.core.designer.Designer.enumerate_candidates">
 <span class="sig-name descname"><span class="pre">enumerate_candidates</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levels</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">switching_times</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.enumerate_candidates"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.enumerate_candidates" title="Link to this definition"></a></dt>
 <dd><p>Build a full factorial grid of candidate experiments.</p>
@@ -1916,17 +1936,6 @@ less than or equal to two inputs and outputs.</p>
 <dd class="field-odd"><p><strong>result_path</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Path relative to the current working directory.</p>
 </dd>
 </dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.create_result_dir">
-<span class="sig-name descname"><span class="pre">create_result_dir</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.create_result_dir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.create_result_dir" title="Link to this definition"></a></dt>
-<dd><p>Create the dated result directory used by the <code class="docutils literal notranslate"><span class="pre">write=True</span></code> options.</p>
-<p>Results go under <code class="docutils literal notranslate"><span class="pre">&lt;cwd&gt;/&lt;script&gt;_result/date_&lt;y&gt;-&lt;m&gt;-&lt;d&gt;/</span></code>, named after
-the running script. In a Jupyter notebook, an interactive session or
-<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-c</span></code> there is no script file, so the directory is
-<code class="docutils literal notranslate"><span class="pre">pydex_result/</span></code> instead. Called automatically when needed; safe to
-call twice.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -2408,7 +2417,7 @@ it. The distinction only bites with more than one predicted response.</p>
 <p>Requires the goal-oriented block to be populated by hand —
 <code class="xref py py-attr docutils literal notranslate"><span class="pre">go_simulate</span></code>, <code class="docutils literal notranslate"><span class="pre">go_tic</span></code>, <code class="docutils literal notranslate"><span class="pre">go_spt</span></code>, <code class="docutils literal notranslate"><span class="pre">go_error_cov</span></code> and the
 matching <code class="docutils literal notranslate"><span class="pre">n_*_go</span></code> counts — because no library routine constructs it.
-Without them <a class="reference internal" href="#pydex.core.designer.Designer.eval_pim_for_v_opt" title="pydex.core.designer.Designer.eval_pim_for_v_opt"><code class="xref py py-meth docutils literal notranslate"><span class="pre">eval_pim_for_v_opt()</span></code></a> swaps <code class="docutils literal notranslate"><span class="pre">None</span></code> into
+Without them <code class="docutils literal notranslate"><span class="pre">_eval_pim_for_v_opt()</span></code> swaps <code class="docutils literal notranslate"><span class="pre">None</span></code> into
 <a class="reference internal" href="#pydex.core.designer.Designer.simulate" title="pydex.core.designer.Designer.simulate"><code class="xref py py-attr docutils literal notranslate"><span class="pre">simulate</span></code></a> and fails inside <a class="reference internal" href="#pydex.core.designer.Designer.initialize" title="pydex.core.designer.Designer.initialize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">initialize()</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2433,12 +2442,6 @@ function of the D-optimal objective — it will select exactly the
 D-optimal design. It is a distinct criterion only when there are
 fewer measured responses than parameters.</p>
 </div>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.eval_pim_for_v_opt">
-<span class="sig-name descname"><span class="pre">eval_pim_for_v_opt</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eval_pim_for_v_opt"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eval_pim_for_v_opt" title="Link to this definition"></a></dt>
-<dd><p>update mp, and efforts</p>
 </dd></dl>
 
 <dl class="py method">
@@ -2944,30 +2947,6 @@ output.</p>
 <span class="sig-name descname"><span class="pre">eval_fim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_predictions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eval_fim"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eval_fim" title="Link to this definition"></a></dt>
 <dd><p>Construct the FIM from sensitivities. See diagnose_sensitivity() for
 per-candidate rank and condition diagnostics.</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.eval_pim">
-<span class="sig-name descname"><span class="pre">eval_pim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">efforts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eval_pim"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eval_pim" title="Link to this definition"></a></dt>
-<dd><p>update mp, and efforts</p>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="pydex.core.designer.Designer.eval_atom_fims">
-<span class="sig-name descname"><span class="pre">eval_atom_fims</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_predictions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/pydex/core/designer.html#Designer.eval_atom_fims"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#pydex.core.designer.Designer.eval_atom_fims" title="Link to this definition"></a></dt>
-<dd><p>Evaluate the atomic FIM of every candidate at given parameter values.</p>
-<p>The atomic FIM is one candidate’s information contribution at unit
-effort; the design FIM is their effort-weighted sum. Computing them once
-is what makes the optimisation cheap relative to the sensitivity
-analysis.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>mp</strong> (<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.ndarray.html#numpy.ndarray" title="(in NumPy v2.5)"><em>numpy.ndarray</em></a>) – Parameter values to evaluate at.</p></li>
-<li><p><strong>store_predictions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Keep the predicted responses.</p></li>
-</ul>
-</dd>
-</dl>
 </dd></dl>
 
 <dl class="py method">

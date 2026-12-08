@@ -391,7 +391,7 @@ def test_01_init_and_grid_helpers():
     d.error_cov = np.diag([0.01**2] * 4)
 
     # create_grid
-    grid = d.create_grid(
+    grid = d._create_grid(
         bounds=[(45, 70), (50, 80), (0.5, 1.5)],
         levels=[3, 3, 2],
     )
@@ -2997,7 +2997,7 @@ def test_40_pvar_determinant_fallback(d_small):
     n_eff = d.n_c * d.n_spt
     e = np.ones(n_eff) / n_eff
     d.eval_sensitivities(save_sensitivities=False)
-    d.eval_pim(e.copy())
+    d._eval_pim(e.copy())
 
     signs, _logdets = d._pvar_slogdets()
     n_bad = int((signs != 1).sum())
@@ -4306,17 +4306,17 @@ def test_51_vdi_criterion():
     ok(f"det/pseudo-det decision latched at {latched!r} across evaluations")
 
     # unusable PVAR -> +inf, never 0.
-    # Stubbing eval_pim_for_v_opt alone is not enough: self.pvars keeps whatever
+    # Stubbing _eval_pim_for_v_opt alone is not enough: self.pvars keeps whatever
     # the previous successful call left there, so the guard never sees None and
     # the criterion happily reuses stale data. Clear the attribute as well.
-    saved = d.eval_pim_for_v_opt
-    d.eval_pim_for_v_opt = lambda *a, **k: None
+    saved = d._eval_pim_for_v_opt
+    d._eval_pim_for_v_opt = lambda *a, **k: None
     d.pvars = None
     try:
         v_bad = d._vdi_opt_criterion(e.copy())
         assert np.isinf(v_bad), v_bad
     finally:
-        d.eval_pim_for_v_opt = saved
+        d._eval_pim_for_v_opt = saved
     ok("unusable PVAR -> +inf (a minimised criterion must not score 0)")
 
     # a full design solve, and it must differ from D-optimal

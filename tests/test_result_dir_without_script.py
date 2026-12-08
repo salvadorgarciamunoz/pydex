@@ -2,7 +2,7 @@
 Saving works where there is no script file: notebooks, interactive sessions,
 ``python -c``.
 
-create_result_dir() names the result directory after the running script,
+_create_result_dir() names the result directory after the running script,
 read from __main__.__file__. In a Jupyter notebook, an interactive session or
 ``python -c``, __main__ has no __file__, so every write raised AttributeError
 -- save_state(), write_oed_result(), save_sensitivities=True and every plot
@@ -65,7 +65,7 @@ def test_without_a_script_the_directory_is_pydex_result(tmp_path, monkeypatch):
     _no_script_main(monkeypatch)
     monkeypatch.chdir(tmp_path)
     d = Designer()
-    d.create_result_dir()
+    d._create_result_dir()
     assert (tmp_path / "pydex_result").is_dir()
 
 
@@ -73,14 +73,14 @@ def test_with_a_script_it_is_named_after_the_script(tmp_path, monkeypatch):
     _script_main(monkeypatch, "/somewhere/my_study.py")
     monkeypatch.chdir(tmp_path)
     d = Designer()
-    d.create_result_dir()
+    d._create_result_dir()
     assert (tmp_path / "my_study_result").is_dir()
 
 
 def test_an_empty_file_attribute_also_falls_back(tmp_path, monkeypatch):
     _script_main(monkeypatch, "")
     monkeypatch.chdir(tmp_path)
-    Designer().create_result_dir()
+    Designer()._create_result_dir()
     assert (tmp_path / "pydex_result").is_dir()
 
 

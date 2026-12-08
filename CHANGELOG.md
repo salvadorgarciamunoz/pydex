@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `u_opt_criterion` is untested and not a standard criterion. The warning is a
   `FutureWarning`, because a `DeprecationWarning` from a criterion called inside
   `design_experiment()` would be hidden.
+- **Six internal helpers are now private**: `create_grid`,
+  `detect_sensitivity_analysis_function`, `eval_pim_for_v_opt`, `eval_pim`,
+  `eval_atom_fims` and `create_result_dir` became `_create_grid` and so on. Their
+  public names remain until pydex 1.0 as aliases that warn and forward.
+  `create_grid` overlaps `enumerate_candidates`, the documented way to build a
+  candidate grid.
 
 ### Removed
 
