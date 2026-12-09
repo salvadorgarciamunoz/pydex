@@ -36,8 +36,9 @@ at x1 = 0.05 and 0.35 -- NOT at the corners of the composition range. Nineteen
 of the twenty-one candidates receive zero effort.
 
 The design moves with the nominal parameters: at theta = [1.10, 1.45] the
-support becomes candidates 6 and 12 and the criterion 16.081177748563384. That
-is a property of nonlinear models, and the reason sequential design exists.
+support becomes candidates 6 and 12 and the criterion 16.081178 --
+the last section of this script runs it. That is a property of nonlinear
+models, and the reason sequential design exists.
 """
 
 import numpy as np
@@ -90,3 +91,15 @@ designer.design_experiment(
 designer.print_optimal_candidates()
 designer.print_optimal_candidates_table()
 designer.apportion(8)
+
+# The design moves with the nominal parameters. A linear model's design does
+# not depend on its parameter values; this one's does. Redesign with A12, A21
+# at 1.10, 1.45 and the support moves.
+designer.model_parameters = np.array([1.10, 1.45])
+result = designer.design_experiment(
+    "D-optimal",
+    solver="ipopt",
+    write=False,
+)
+print(f"\nWith A12, A21 = 1.10, 1.45 the criterion is {result['criterion_value']:.15g}:")
+designer.print_optimal_candidates_table()

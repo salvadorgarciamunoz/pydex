@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`testing_scripts/run_examples.py`**: runs every example once, each in a
+  scratch directory outside the repository, and reports its outcome, runtime,
+  pydex's own warnings, and any docstring number its output never prints.
+  CI does not run the examples; this does.
+
 - **A stability page** in the documentation: what pydex promises from 1.0,
   what it does not (printed reports, plots, underscored and undocumented
   names, the last digits of numerical results), the experimental features, the
@@ -53,6 +58,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   gone.
 
 ### Fixed
+
+- **A redesign after changing the parameters or candidates used the old
+  problem.** `design_experiment()` reused its cached atomic FIMs whenever their
+  count still matched, without checking whether they were computed for the
+  current parameters and candidates. So the sequential-design workflow — fit,
+  update `model_parameters`, redesign — silently returned the OLD design, and
+  `initialize()` did not help. Measured on the van Laar example: candidates 3
+  and 9 at 16.782682 instead of 6 and 12 at 16.081178. Changed candidate
+  values at the same count were affected the same way. Both the local and the
+  pseudo-Bayesian paths now recompute after such a change, and only then.
+  **Results can change**: capability-suite section 12, a sequential design at
+  updated parameters, gave 32.8910 in the full suite and 32.1177 when run
+  after section 11 alone — both computed with FIMs from earlier parameters. It
+  now gives 33.0832 alone, after section 11, or after the full chain.
+- **A pseudo-Bayesian design that recomputed its scenario FIMs could fail with
+  a ValueError.** A response left over from an earlier evaluation was stacked
+  onto the first scenario's, so the scenario responses came out ragged. Each
+  scenario now starts from its own. The stale-cache reuse above had kept the
+  capability suite's CVaR section from ever reaching this path.
+- **Examples:** `van_laar_criteria.py` still described the old sign convention
+  and a rounding efficiency the read-only reports had moved (98.50% → 98.51%);
+  `van_laar_design.py` quoted a redesign it never ran, and now runs it; and
+  `diagnose_asl_elimination.py` could not find its model unless copied beside
+  it. All found by the new examples sweep.
 
 - **"Reading the design" still warned that printing changes the design**,
   after reports had been made read-only. The section is gone.

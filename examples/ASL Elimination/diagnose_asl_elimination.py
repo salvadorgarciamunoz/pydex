@@ -543,7 +543,8 @@ def _banner(title, width=80):
 
 if __name__ == "__main__":
     import sys, os
-    sys.path.insert(0, os.path.dirname(__file__))
+    # case_3_ift_model.py lives in examples/ode/, beside the other case_3 files
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ode"))
 
     print("Running diagnostic on case_3_ift_model.build_pyomo_model...")
     print()
@@ -551,8 +552,8 @@ if __name__ == "__main__":
     try:
         from case_3_ift_model import build_pyomo_model
     except ImportError:
-        print("case_3_ift_model not found — place this file in the same "
-              "directory as case_3_ift_model.py and re-run.")
+        print("case_3_ift_model.py not found: it should be in examples/ode/, "
+              "beside the other case_3 files.")
         sys.exit(1)
 
     result = diagnose_asl_elimination(

@@ -60,10 +60,10 @@ Local designs, effort per condition and that effort rounded to 8 runs:
                         candidate 3         candidate 9
                         x1=0.05, T=80       x1=0.35, T=80    criterion value
     D-optimal           47.46%  4 runs      52.54%  4 runs        16.782682
-    A-optimal           43.53%  4 runs      56.46%  4 runs        -0.000515
+    A-optimal           43.53%  4 runs      56.46%  4 runs         0.000515
     E-optimal           42.10%  3 runs      57.90%  5 runs      2651.046115
 
-    rounding cost: D 99.88%, A 98.50%, E 98.75% as informative as continuous
+    rounding cost: D 99.88%, A 98.51%, E 98.75% as informative as continuous
 
 All three chose the SAME two experiments here and differed only in how they
 split effort between them. That is an observation about this grid, not a
@@ -96,8 +96,9 @@ worse on the other two, by 0.03% to 1.59%. On this problem the criterion is a
 refinement, not a different experiment. Do not generalise that from a
 2-parameter model.
 
-Note D's d_opt score of -16.78268 is the NEGATION of the 16.782682 reported
-as its criterion value. That is trap 1, made visible.
+D's score through compute_criterion_value(), 16.78268, is the same number
+the report gives as its criterion value: both state each criterion in its
+natural form, log det(FIM) for D.
 
 Run directly:   python van_laar_criteria.py
 """

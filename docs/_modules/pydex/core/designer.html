@@ -45,6 +45,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../../reading_the_design.html">Reading the design</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../../api.html">API Reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../stability.html">Stability</a></li>
 </ul>
 
         </div>
@@ -3330,6 +3331,10 @@
                 <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_pb_atoms</span><span class="p">)</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">4</span>
                 <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_pb_atoms</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_scr</span>
                 <span class="ow">or</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">_pb_atoms</span><span class="p">)</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">!=</span> <span class="n">n_e</span>
+                <span class="c1"># same shape is not same problem: changed parameter scenarios</span>
+                <span class="c1"># or candidates make the cached FIMs stale too</span>
+                <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_parameters_changed</span>
+                <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_candidates_changed</span>
             <span class="p">)</span>
             <span class="k">if</span> <span class="n">_stale</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_fd_jac</span> <span class="o">=</span> <span class="kc">True</span>
@@ -3351,7 +3356,13 @@
                     <span class="sa">f</span><span class="s2">&quot;with </span><span class="si">{</span><span class="n">crit_name</span><span class="si">}</span><span class="s2"> instead of the SLSQP fallback.&quot;</span>
                 <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n_e</span><span class="p">:</span>
+            <span class="c1"># Reuse the cached atomic FIMs only while they still describe the</span>
+            <span class="c1"># problem: the same count AND the same parameters and candidates.</span>
+            <span class="c1"># Checking the count alone reused FIMs computed at OLD parameter</span>
+            <span class="c1"># values after model_parameters was changed -- the redesign then</span>
+            <span class="c1"># silently returned the old design.</span>
+            <span class="k">if</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span><span class="p">)</span> <span class="o">!=</span> <span class="n">n_e</span>
+                    <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_model_parameters_changed</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_candidates_changed</span><span class="p">):</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_fd_jac</span> <span class="o">=</span> <span class="kc">True</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_compute_atomics</span> <span class="o">=</span> <span class="kc">True</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">eval_fim</span><span class="p">(</span><span class="n">e0</span><span class="p">)</span>
@@ -11224,6 +11235,13 @@
                 <span class="c1"># ── Sequential scenario loop (original behaviour) ─────────────</span>
                 <span class="k">for</span> <span class="n">scr</span><span class="p">,</span> <span class="n">mp</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model_parameters</span><span class="p">):</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">atomic_fims</span> <span class="o">=</span> <span class="kc">None</span>
+                    <span class="c1"># Each scenario&#39;s predictions must be its own. A response</span>
+                    <span class="c1"># left over from an earlier evaluation was otherwise</span>
+                    <span class="c1"># stacked onto the first scenario&#39;s, and the scenario</span>
+                    <span class="c1"># responses became ragged (shape (18, ...) against</span>
+                    <span class="c1"># (6, ...)), so a pseudo-Bayesian design that recomputed</span>
+                    <span class="c1"># its scenario FIMs failed with a ValueError.</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">response</span> <span class="o">=</span> <span class="kc">None</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_current_scr</span> <span class="o">=</span> <span class="n">scr</span>
                     <span class="bp">self</span><span class="o">.</span><span class="n">_current_scr_mp</span> <span class="o">=</span> <span class="n">mp</span>
                     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_verbose</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>

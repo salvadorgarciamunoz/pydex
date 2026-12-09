@@ -3209,6 +3209,10 @@ class Designer:
                 or np.asarray(_pb_atoms).ndim != 4
                 or np.asarray(_pb_atoms).shape[0] != self.n_scr
                 or np.asarray(_pb_atoms).shape[1] != n_e
+                # same shape is not same problem: changed parameter scenarios
+                # or candidates make the cached FIMs stale too
+                or self._model_parameters_changed
+                or self._candidates_changed
             )
             if _stale:
                 self._fd_jac = True
@@ -3230,7 +3234,13 @@ class Designer:
                     f"with {crit_name} instead of the SLSQP fallback."
                 )
         else:
-            if self.atomic_fims is None or len(self.atomic_fims) != n_e:
+            # Reuse the cached atomic FIMs only while they still describe the
+            # problem: the same count AND the same parameters and candidates.
+            # Checking the count alone reused FIMs computed at OLD parameter
+            # values after model_parameters was changed -- the redesign then
+            # silently returned the old design.
+            if (self.atomic_fims is None or len(self.atomic_fims) != n_e
+                    or self._model_parameters_changed or self._candidates_changed):
                 self._fd_jac = True
                 self._compute_atomics = True
                 self.eval_fim(e0)
@@ -10944,6 +10954,13 @@ class Designer:
                 # ── Sequential scenario loop (original behaviour) ─────────────
                 for scr, mp in enumerate(self.model_parameters):
                     self.atomic_fims = None
+                    # Each scenario's predictions must be its own. A response
+                    # left over from an earlier evaluation was otherwise
+                    # stacked onto the first scenario's, and the scenario
+                    # responses became ragged (shape (18, ...) against
+                    # (6, ...)), so a pseudo-Bayesian design that recomputed
+                    # its scenario FIMs failed with a ValueError.
+                    self.response = None
                     self._current_scr = scr
                     self._current_scr_mp = mp
                     if self._verbose >= 2:
