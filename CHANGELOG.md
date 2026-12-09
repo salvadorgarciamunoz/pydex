@@ -5,7 +5,16 @@ All notable changes to this fork are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-09
+
+**Upgrading.** Re-run any sequential design that redesigned after changing
+`model_parameters` (or candidate values) on the same designer: before this
+release it silently reused the old FIMs and returned the old design (see
+Fixed). Two changes alter what existing scripts see: criterion values are
+reported in their natural form — A-, V- and I-optimal values change sign, and
+`compute_criterion_value()` changes sign for D, Ds and E — and printing a design
+no longer changes it. Names deprecated here warn with a `FutureWarning` and
+will be removed in 1.0; the new stability page lists them.
 
 ### Added
 
