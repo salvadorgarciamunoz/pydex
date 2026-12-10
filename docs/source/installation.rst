@@ -1,9 +1,21 @@
 Installation
 ============
 
+This fork is published on PyPI as ``pydexrf``, and imports as ``pydex``:
+
 .. code-block:: bash
 
-   pip install git+https://github.com/salvadorgarciamunoz/pydex.git
+   pip install pydexrf
+
+.. code-block:: python
+
+   from pydex.core.designer import Designer
+
+``pip install pydex`` installs Kennedy Putra Kusumo's original package, not
+this fork. Both import as ``pydex``, so they cannot be installed in the same
+environment: run ``pip uninstall pydex`` first. The development version
+installs from GitHub with
+``pip install git+https://github.com/salvadorgarciamunoz/pydex.git``.
 
 Core dependencies (installed automatically): ``numpy``, ``scipy``,
 ``pandas``, ``matplotlib``, ``numdifftools``, ``pyomo``, ``joblib``,

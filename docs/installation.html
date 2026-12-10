@@ -83,9 +83,18 @@
              
   <section id="installation">
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading"></a></h1>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>git+https://github.com/salvadorgarciamunoz/pydex.git
+<p>This fork is published on PyPI as <code class="docutils literal notranslate"><span class="pre">pydexrf</span></code>, and imports as <code class="docutils literal notranslate"><span class="pre">pydex</span></code>:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>pydexrf
 </pre></div>
 </div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pydex.core.designer</span><span class="w"> </span><span class="kn">import</span> <span class="n">Designer</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">pydex</span></code> installs Kennedy Putra Kusumo’s original package, not
+this fork. Both import as <code class="docutils literal notranslate"><span class="pre">pydex</span></code>, so they cannot be installed in the same
+environment: run <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">uninstall</span> <span class="pre">pydex</span></code> first. The development version
+installs from GitHub with
+<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">git+https://github.com/salvadorgarciamunoz/pydex.git</span></code>.</p>
 <p>Core dependencies (installed automatically): <code class="docutils literal notranslate"><span class="pre">numpy</span></code>, <code class="docutils literal notranslate"><span class="pre">scipy</span></code>,
 <code class="docutils literal notranslate"><span class="pre">pandas</span></code>, <code class="docutils literal notranslate"><span class="pre">matplotlib</span></code>, <code class="docutils literal notranslate"><span class="pre">numdifftools</span></code>, <code class="docutils literal notranslate"><span class="pre">pyomo</span></code>, <code class="docutils literal notranslate"><span class="pre">joblib</span></code>,
 <code class="docutils literal notranslate"><span class="pre">dill</span></code>.</p>

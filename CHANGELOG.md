@@ -5,6 +5,30 @@ All notable changes to this fork are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Published on PyPI as `pydexrf`**, as agreed with the original author:
+  `pydex` on PyPI is his original package. It still imports as `pydex`, so the
+  two cannot be installed together. The README and the installation page say
+  how to install it and what to uninstall first.
+- **Dependency floors raised to what Python 3.12 can actually install**,
+  read from PyPI: numpy 1.26.0, scipy 1.11.2, pandas 2.1.1, matplotlib 3.7.3,
+  pyomo 6.7.0, numdifftools 0.9.42, joblib 1.4.0, dill 0.3.8. The old floors
+  (numpy 1.21, pandas 1.3, ...) had no Python 3.12 builds at all.
+- **Packaging metadata**: the SPDX licence form with Kennedy's LICENSE file,
+  URLs for this fork, its documentation and its changelog, and a link to the
+  original project. The `ipopt` extra, which installed `cyipopt` for an
+  operating-point path removed in 0.8.0, is gone, and so is the `setup.py` stub.
+
+### Added
+
+- **`publish.yml`**: publishing a GitHub release builds the package, checks
+  it, refuses if the tag does not match the version, and uploads it to PyPI
+  by trusted publishing. Pre-releases are never uploaded. CI gains a
+  `package` job that builds, checks and installs the wheel on every push.
+
 ## [0.11.0] - 2026-12-09
 
 **Upgrading.** Re-run any sequential design that redesigned after changing

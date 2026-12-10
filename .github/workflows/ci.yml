@@ -55,6 +55,42 @@ jobs:
           "
 
   # ---------------------------------------------------------------------
+  # What a release would upload: build the sdist and wheel, check their
+  # metadata strictly, then install the wheel ALONE into a fresh environment
+  # and import it. Catches packaging mistakes on every push, long before
+  # publish.yml runs.
+  # ---------------------------------------------------------------------
+  package:
+    name: Build, check and install the distribution
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Build sdist and wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+
+      - name: Check the metadata
+        run: twine check --strict dist/*
+
+      - name: Install the wheel alone and import it
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -m venv fresh
+          fresh/bin/pip install "${{ github.workspace }}"/dist/*.whl
+          fresh/bin/python -c "
+          import importlib.metadata as md
+          from pydex.core.designer import Designer
+          Designer()
+          print('pydexrf', md.version('pydexrf'), 'installs and imports as pydex')
+          "
+
+  # ---------------------------------------------------------------------
   # Fast, solver-free regression tests. These stub pydex's plotting/logging
   # modules and import designer.py directly, so they need no IPOPT and run
   # in seconds. The full capability suite is deliberately not run here: it

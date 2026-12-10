@@ -78,15 +78,28 @@ which test section guards each, is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Installation
 
-Install directly from this fork:
+This fork is published on PyPI as **`pydexrf`**:
+
+```bash
+pip install pydexrf
+```
+
+It still imports as `pydex`:
+
+```python
+from pydex.core.designer import Designer
+```
+
+> **Note:** `pip install pydex` installs Kennedy Putra Kusumo's *original*
+> package, not this fork. Because both import as `pydex`, they cannot be
+> installed in the same environment — run `pip uninstall pydex` before
+> installing `pydexrf`.
+
+The development version installs straight from GitHub:
 
 ```bash
 pip install git+https://github.com/salvadorgarciamunoz/pydex.git
 ```
-
-> **Note:** `pip install pydex` from PyPI installs the *original* upstream
-> package, **not** this fork. The two have different architectures — use
-> the `git+` command above to get this version.
 
 ---
 
@@ -315,7 +328,7 @@ experiment`.
 | numpy          | Array operations                                     |
 | scipy          | ODE integration, optimisation fallback               |
 | pandas         | Estimability tables returned by `run_estimability()` |
-| matplotlib     | Visualisation (`>=3.4`, including 3.11 — see CHANGELOG) |
+| matplotlib     | Visualisation                                        |
 | numdifftools   | Numerical finite-difference sensitivities            |
 | pyomo          | OED problem formulation, DAE modelling, IFT Jacobian |
 | joblib         | Parallel sensitivity evaluation                      |

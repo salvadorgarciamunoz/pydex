@@ -44,7 +44,7 @@ def _read_version():
         if found:
             return found
     try:
-        return _pkg_version("pydex")
+        return _pkg_version("pydexrf")
     except PackageNotFoundError:        # docs built without installing pydex
         return "0.0.0+unknown"
 

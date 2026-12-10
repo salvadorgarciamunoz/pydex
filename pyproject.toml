@@ -1,50 +1,52 @@
 [build-system]
-requires = [
-    "setuptools>=42",
-    "wheel"
-]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pydex"
+# Published on PyPI as "pydexrf", agreed with the original author, Kennedy
+# Putra Kusumo: "pydex" on PyPI is his original package. It still imports as
+# `pydex`, so the two cannot be installed in the same environment.
+name = "pydexrf"
 version = "0.11.0"
-description = "A Python package for optimal experiment design."
+description = "Model-based design of experiments for static and dynamic models, built on Pyomo."
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Kennedy Putra Kusumo", email = "kennedy.putra.kusumo@gmail.com"},
     {name = "Salvador Garcia-Munoz"},
 ]
 requires-python = ">=3.12"
 classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
+# Floors are each package's first release installable on Python 3.12, read
+# from PyPI on 2026-12-09: the first cp312 wheel for compiled packages, the
+# first 3.12 classifier for pure-Python ones. pydex is tested at current
+# releases, not at these floors.
 dependencies = [
-    "numpy>=1.21",
-    "scipy>=1.7",
-    "pandas>=1.3",
-    "matplotlib>=3.4",
-    "numdifftools>=0.9",
-    "pyomo>=6.0",
-    "joblib>=1.0",
-    "dill>=0.3.4",
+    "numpy>=1.26.0",
+    "scipy>=1.11.2",
+    "pandas>=2.1.1",
+    "matplotlib>=3.7.3",
+    "pyomo>=6.7.0",
+    "numdifftools>=0.9.42",
+    "joblib>=1.4.0",
+    "dill>=0.3.8",
 ]
 
-[project.optional-dependencies]
-# cyipopt is optional: it accelerates the V-optimal operating-point step
-# (Stage 1) when present, but the code falls back to scipy SLSQP without it.
-# NOTE: the main NLP design solves use Pyomo's SolverFactory("ipopt"), which
-# requires the IPOPT *executable* on PATH (e.g. via conda or IDAES), not this
-# Python package.
-ipopt = ["cyipopt"]
-
 [project.urls]
-Homepage = "https://github.com/KennedyPutraKusumo/pydex"
-Fork = "https://github.com/salvadorgarciamunoz/pydex"
+Homepage = "https://github.com/salvadorgarciamunoz/pydex"
+Documentation = "https://salvadorgarciamunoz.github.io/pydex/"
+Changelog = "https://github.com/salvadorgarciamunoz/pydex/blob/main/CHANGELOG.md"
+"Original project" = "https://github.com/KennedyPutraKusumo/pydex"
 
 [tool.setuptools.packages.find]
 # Ship only the pydex package (and its subpackages: pydex.core, pydex.utils).
