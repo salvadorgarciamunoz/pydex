@@ -5,7 +5,26 @@ All notable changes to this fork are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-11
+
+The first release published on PyPI, as **`pydexrf`**; it still imports as
+`pydex`. From here on pydex follows semantic versioning, and the stability page
+in the documentation says what that covers.
+
+**Upgrading from 0.11.** The fourteen names that warned in 0.11 are gone (see
+Removed); if your code raised no `FutureWarning` under 0.11, nothing here
+affects it. Uninstall the original `pydex` package before installing `pydexrf`.
+
+### Removed
+
+- **Unused methods, deprecated in 0.11**: `simulate_optimal_candidates`,
+  `solve_cvar_problem_alt`, `u_opt_criterion`, `plot_prediction_variance`,
+  `save_responses`, `load_atomics`, `start_logging` and `stop_logging`.
+- **The public aliases of six internal helpers, deprecated in 0.11**:
+  `create_grid`, `detect_sensitivity_analysis_function`, `eval_pim_for_v_opt`,
+  `eval_pim`, `eval_atom_fims` and `create_result_dir`. Four live on as private
+  methods that pydex uses; `_detect_sensitivity_analysis_function` and
+  `_eval_atom_fims`, which only the aliases called, are gone too.
 
 ### Changed
 

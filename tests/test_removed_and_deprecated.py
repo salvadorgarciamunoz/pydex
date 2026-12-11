@@ -1,11 +1,12 @@
 """
-Dead attributes removed; unused methods deprecated.
+Dead attributes removed; deprecated names gone in 1.0.
 
 Eighteen attributes were set and never read, by pydex or anything else. They
 are gone, and assigning one now raises -- Python would otherwise accept the
-assignment and do nothing with it. Eight public methods that nothing uses warn
-that they will be removed in pydex 1.0. And eval_fim, which was defined twice
-(the second silently replacing the first), is defined once.
+assignment and do nothing with it. Eight unused public methods, and the public
+aliases of six internal helpers, warned through 0.11 and are removed in 1.0.
+And eval_fim, which was defined twice (the second silently replacing the
+first), is defined once.
 """
 import inspect
 import os
@@ -63,19 +64,9 @@ def test_ordinary_attributes_are_still_settable():
 
 
 @pytest.mark.parametrize("name", DEPRECATED)
-def test_a_deprecated_method_warns_first(name, tmp_path, monkeypatch):
-    """The warning is the method's FIRST act, so it fires even when the call
-    then fails for want of set-up."""
-    monkeypatch.chdir(tmp_path)
-    d = Designer()
-    method = getattr(d, name)
-    required = [p for p in inspect.signature(method).parameters.values()
-                if p.default is p.empty and p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
-    with pytest.warns(FutureWarning, match=rf"Designer\.{name}\(\) is deprecated"):
-        try:
-            method(*([None] * len(required)))
-        except Exception:
-            pass
+def test_a_method_deprecated_in_0_11_is_gone_in_1_0(name):
+    """They warned through 0.11, as the stability page promises; 1.0 removes them."""
+    assert not hasattr(Designer, name)
 
 
 def test_eval_fim_is_defined_once():
@@ -85,29 +76,25 @@ def test_eval_fim_is_defined_once():
     assert len(re.findall(r"\n    def eval_fim\(", src)) == 1
 
 
-# Six internal helpers made private before 1.0. Their public names stay for one
-# release as aliases that warn and forward, so a caller outside pydex gets a
-# warning rather than an AttributeError.
+# Six internal helpers made private before 1.0. Their public names warned
+# through 0.11 and are gone in 1.0. Four live on privately because pydex uses
+# them; two were called only by their own aliases, and went with them.
 MADE_PRIVATE = ["create_grid", "detect_sensitivity_analysis_function", "eval_pim_for_v_opt",
                 "eval_pim", "eval_atom_fims", "create_result_dir"]
+STILL_PRIVATE = ["create_grid", "eval_pim_for_v_opt", "eval_pim", "create_result_dir"]
 
 
 @pytest.mark.parametrize("name", MADE_PRIVATE)
-def test_a_made_private_method_exists_under_its_private_name(name):
+def test_a_public_alias_is_gone_in_1_0(name):
+    assert not hasattr(Designer, name)
+
+
+@pytest.mark.parametrize("name", STILL_PRIVATE)
+def test_the_helpers_pydex_uses_stay_private(name):
     assert callable(getattr(Designer, f"_{name}", None))
 
 
-@pytest.mark.parametrize("name", MADE_PRIVATE)
-def test_its_public_alias_warns_and_forwards(name, monkeypatch):
-    d = Designer()
-    seen = {}
-
-    def fake(*args, **kwargs):
-        seen["args"], seen["kwargs"] = args, kwargs
-        return "forwarded"
-
-    monkeypatch.setattr(d, f"_{name}", fake)
-    with pytest.warns(FutureWarning, match=rf"Designer\.{name}\(\) is deprecated"):
-        result = getattr(d, name)(1, key=2)
-    assert result == "forwarded"
-    assert seen == {"args": (1,), "kwargs": {"key": 2}}
+def test_nothing_is_deprecated_at_1_0():
+    """The stability page says nothing is deprecated; nothing may still warn."""
+    src = pathlib.Path(inspect.getsourcefile(Designer)).read_text()
+    assert "self._warn_deprecated(" not in src

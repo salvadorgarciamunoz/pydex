@@ -31,9 +31,14 @@ def test_the_experimental_list_matches_the_labelled_features():
     assert _names(_section("Experimental")) == set(EXPERIMENTAL) | {"pvars", "beta"}
 
 
-def test_the_deprecation_list_matches_what_warns():
-    due = _section("Deprecation").split("Deprecated now, and removed in 1.0:")[1]
-    assert _names(due) == set(DEPRECATED) | set(MADE_PRIVATE)
+def test_the_removed_list_matches_what_was_removed():
+    removed = _section("Deprecation").split("Removed in 1.0, after warning through 0.11:")[1]
+    assert _names(removed) == set(DEPRECATED) | set(MADE_PRIVATE)
+    assert not any(hasattr(Designer, n) for n in _names(removed))
+
+
+def test_the_page_says_nothing_is_deprecated():
+    assert "Nothing is deprecated at present." in _section("Deprecation")
 
 
 def test_the_criterion_names_match_the_engine():

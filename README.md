@@ -255,13 +255,13 @@ across budgets where the criterion values are not. Worked examples in
 `examples/b_optimal/`; the reachability limitation of the weighted-sum
 formulation is recorded in `CHANGELOG.md` under 0.4.0.
 
-**What this table deliberately omits.** `u_opt_criterion` is marked
-`# experimental` in the source, has zero coverage in the capability suite and is
-not a term from the standard DoE literature. The six other prediction-variance
-criteria (`dg`, `di`, `ag`, `ai`, `eg`, `ei`) are real and correctly
-implemented, but are only ever evaluated on a fixed effort vector — none has
-completed an actual `design_experiment()` optimisation, unlike `vdi_criterion`,
-which has. Both omissions are intentional and should stay until that changes:
+**What this table deliberately omits.** The prediction-variance criteria
+(`dg`, `di`, `ag`, `ai`, `eg`, `ei`) are real and correctly implemented, but are
+only ever evaluated on a fixed effort vector — none has completed an actual
+`design_experiment()` optimisation, unlike `vdi_criterion`, which has. They are
+labelled experimental, outside pydex's stability promise (see the stability
+page in the documentation). `u_opt_criterion` was removed in 1.0. The omission
+is intentional and should stay until that changes:
 this list has previously been wrong in both directions, and the check is
 `grep "_opt_criterion" pydex/core/designer.py` against the capability suite,
 not what a previous pass wrote here.

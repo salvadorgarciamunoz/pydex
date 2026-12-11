@@ -2,8 +2,8 @@ Stability
 =========
 
 From version 1.0, pydex follows semantic versioning: what this page calls
-*stable* changes only in a major release. Until 1.0, minor releases may still
-break things, and ``CHANGELOG.md`` says when they do.
+*stable* changes only in a major release. Releases before 1.0 could break
+things, and ``CHANGELOG.md`` records where they did.
 
 What is stable
 --------------
@@ -59,13 +59,15 @@ pydex uses ``FutureWarning`` rather than ``DeprecationWarning`` because Python
 hides the latter unless your own script made the call, and criteria are called
 from inside pydex.
 
-Deprecated now, and removed in 1.0:
+Nothing is deprecated at present.
+
+Removed in 1.0, after warning through 0.11:
 
 - **Unused**: ``simulate_optimal_candidates``, ``solve_cvar_problem_alt``,
   ``u_opt_criterion``, ``plot_prediction_variance``, ``save_responses``,
   ``load_atomics``, ``start_logging`` and ``stop_logging``.
-- **Internal helpers**, which already live on as private methods with a
-  leading underscore: ``create_grid``, ``detect_sensitivity_analysis_function``,
+- **Internal helpers**, which live on as private methods with a leading
+  underscore where pydex still uses them: ``create_grid``, ``detect_sensitivity_analysis_function``,
   ``eval_pim_for_v_opt``, ``eval_pim``, ``eval_atom_fims`` and
   ``create_result_dir``.
 

@@ -6,14 +6,14 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stability &mdash; pydex 0.11.0 documentation</title>
+  <title>Stability &mdash; pydex 1.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=f3b36f1a"></script>
+      <script src="_static/documentation_options.js?v=8d563738"></script>
       <script src="_static/doctools.js?v=9bcbadda"></script>
       <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/js/theme.js"></script>
@@ -84,8 +84,8 @@
   <section id="stability">
 <h1>Stability<a class="headerlink" href="#stability" title="Link to this heading"></a></h1>
 <p>From version 1.0, pydex follows semantic versioning: what this page calls
-<em>stable</em> changes only in a major release. Until 1.0, minor releases may still
-break things, and <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> says when they do.</p>
+<em>stable</em> changes only in a major release. Releases before 1.0 could break
+things, and <code class="docutils literal notranslate"><span class="pre">CHANGELOG.md</span></code> records where they did.</p>
 <section id="what-is-stable">
 <h2>What is stable<a class="headerlink" href="#what-is-stable" title="Link to this heading"></a></h2>
 <ul class="simple">
@@ -140,13 +140,14 @@ leave on the designer.</p></li>
 pydex uses <code class="docutils literal notranslate"><span class="pre">FutureWarning</span></code> rather than <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> because Python
 hides the latter unless your own script made the call, and criteria are called
 from inside pydex.</p>
-<p>Deprecated now, and removed in 1.0:</p>
+<p>Nothing is deprecated at present.</p>
+<p>Removed in 1.0, after warning through 0.11:</p>
 <ul class="simple">
 <li><p><strong>Unused</strong>: <code class="docutils literal notranslate"><span class="pre">simulate_optimal_candidates</span></code>, <code class="docutils literal notranslate"><span class="pre">solve_cvar_problem_alt</span></code>,
 <code class="docutils literal notranslate"><span class="pre">u_opt_criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">plot_prediction_variance</span></code>, <code class="docutils literal notranslate"><span class="pre">save_responses</span></code>,
 <code class="docutils literal notranslate"><span class="pre">load_atomics</span></code>, <code class="docutils literal notranslate"><span class="pre">start_logging</span></code> and <code class="docutils literal notranslate"><span class="pre">stop_logging</span></code>.</p></li>
-<li><p><strong>Internal helpers</strong>, which already live on as private methods with a
-leading underscore: <code class="docutils literal notranslate"><span class="pre">create_grid</span></code>, <code class="docutils literal notranslate"><span class="pre">detect_sensitivity_analysis_function</span></code>,
+<li><p><strong>Internal helpers</strong>, which live on as private methods with a leading
+underscore where pydex still uses them: <code class="docutils literal notranslate"><span class="pre">create_grid</span></code>, <code class="docutils literal notranslate"><span class="pre">detect_sensitivity_analysis_function</span></code>,
 <code class="docutils literal notranslate"><span class="pre">eval_pim_for_v_opt</span></code>, <code class="docutils literal notranslate"><span class="pre">eval_pim</span></code>, <code class="docutils literal notranslate"><span class="pre">eval_atom_fims</span></code> and
 <code class="docutils literal notranslate"><span class="pre">create_result_dir</span></code>.</p></li>
 </ul>

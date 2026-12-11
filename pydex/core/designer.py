@@ -26,7 +26,6 @@ from mpl_toolkits.mplot3d import Axes3D
 from matplotlib.ticker import AutoMinorLocator
 from scipy.stats import chi2
 from pydex.utils.trellis_plotter import TrellisPlotter
-from pydex.core.logger import Logger
 import matplotlib
 import numdifftools as nd
 import numpy as np
@@ -557,18 +556,6 @@ class Designer:
     Only the D-criterion has a CVaR form. ``solve_cvar_problem`` rejects any
     criterion whose name does not contain ``cvar``.
 
-    U-optimal
-    ^^^^^^^^^
-    Deprecated: ``u_opt_criterion`` warns that it will be removed in pydex 1.0.
-
-    ``u_opt_criterion`` — maximises the squared Frobenius norm of the FIM,
-    ``sum(FIM * FIM)``. It uses no inverse and no decomposition, so unlike D, A
-    and E it stays finite for a singular FIM. That robustness is also its
-    limitation: it rewards total information without regard to how that
-    information is distributed across parameters, so a design scoring well here
-    can still leave a parameter combination undetermined. Useful as a
-    well-behaved starting point or a sanity check, not as a final criterion.
-
     Tools and helpers
     -----------------
     These answer questions ABOUT a model and a candidate grid rather than
@@ -950,55 +937,17 @@ class Designer:
     })
 
     def _warn_deprecated(self, name, reason):
-        """Warn that a public method is deprecated and goes in pydex 1.0.
+        """Warn that a public method is deprecated and will be removed.
 
         FutureWarning, not DeprecationWarning: Python hides the latter unless
-        the call comes from the user's own script, and a criterion such as
-        u_opt_criterion is called from inside design_experiment(), so its
-        warning would never be seen. FutureWarning is shown once per location.
+        the call comes from the user's own script, and a criterion is called
+        from inside design_experiment(), so its warning would never be seen.
+        FutureWarning is shown once per location. Nothing uses this at 1.0;
+        it stays for the next deprecation.
         """
         warnings.warn(
-            f"Designer.{name}() is deprecated and will be removed in pydex 1.0: "
+            f"Designer.{name}() is deprecated and will be removed: "
             f"{reason}.", FutureWarning, stacklevel=3)
-
-
-    # Public names kept until pydex 1.0 for anyone calling them; each warns.
-
-    def create_grid(self, *args, **kwargs):
-        """Deprecated: an internal helper, to be removed from the public
-        interface in pydex 1.0. Forwards to the private ``_create_grid()``."""
-        self._warn_deprecated("create_grid", "it is an internal helper, not part of the public interface")
-        return self._create_grid(*args, **kwargs)
-
-    def detect_sensitivity_analysis_function(self, *args, **kwargs):
-        """Deprecated: an internal helper, to be removed from the public
-        interface in pydex 1.0. Forwards to the private ``_detect_sensitivity_analysis_function()``."""
-        self._warn_deprecated("detect_sensitivity_analysis_function", "it is an internal helper, not part of the public interface")
-        return self._detect_sensitivity_analysis_function(*args, **kwargs)
-
-    def eval_pim_for_v_opt(self, *args, **kwargs):
-        """Deprecated: an internal helper, to be removed from the public
-        interface in pydex 1.0. Forwards to the private ``_eval_pim_for_v_opt()``."""
-        self._warn_deprecated("eval_pim_for_v_opt", "it is an internal helper, not part of the public interface")
-        return self._eval_pim_for_v_opt(*args, **kwargs)
-
-    def eval_pim(self, *args, **kwargs):
-        """Deprecated: an internal helper, to be removed from the public
-        interface in pydex 1.0. Forwards to the private ``_eval_pim()``."""
-        self._warn_deprecated("eval_pim", "it is an internal helper, not part of the public interface")
-        return self._eval_pim(*args, **kwargs)
-
-    def eval_atom_fims(self, *args, **kwargs):
-        """Deprecated: an internal helper, to be removed from the public
-        interface in pydex 1.0. Forwards to the private ``_eval_atom_fims()``."""
-        self._warn_deprecated("eval_atom_fims", "it is an internal helper, not part of the public interface")
-        return self._eval_atom_fims(*args, **kwargs)
-
-    def create_result_dir(self, *args, **kwargs):
-        """Deprecated: an internal helper, to be removed from the public
-        interface in pydex 1.0. Forwards to the private ``_create_result_dir()``."""
-        self._warn_deprecated("create_result_dir", "it is an internal helper, not part of the public interface")
-        return self._create_result_dir(*args, **kwargs)
 
     def __setattr__(self, name, value):
         """Set an attribute, refusing names that were renamed by the refactor.
@@ -1321,7 +1270,7 @@ class Designer:
         self.result_dir = None
 
         """ plotting attributes """
-        self.grid = None  # storing grid when create_grid method is used to help
+        self.grid = None  # storing grid when _create_grid method is used to help
         # generate candidates
 
         """ [Private]: current candidate within eval_sensitivities() """
@@ -1761,25 +1710,6 @@ class Designer:
         # (by name) the next time a Ds-optimal criterion is evaluated.
         self.ds_interest_idx = None
         self.ds_nuisance_idx = None
-
-    @staticmethod
-    def _detect_sensitivity_analysis_function():
-        """Identify which sensitivity routine is on the call stack.
-
-        Walks the frames to find the caller, so warnings and diagnostics can
-        name the routine they came from. Internal utility.
-
-        Returns:
-            str: Name of the detected sensitivity function.
-        """
-        frame = sys._getframe(1)
-        while frame:
-            if "numdifftools" in frame.f_code.co_filename:
-                return False
-            elif frame.f_code.co_name == "eval_sensitivities":
-                return True
-            frame = frame.f_back
-        return False
 
     """ user-defined methods: must be overwritten by user to work """
     def simulate(self, unspecified):
@@ -2371,52 +2301,6 @@ class Designer:
         if self._verbose >= 3:
             print(f"Completed simulation of all candidates in {time() - start} CPU seconds.")
         return self.response
-
-    def simulate_optimal_candidates(self):
-        """Run :attr:`simulate` at the SELECTED candidates only.
-
-        Cheaper than :meth:`simulate_candidates` once a design exists. Prompts
-        before overwriting stored responses.
-        """
-        self._warn_deprecated("simulate_optimal_candidates", "nothing in pydex, its examples or its tests uses it")
-        if self.response is not None:
-            overwrite = input("Previously stored responses data detected. "
-                              "Running this will overwrite stored responses for the "
-                              "optimal candidates. "
-                              "Proceed? y: yes, n: no ")
-            if not any(entry is overwrite for entry in ['y', 'yes']):
-                return
-        time_list = []
-        for i, exp in enumerate(self.optimal_candidates):
-            self._current_tic = exp[1]
-            self._current_tvc = exp[2]
-            self._current_spt = exp[3][~np.isnan(exp[3])]
-            if self._current_spt.size <= 0:
-                msg = 'One candidate has an empty list of sampling times, please check ' \
-                      '' \
-                      '' \
-                      '' \
-                      '' \
-                      'the ' \
-                      'specified experimental candidates.'
-                raise SyntaxError(msg)
-
-            """ 
-            determine if simulation needs to be re-run: 
-            if data on time-invariant control variables is missing, will not run 
-            """
-            cond_1 = np.any(np.isnan(exp[0]))
-            if np.any([cond_1]):
-                self._current_res = np.nan
-            else:
-                start = time()
-                response = self._simulate_internal(self._current_tic, self._current_tvc,
-                                                   self.model_parameters,
-                                                   self._current_spt)
-                finish = time()
-                self.feval_simulation += 1
-                self._current_res = response
-                time_list.append(finish - start)
 
     # ------------------------------------------------------------------
     # Prior experimental information — sequential MBDoE support
@@ -4543,192 +4427,6 @@ class Designer:
             "CVaR problems are now solved via _solve_pyomo_cvar."
         )
 
-    def solve_cvar_problem_alt(self, criterion, beta, n_spt=None, n_exp=None,
-                           solver="ipopt",
-                           solver_options=None, e0=None, write=True,
-                           save_sensitivities=False, trim_fim=False,
-                           pseudo_bayesian_type=None, regularize_fim=False,
-                           reso=5, plot=False, n_bins=20, tol=1e-4, **kwargs):
-        """
-        Alternative formulation of the bi-objective average-CVaR design problem
-        using Pyomo (maximize mean subject to CVaR constraint).
-        """
-        self._warn_deprecated("solve_cvar_problem_alt", "nothing in pydex, its examples or its tests uses it; use solve_cvar_problem()")
-        self._current_criterion = criterion.__name__
-
-        if "cvar" not in self._current_criterion:
-            raise SyntaxError(
-                "Please pass in a valid cvar criterion e.g., cvar_d_opt_criterion."
-            )
-
-        self.n_cvar_scr = (1 - beta) * self.n_scr
-        if self.n_cvar_scr < 1:
-            print(
-                "[WARNING]: "
-                "given n_scr * beta given is smaller than 1, this yields a maximin "
-                "design. Please provide a larger number of n_scr if a CVaR design "
-                "was desired."
-            )
-            self.n_cvar_scr = np.ceil(self.n_cvar_scr).astype(int)
-        else:
-            self.n_cvar_scr = np.floor(self.n_cvar_scr).astype(int)
-
-        if reso < 3:
-            print(
-                f"The input reso is given as {reso}; the minimum value of reso is 3. "
-                "Continuing with reso = 3."
-            )
-            reso = 3
-
-        self.cvar_optimal_candidates = []
-        self.cvar_solution_times = []
-        self._biobjective_values = np.empty((reso, 2))
-        if plot:
-            figs = []
-
-            def add_fig(cdf, pdf):
-                figs.append([cdf, pdf])
-
-        self._alt_cvar = True
-
-        def _common_kwargs():
-            return dict(
-                n_spt=n_spt,
-                n_exp=n_exp,
-                solver=solver,
-                solver_options=solver_options,
-                e0=e0,
-                write=False,
-                trim_fim=trim_fim,
-                pseudo_bayesian_type=pseudo_bayesian_type,
-                regularize_fim=regularize_fim,
-                **kwargs,
-            )
-
-        def _phi_values():
-            if self.pb_atomic_fims is None or self.efforts is None:
-                return np.zeros(self.n_scr)
-            e_flat = np.asarray(self.efforts).flatten()
-            phis = []
-            for j in range(self.n_scr):
-                atoms_j = self.pb_atomic_fims[j]
-                M_j = np.einsum('i,imn->mn', e_flat, atoms_j)
-                cv = criterion(M_j)
-                if isinstance(cv, tuple): cv = cv[0]
-                phis.append(-float(cv))
-            return np.array(phis)
-
-        """ Iteration 1: Maximal Mean Design """
-        if self._verbose >= 1:
-            print(f" CVaR Problem (Alt) ".center(100, "*"))
-            print(f"[Iteration 1/{reso}]".center(100, "="))
-        self.design_experiment(criterion, min_expected_value=-1000, **_common_kwargs())
-        # CVaR seeds its next iteration from the TRIMMED design, an
-        # algorithmic step rather than a report, so it trims explicitly.
-        self.efforts = self._trimmed_efforts(1e-4)
-        self.get_optimal_candidates()
-        if self._verbose >= 1:
-            self.print_optimal_candidates(tol=tol, write=False)
-        iter_1_efforts = np.copy(self.efforts)
-        mean_ub = self._criterion_objective
-        iter_1_phi = _phi_values()
-        self._cvar_phi = iter_1_phi
-        self._cvar_V   = float(np.percentile(iter_1_phi, (1 - beta) * 100))
-        # CVaR at iter-1 solution
-        self.design_experiment(criterion, beta=beta,
-                               fix_effort=iter_1_efforts / np.sum(iter_1_efforts),
-                               save_sensitivities=False, **_common_kwargs())
-        cvar_lb = self._criterion_objective
-
-        self.cvar_optimal_candidates.append(self.optimal_candidates)
-        self.cvar_solution_times.append([self._sensitivity_analysis_time, self._optimization_time])
-        self._biobjective_values[0, :] = np.array([mean_ub, cvar_lb])
-        if self._verbose >= 1:
-            print(f"CVaR LB: {cvar_lb}  Mean UB: {mean_ub}")
-            print(f"[Iteration 1/{reso} Completed]".center(100, "="))
-        if plot:
-            add_fig(
-                self.plot_criterion_cdf(write=False, iteration=1),
-                self.plot_criterion_pdf(write=False, iteration=1),
-            )
-
-        """ Iteration 2: Maximal CVaR Design """
-        if self._verbose >= 1:
-            print(f"[Iteration 2/{reso}]".center(100, "="))
-        self.design_experiment(criterion, beta=beta,
-                               save_sensitivities=False, **_common_kwargs())
-        # CVaR seeds its next iteration from the TRIMMED design, an
-        # algorithmic step rather than a report, so it trims explicitly.
-        self.efforts = self._trimmed_efforts(1e-4)
-        self.get_optimal_candidates()
-        iter_2_efforts = np.copy(self.efforts)
-        iter_2_phi = _phi_values()
-        iter2_V    = float(np.percentile(iter_2_phi, (1 - beta) * 100))
-        cvar_ub    = self._criterion_objective
-        if self._verbose >= 1:
-            self.print_optimal_candidates(tol=tol, write=False)
-        self.design_experiment(criterion, beta=0.00,
-                               fix_effort=iter_2_efforts / np.sum(iter_2_efforts),
-                               save_sensitivities=False, **_common_kwargs())
-        mean_lb = self._criterion_objective
-
-        self.cvar_optimal_candidates.append(self.optimal_candidates)
-        self.cvar_solution_times.append([self._sensitivity_analysis_time, self._optimization_time])
-        self._biobjective_values[1, :] = np.array([mean_lb, cvar_ub])
-        if self._verbose >= 1:
-            print(f"CVaR UB: {cvar_ub}  Mean LB: {mean_lb}")
-            print(f"[Iteration 2/{reso} Completed]".center(100, "="))
-        if plot:
-            self._cvar_phi = iter_2_phi
-            self._cvar_V   = iter2_V
-            add_fig(
-                self.plot_criterion_cdf(write=False, iteration=2),
-                self.plot_criterion_pdf(write=False, iteration=2),
-            )
-
-        """ Iterations 3+: Intermediate Points """
-        cvar_values = np.linspace(cvar_lb, cvar_ub, reso)[1:-1]
-
-        for i, cvar_min in enumerate(cvar_values):
-            if self._verbose >= 1:
-                print(f"[Iteration {i + 3}/{reso}]".center(100, "="))
-            self.design_experiment(
-                criterion, beta=beta,
-                min_expected_value=cvar_min,
-                save_sensitivities=False,
-                **_common_kwargs(),
-            )
-            # CVaR seeds its next iteration from the TRIMMED design, an
-            # algorithmic step rather than a report, so it trims explicitly.
-            self.efforts = self._trimmed_efforts(1e-4)
-            self.get_optimal_candidates()
-            iter_phi = _phi_values()
-            self._cvar_phi = iter_phi
-            self._cvar_V   = float(np.percentile(iter_phi, (1 - beta) * 100))
-            self.cvar_optimal_candidates.append(self.optimal_candidates)
-            self.cvar_solution_times.append([self._sensitivity_analysis_time, self._optimization_time])
-            self._biobjective_values[i + 2, :] = np.array([self._criterion_objective, cvar_min])
-            if plot:
-                add_fig(
-                    self.plot_criterion_cdf(write=False, iteration=i+3),
-                    self.plot_criterion_pdf(write=False, iteration=i+3),
-                )
-            if self._verbose >= 1:
-                self.print_optimal_candidates(tol=tol, write=False)
-                print(f"Mean: {self._criterion_objective:.6f}  CVaR constraint: {cvar_min:.6f}")
-                print(f"[Iteration {i + 3}/{reso} Completed]".center(100, "="))
-
-        if plot:
-            xlims = []
-            for i, fig in enumerate(figs):
-                cdf, pdf = fig[0], fig[1]
-                xlims.append(cdf.axes[0].get_xlim())
-            xlims = np.asarray(xlims)
-            for i, fig in enumerate(figs):
-                cdf, pdf = fig[0], fig[1]
-                cdf.axes[0].set_xlim(xlims[:, 0].min(), xlims[:, 1].max())
-                pdf.axes[0].set_xlim(xlims[:, 0].min(), xlims[:, 1].max())
-
     def _formulate_cvar_problem_alt(self, criterion, beta, p_cons, min_cvar_value=None):
         """Legacy cvxpy formulation — no longer used. CVaR is handled by _solve_pyomo_cvar."""
         raise NotImplementedError(
@@ -6061,7 +5759,7 @@ class Designer:
             allocates effort across these rows and cannot interpolate between
             them. A denser grid costs sensitivity evaluations linearly.
         """
-        # use create_grid if only time-invariant controls
+        # use _create_grid if only time-invariant controls
         if switching_times is None:
             return self._create_grid(bounds, levels)
 
@@ -6094,7 +5792,7 @@ class Designer:
                 f"levels: {levels_len}, switch_len: {switch_len}."
             )
 
-        """ discretize tvc into piecewise constants and use create_grid to enumerate """
+        """ discretize tvc into piecewise constants and use _create_grid to enumerate """
         tic_idx = []
         tvc_idx = []
         tic_bounds = []
@@ -7112,206 +6810,6 @@ class Designer:
         print(disp.to_string(index=False))
         print(f"{'':#^100}")
 
-    def start_logging(self):
-        """Redirect stdout to a log file in the result directory.
-
-        Everything printed thereafter — solver output, reports — is captured.
-        Pair with :meth:`stop_logging`.
-        """
-        self._warn_deprecated("start_logging", "nothing in pydex, its examples or its tests uses it")
-        fn = f"log"
-        fp = self._generate_result_path(fn, "txt")
-        sys.stdout = Logger(file_path=fp)
-
-    def stop_logging(self):
-        """Restore stdout after :meth:`start_logging`."""
-        self._warn_deprecated("stop_logging", "nothing in pydex, its examples or its tests uses it")
-        sys.stdout = sys.__stdout__
-
-    def plot_prediction_variance(self, reso=None, bounds=None, alpha=0.5):
-        """
-        Plots the prediction variance of the optimal experiment design. To be run after
-        an optimal design is computed. Only supports time-invariant, static systems with
-        less than or equal to two inputs and outputs.
-        """
-        self._warn_deprecated("plot_prediction_variance", "nothing in pydex, its examples or its tests uses it")
-        if self._dynamic_system:
-            print(
-                "[WARNING]: dynamic systems are not supported for "
-                "plot_prediction_variance. Skipping command."
-            )
-            return
-        if self.n_tic > 2:
-            print(
-                f"[WARNING]: plot_prediction_variance supports less than or equal to"
-                f" two time-invariant controls. The designer detects {self.n_tic} number"
-                f" of tics. Skipping command."
-            )
-            return
-        if self.n_m_r > 2:
-            print(
-                f"[WARNING]: plot_prediction_variance supports less than or equal to"
-                f" two measured responses. The designer detects {self.n_m_r} number"
-                f" of measured responses. Skipping command."
-            )
-            return
-        if reso:
-            pass
-        else:
-            reso = 11j
-        fig1 = plt.figure(figsize=(12, 5))
-        axes1 = fig1.add_subplot(121)
-
-        axes1.scatter(
-            self.ti_controls_candidates[:, 0],
-            self.ti_controls_candidates[:, 1],
-            alpha=alpha,
-        )
-        axes1.scatter(
-            self.ti_controls_candidates[:, 0],
-            self.ti_controls_candidates[:, 1],
-            s=self.efforts * 400,
-        )
-
-        if self.pvars is None:
-            self._eval_pim_for_v_opt(self.efforts)
-
-        axes2 = fig1.add_subplot(122)
-        y1, y2 = np.mgrid[bounds[0][0]:bounds[0][1]:reso, bounds[1][0]:bounds[1][1]:reso]
-        y1 = y1.flatten()
-        y2 = y2.flatten()
-        y_list = np.array([y1, y2]).transpose()
-
-        print("Please select initial control to initialize plot.")
-        global x, pvar
-        x = np.array(fig1.ginput(1))[0]
-        print("Chosen:")
-        print(x)
-        current_control = axes1.scatter(x[0], x[1], marker='x', s=50)
-        contour_levels = [
-            chi2.ppf(q=0.6827, df=2),
-            chi2.ppf(q=0.9545, df=2),
-            chi2.ppf(q=0.9973, df=2),
-        ]
-        contour1 = axes2.tricontour(
-            y_list[:, 0],
-            y_list[:, 1],
-            predict_var,
-            levels=contour_levels,
-        )
-        c_labels = [r'$68.27\%$',
-                    r'$95.45\%$',
-                    r'$99.73\%$']
-        c_fmt = {}
-        for level, label in zip(contour1.levels, c_labels):
-            c_fmt[level] = label
-        axes2.clabel(contour1, inline=1, fontsize=20, fmt=c_fmt)
-        axes2.set_title(r"$x_1 = $ %.2f, $x_2 = $%.2f" % (x[0], x[1]))
-        axes2.set_ylabel(r"$y_2$")
-        axes2.set_xlabel(r"$y_1$")
-
-        plt.draw()
-
-        def recentre(event):
-            if event.button == 1 and event.inaxes == axes2:
-                bounds = np.array([axes2.get_xlim(), axes2.get_ylim()])
-                ranges = np.array(
-                    [bounds[0][1] - bounds[0][0], bounds[1][1] - bounds[1][0]]) / 2
-                bounds = np.array([[event.xdata - ranges[0], event.xdata + ranges[0]],
-                                   [event.ydata - ranges[1], event.ydata + ranges[1]]])
-                y1, y2 = np.mgrid[bounds[0][0]:bounds[0][1]:reso,
-                         bounds[1][0]:bounds[1][1]:reso]
-                y1 = y1.flatten()
-                y2 = y2.flatten()
-                y_list = np.array([y1, y2]).transpose()
-
-                predict_var = np.array([])
-                for y in y_list:
-                    predict_var = np.append(predict_var,
-                                            y.dot(np.linalg.inv(pvar)).dot(y.transpose()))
-
-                axes2.clear()
-                contour1 = axes2.tricontour(y_list[:, 0], y_list[:, 1], predict_var,
-                                            levels=contour_levels)
-                axes2.clabel(contour1, inline=1, fontsize=10, fmt=c_fmt)
-                axes2.set_title(r"$x_1 = $ %.2f, $x_2 = $%.2f" % (x[0], x[1]))
-                axes2.set_ylabel(r"$y_2$")
-                axes2.set_xlabel(r"$y_1$")
-
-                plt.draw()
-
-        def change_x(event):
-            if event.inaxes == axes1:
-                bounds = np.array([axes2.get_xlim(), axes2.get_ylim()])
-                y1, y2 = np.mgrid[bounds[0][0]:bounds[0][1]:reso,
-                         bounds[1][0]:bounds[1][1]:reso]
-                y1 = y1.flatten()
-                y2 = y2.flatten()
-                y_list = np.array([y1, y2]).transpose()
-
-                global x, pvar
-                x = np.array([event.xdata, event.ydata])
-                pvar = self.eval_pvar(x)
-                predict_var = np.array([])
-                for y in y_list:
-                    predict_var = np.append(predict_var,
-                                            y.dot(np.linalg.inv(pvar)).dot(y.transpose()))
-
-                current_control.set_offsets([x[0], x[1]])
-
-                axes2.clear()
-                contour1 = axes2.tricontour(y_list[:, 0], y_list[:, 1], predict_var,
-                                            levels=contour_levels)
-                axes2.clabel(contour1, inline=1, fontsize=10, fmt=c_fmt)
-                axes2.set_title(r"$x_1 = $ %.2f, $x_2 = $%.2f" % (x[0], x[1]))
-                axes2.set_ylabel(r"$y_2$")
-                axes2.set_xlabel(r"$y_1$")
-
-                plt.draw()
-
-        def zoom(event):
-            sensitivity = 0.2
-            if event.inaxes == axes2:
-                bounds = np.array([axes2.get_xlim(), axes2.get_ylim()])
-                ranges = np.array(
-                    [bounds[0][1] - bounds[0][0], bounds[1][1] - bounds[1][0]]) / 2
-                if keyboard.is_pressed("shift"):
-                    bounds = bounds + sensitivity * np.array(
-                        [[-event.step * ranges[0], event.step * ranges[0]], [0, 0]])
-                elif keyboard.is_pressed("ctrl"):
-                    bounds = bounds + sensitivity * np.array(
-                        [[0, 0], [-event.step * ranges[1], event.step * ranges[1]]])
-                else:
-                    bounds = bounds + sensitivity * np.array(
-                        [[-event.step * ranges[0], event.step * ranges[0]],
-                         [-event.step * ranges[1], event.step * ranges[1]]])
-                y1, y2 = np.mgrid[bounds[0][0]:bounds[0][1]:reso,
-                         bounds[1][0]:bounds[1][1]:reso]
-                y1 = y1.flatten()
-                y2 = y2.flatten()
-                y_list = np.array([y1, y2]).transpose()
-
-                predict_var = np.array([])
-                for y in y_list:
-                    predict_var = np.append(predict_var,
-                                            y.dot(np.linalg.inv(pvar)).dot(y.transpose()))
-
-                axes2.clear()
-                contour1 = axes2.tricontour(y_list[:, 0], y_list[:, 1], predict_var,
-                                            levels=contour_levels)
-                axes2.clabel(contour1, inline=1, fontsize=10, fmt=c_fmt)
-                axes2.set_title(r"$x_1 = $ %.2f, $x_2 = $%.2f" % (x[0], x[1]))
-                axes2.set_ylabel(r"$y_2$")
-                axes2.set_xlabel(r"$y_1$")
-
-                plt.draw()
-
-        fig1.canvas.mpl_connect('button_press_event', recentre)
-        fig1.canvas.mpl_connect('button_press_event', change_x)
-        fig1.canvas.mpl_connect("scroll_event", zoom)
-
-        plt.show()
-
     @staticmethod
     def show_plots():
         """Display all pending matplotlib figures — a thin wrapper on ``plt.show()``."""
@@ -7471,17 +6969,6 @@ class Designer:
             self.error_variance = state[10]
             self.error_cov = None if state[10] is not None else state[11]
 
-    def save_responses(self):
-        """Placeholder — not implemented.
-
-        Note:
-            Currently a no-op. Predicted responses are available on
-            :attr:`response` after :meth:`simulate_candidates`.
-        """
-        self._warn_deprecated("save_responses", "nothing in pydex, its examples or its tests uses it")
-        # TODO: implement save responses
-        pass
-
     def load_sensitivity(self, sens_path):
         """Load sensitivities cached by ``save_sensitivities=True``.
 
@@ -7500,25 +6987,6 @@ class Designer:
         self._model_parameters_changed = False
         self._candidates_changed = False
         return self.sensitivities
-
-    def load_atomics(self, atomic_path):
-        """Load atomic FIMs cached by ``save_atomics=True``.
-
-        As with :meth:`load_sensitivity`, validity against the current candidate
-        grid is not checked.
-
-        Args:
-            atomic_path (str): Path relative to the current working directory.
-        """
-        self._warn_deprecated("load_atomics", "nothing in pydex, its examples or its tests uses it")
-        with open(getcwd() + atomic_path, "rb") as file:
-            if self._pseudo_bayesian:
-                self.pb_atomic_fims = load(file)
-            else:
-                self.atomic_fims = load(file)
-        self._model_parameters_changed = False
-        self._candidates_changed = False
-        return self.atomic_fims
 
     """ criteria """
 
@@ -8794,7 +8262,7 @@ class Designer:
 
         _swap_candidates() is SELF-INVERSE — it exchanges each attribute with its
         go_ counterpart, so calling it a second time restores the original state.
-        eval_pim_for_v_opt() already relies on that, calling it once to swap in
+        _eval_pim_for_v_opt() already relies on that, calling it once to swap in
         and once to swap back.
 
         This method previously tried to restore from self.old_tic_cands and
@@ -8808,25 +8276,6 @@ class Designer:
             self._swap_candidates()
 
     # experimental
-    def u_opt_criterion(self, efforts):
-        """U-optimality: maximise the sum of squared FIM entries.
-
-        Minimises ``-sum(FIM * FIM)``, the squared Frobenius norm of the
-        information matrix. Unlike D, A and E this uses no matrix inverse or
-        decomposition, so it stays finite even for a singular FIM — which makes
-        it robust but also blunt: it rewards total information without regard to
-        how that information is distributed across parameters, and a design
-        scoring well here can still leave a parameter combination undetermined.
-
-        Args:
-            efforts (numpy.ndarray): Experimental effort vector.
-
-        Returns:
-            float: The criterion value, to be MINIMISED.
-        """
-        self._warn_deprecated("u_opt_criterion", "it is untested and not a standard design criterion")
-        self.eval_fim(efforts, self.model_parameters)
-        return -np.sum(np.multiply(self.fim, self.fim))
 
     # risk-averse
     def cvar_d_opt_criterion(self, fim):
@@ -11020,51 +10469,6 @@ class Designer:
 
         return self.pvars
 
-    def _eval_atom_fims(self, mp, store_predictions=True):
-        """Evaluate the atomic FIM of every candidate at given parameter values.
-
-        The atomic FIM is one candidate's information contribution at unit
-        effort; the design FIM is their effort-weighted sum. Computing them once
-        is what makes the optimisation cheap relative to the sensitivity
-        analysis.
-
-        Args:
-            mp (numpy.ndarray): Parameter values to evaluate at.
-            store_predictions (bool): Keep the predicted responses.
-        """
-        self._current_scr_mp = mp
-
-        """ eval_sensitivities, only runs if model parameters changed """
-        self.eval_sensitivities(save_sensitivities=self._save_sensitivities,
-                                store_predictions=store_predictions)
-
-        """ deal with unconstrained form, i.e. transform efforts """
-        self._transform_efforts()  # only transform if required, logic incorporated there
-
-        """ deal with opt_sampling_times """
-        sens = self.sensitivities.reshape(self.n_c * self.n_spt, self.n_m_r, self.n_mp)
-
-        """ main """
-        start = time()
-        if self._large_memory_requirement:
-            confirmation = input(
-                f"Memory requirement is large. Slow solution expected, continue?"
-                f"Y/N."
-            )
-            if confirmation != "Y":
-                return
-        self.atomic_fims = []
-        for e, f in zip(self.efforts.flatten(), sens):
-            if not np.any(np.isnan(f)):
-                _atom_fim = f.T @ f
-            else:
-                _atom_fim = np.zeros(shape=(self.n_mp, self.n_mp))
-            self.atomic_fims.append(_atom_fim)
-        finish = time()
-        self._fim_eval_time = finish - start
-
-        return self.atomic_fims
-
     """ getters (filters) """
 
     def get_optimal_candidates(self, tol=1e-4):
@@ -12048,7 +11452,7 @@ class Designer:
     def _ag_opt_criterion(self, efforts):
 
         self._eval_pim(efforts)
-        # eval_pim sets pvars to None when the FIM is not safely invertible;
+        # _eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
         # contract; these four did not, and iterated None instead, raising
@@ -12076,7 +11480,7 @@ class Designer:
     def _ai_opt_criterion(self, efforts):
 
         self._eval_pim(efforts)
-        # eval_pim sets pvars to None when the FIM is not safely invertible;
+        # _eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
         # contract; these four did not, and iterated None instead, raising
@@ -12104,7 +11508,7 @@ class Designer:
     def _eg_opt_criterion(self, efforts):
 
         self._eval_pim(efforts)
-        # eval_pim sets pvars to None when the FIM is not safely invertible;
+        # _eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
         # contract; these four did not, and iterated None instead, raising
@@ -12138,7 +11542,7 @@ class Designer:
     def _ei_opt_criterion(self, efforts):
 
         self._eval_pim(efforts)
-        # eval_pim sets pvars to None when the FIM is not safely invertible;
+        # _eval_pim sets pvars to None when the FIM is not safely invertible;
         # its own comment states this is so "the consuming criteria report an
         # infeasible design (+inf) instead". dg_opt/di_opt/vdi honour that
         # contract; these four did not, and iterated None instead, raising

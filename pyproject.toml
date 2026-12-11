@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 # Putra Kusumo: "pydex" on PyPI is his original package. It still imports as
 # `pydex`, so the two cannot be installed in the same environment.
 name = "pydexrf"
-version = "0.11.0"
+version = "1.0.0"
 description = "Model-based design of experiments for static and dynamic models, built on Pyomo."
 readme = "README.md"
 license = "MIT"
@@ -18,7 +18,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Science/Research",
     "Topic :: Scientific/Engineering",
     "Programming Language :: Python :: 3",
