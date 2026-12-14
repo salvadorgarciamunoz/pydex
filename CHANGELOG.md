@@ -5,6 +5,15 @@ All notable changes to this fork are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.2] - 2026-12-14
+
+### Fixed
+
+- **PyPI credits both authors.** Kennedy Putra Kusumo had an email in the
+  package metadata and Salvador Garcia-Munoz did not, so PyPI showed only the
+  latter as author and listed Kennedy under "Author email". Both are now
+  listed as authors, by name, and Salvador Garcia-Munoz as maintainer.
+
 ## [1.0.1] - 2026-12-14
 
 ### Fixed
