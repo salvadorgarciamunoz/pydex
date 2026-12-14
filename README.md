@@ -72,7 +72,7 @@ by Kennedy Putra Kusumo et al., originally described in:
   `designer.py`, rendered to HTML with Sphinx (see `docs/`)
 
 A full list of changes, including the twelve bugs fixed in this fork and
-which test section guards each, is in [CHANGELOG.md](CHANGELOG.md).
+which test section guards each, is in [CHANGELOG.md](https://github.com/salvadorgarciamunoz/pydex/blob/main/CHANGELOG.md).
 
 ---
 
@@ -105,17 +105,20 @@ pip install git+https://github.com/salvadorgarciamunoz/pydex.git
 
 ## Quick Start
 
-See the `examples/` folder for worked examples using the current API.
-Good starting points:
+Worked examples using the current API live in the
+[`examples/` folder on GitHub](https://github.com/salvadorgarciamunoz/pydex/tree/main/examples);
+`pip install pydexrf` installs the library only. Good starting points:
 
-- `examples/ode/case_1.py` — the simplest D-optimal design (first-order
-  reaction, single parameter), with exact IFT sensitivities
-- `examples/ode/case_3_ift.py` — a larger D-optimal design (nine-parameter
-  reaction network) showcasing the IFT speed-up
-- `examples/jupyter/pydex_quickstart.ipynb` — introductory notebook on
-  basic features
+- [`examples/jupyter/pydex_quickstart.ipynb`](https://github.com/salvadorgarciamunoz/pydex/blob/main/examples/jupyter/pydex_quickstart.ipynb)
+  — introductory notebook on basic features
+- [`examples/ode/case_1.py`](https://github.com/salvadorgarciamunoz/pydex/blob/main/examples/ode/case_1.py) — the simplest
+  D-optimal design (first-order reaction, single parameter), with exact IFT
+  sensitivities
+- [`examples/ode/case_3_ift.py`](https://github.com/salvadorgarciamunoz/pydex/blob/main/examples/ode/case_3_ift.py) — a larger
+  D-optimal design (nine-parameter reaction network) showcasing the IFT
+  speed-up
 
-[`examples/README.md`](examples/README.md) indexes all of them and
+[`examples/README.md`](https://github.com/salvadorgarciamunoz/pydex/blob/main/examples/README.md) indexes all of them and
 explains the `_no_ift` / `_no_ift_no_collocation` naming scheme, which
 lets you compare sensitivity methods on an otherwise identical problem.
 
