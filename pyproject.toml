@@ -7,19 +7,20 @@ build-backend = "setuptools.build_meta"
 # Putra Kusumo: "pydex" on PyPI is his original package. It still imports as
 # `pydex`, so the two cannot be installed in the same environment.
 name = "pydexrf"
-version = "1.0.2"
+version = "1.0.3"
 description = "Model-based design of experiments for static and dynamic models, built on Pyomo."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
-# Names only: an entry with an email is shown in a separate "Author email"
-# field, which displayed Kennedy there and not as an author.
+# Authors by name only: an author entry with an email is moved to a separate
+# "Author email" field, so mixing the two mislabels the credit on PyPI. The
+# contact address belongs on the maintainer.
 authors = [
     {name = "Kennedy Putra Kusumo"},
-    {name = "Salvador Garcia-Munoz", email = "sgarciam@imperial.ac.uk"},
+    {name = "Salvador Garcia-Munoz"},
 ]
 maintainers = [
-    {name = "Salvador Garcia-Munoz"},
+    {name = "Salvador Garcia-Munoz", email = "sgarciam@imperial.ac.uk"},
 ]
 requires-python = ">=3.12"
 classifiers = [

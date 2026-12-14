@@ -5,7 +5,20 @@ All notable changes to this fork are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.3] - 2026-12-14
+
+### Fixed
+
+- **PyPI credits both authors, for good.** An author entry with an email is
+  shown in a separate "Author email" field, so whenever one author has an
+  email and the other does not, PyPI mislabels the credit. Both authors are now
+  listed by name only, and the contact address is on the maintainer, Salvador
+  Garcia-Munoz (sal.garcia@lilly.com).
+
 ## [1.0.2] - 2026-12-14
+
+Tagged on GitHub but not published to PyPI: its metadata still mixed an author
+with an email and one without. Superseded by 1.0.3.
 
 ### Fixed
 
